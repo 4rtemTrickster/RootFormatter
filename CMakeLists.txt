@@ -5,18 +5,14 @@ project(RootFormatter
     LANGUAGES CXX C
 )
 
-include(cmake/CPM.cmake)
+include(FetchContent)
 
-CPMAddPackage(
-    NAME cpp-tree-sitter
-    GIT_REPOSITORY https://github.com/nsumner/cpp-tree-sitter.git
-    GIT_TAG v0.0.3
+FetchContent_Declare(
+    tree-sitter-cpp
+    GIT_REPOSITORY https://github.com/tree-sitter/tree-sitter-cpp
+    GIT_TAG v0.23.4
 )
-
-add_grammar_from_repo(tree-sitter-cpp
-    https://github.com/tree-sitter/tree-sitter-cpp
-    0.23.4
-)
+FetchContent_MakeAvailable(tree-sitter-cpp)
 
 if(CMAKE_PROJECT_NAME STREQUAL RootFormatter)
 
@@ -35,6 +31,8 @@ if(CMAKE_PROJECT_NAME STREQUAL RootFormatter)
 
     find_package(GTest CONFIG REQUIRED)
     message(STATUS "GTest found: ${GTest_VERSION}")
+
+    find_package(unofficial-tree-sitter CONFIG REQUIRED)
 endif()
 
 add_subdirectory(RootFormatterLib)

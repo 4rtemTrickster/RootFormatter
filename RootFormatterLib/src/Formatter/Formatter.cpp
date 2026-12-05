@@ -11,37 +11,31 @@ extern "C" TSLanguage* tree_sitter_cpp();
 
 
 std::string Formatter::format(const std::string& source_code)
-try
 {
-    TS::TreePtr tree = TS::TreePtr(ts_parser_parse_string
-    (
-          m_parser.get()
-        , nullptr // old_tree
-        , source_code.c_str()
-        , static_cast<uint32_t>(source_code.length())
-    ));
-
-    if (nullptr == tree)
+    try
     {
-        throw std::runtime_error("Source code parsing error");
+        TS::TreePtr tree = TS::TreePtr(ts_parser_parse_string
+        (
+              m_parser.get()
+            , nullptr // old_tree
+            , source_code.c_str()
+            , static_cast<uint32_t>(source_code.length())
+        ));
+
+        if (nullptr == tree)
+        {
+            throw std::runtime_error("Source code parsing error");
+        }
+
+        const TSNode root = ts_tree_root_node(tree.get());
+
+        return source_code;
     }
-
-    const TSNode root = ts_tree_root_node(tree.get());
-
-    return format_internal(root);
+    catch(...)
+    {
+        std::throw_with_nested(std::runtime_error("Format error"));
+    }
 }
-catch(...)
-{
-    std::throw_with_nested(std::runtime_error("Format error"));
-}
-
-std::string Formatter::format_internal(const TSNode& root_node)
-{
-    std::string result;
-
-    return result;
-}
-
 
 Formatter::Formatter()
 {

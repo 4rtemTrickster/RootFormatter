@@ -1,0 +1,8 @@
+{
+  "dependencies": [
+    "boost",
+    "spdlog",
+    "gtest",
+    "tree-sitter"
+  ]
+}

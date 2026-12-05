@@ -31,5 +31,14 @@
 *.out
 *.app
 
+# Build directories
+build/
 out/
+cmake-build-debug/
+
+# vcpkg
+vcpkg/
+vcpkg_installed/
+
+# IDEs
 .idea/

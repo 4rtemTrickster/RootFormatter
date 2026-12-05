@@ -15,8 +15,6 @@ public:
 
 private:
 
-    std::string format_internal(const TSNode& root_node);
-
     TS::ParserPtr m_parser;
 
 };
