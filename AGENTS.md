@@ -55,6 +55,21 @@ cd out/build/Debug\RootFormatterTests
 RootFormatterTests.exe
 ```
 
+### Проверка сборки (обязательно)
+
+При проверке сборки всегда выполняйте **чистую сборку** — инкрементальная сборка может скрыть ошибки из устаревших артефактов:
+
+```cmd
+:: Вариант 1: флаг --clean-first
+cmake --build out/build/Debug --clean-first
+
+:: Вариант 2: удалить сборочную директорию и переконфигурировать
+rmdir /s /q out\build\Debug
+cmake -S . -B out/build/Debug -G Ninja -DCMAKE_BUILD_TYPE=Debug
+    -DCMAKE_TOOLCHAIN_FILE=vcpkg\scripts\buildsystems\vcpkg.cmake
+cmake --build out/build/Debug
+```
+
 ### Артефакты сборки
 - `out/build/Debug/RootFormatter/RootFormatter.exe` — CLI-утилита (сейчас ничего не делает, кроме init логгера)
 - `out/build/Debug/RootFormatterLib/RootFormatterLib.lib` — статическая библиотека
