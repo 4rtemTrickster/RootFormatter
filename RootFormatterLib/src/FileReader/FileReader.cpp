@@ -15,7 +15,9 @@ std::string FileReader::ReadFile(const std::filesystem::path& path)
 {
     LOG_TRACE("Reading file: " + path.string());
 
-    std::fstream fs(path, std::ios_base::in);
+    // Бинарный режим обязателен: на Windows текстовый режим превращает CRLF в LF
+    // и ломает соответствие прочитанного размера реальному размеру файла.
+    std::ifstream fs(path, std::ios_base::in | std::ios_base::binary);
 
     if (!fs.is_open())
     {
@@ -23,9 +25,9 @@ std::string FileReader::ReadFile(const std::filesystem::path& path)
     }
 
     fs.seekg(0, std::ios_base::end);
-    const std::fstream::pos_type file_size = fs.tellg();
+    const std::ifstream::pos_type file_size = fs.tellg();
 
-    if (std::fstream::pos_type(-1) == file_size)
+    if (std::ifstream::pos_type(-1) == file_size)
     {
         std::stringstream ss;
         ss << "Can't get current position of the get pointer!\n";
@@ -35,10 +37,17 @@ std::string FileReader::ReadFile(const std::filesystem::path& path)
         throw std::runtime_error(ss.str());
     }
 
+    const std::streamsize size = static_cast<std::streamsize>(file_size);
+
     std::string ret;
-    fs.seekg(0, std::fstream::beg);
-    ret.resize(file_size + 1LL);
-    fs.read(ret.data(), file_size);
+    fs.seekg(0, std::ifstream::beg);
+    ret.resize(static_cast<std::size_t>(file_size));
+    fs.read(ret.data(), size);
+
+    if (fs.gcount() != size)
+    {
+        throw std::runtime_error("Cannot read whole file: " + path.string());
+    }
 
     return ret;
 }

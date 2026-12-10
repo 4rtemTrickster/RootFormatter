@@ -31,6 +31,9 @@
 *.out
 *.app
 
+# Runtime artifacts
+*.log
+
 # Build directories
 build/
 out/

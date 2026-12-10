@@ -3,6 +3,7 @@
     "boost",
     "spdlog",
     "gtest",
-    "tree-sitter"
+    "tree-sitter",
+    "yaml-cpp"
   ]
 }

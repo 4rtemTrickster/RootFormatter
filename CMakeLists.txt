@@ -23,7 +23,7 @@ if(CMAKE_PROJECT_NAME STREQUAL RootFormatter)
 
     set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
-    find_package(Boost CONFIG REQUIRED)
+    find_package(Boost CONFIG REQUIRED COMPONENTS program_options)
     message(STATUS "Boost found: ${Boost_VERSION}")
 
     find_package(spdlog CONFIG REQUIRED)
@@ -33,6 +33,8 @@ if(CMAKE_PROJECT_NAME STREQUAL RootFormatter)
     message(STATUS "GTest found: ${GTest_VERSION}")
 
     find_package(unofficial-tree-sitter CONFIG REQUIRED)
+
+    find_package(yaml-cpp CONFIG REQUIRED)
 endif()
 
 add_subdirectory(RootFormatterLib)

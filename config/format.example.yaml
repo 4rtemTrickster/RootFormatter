@@ -1,0 +1,5 @@
+# Пример конфигурации форматирования RootFormatter.
+# Запуск: RootFormatter --settings config/format.example.yaml input.cpp
+indent:
+  style: spaces   # spaces | tabs
+  width: 4

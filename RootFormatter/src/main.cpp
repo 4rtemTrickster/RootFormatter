@@ -1,9 +1,103 @@
+#include <exception>
+#include <filesystem>
+#include <iostream>
+#include <optional>
+#include <stdexcept>
+#include <string>
+
+#include "Cli/CommandLine.h"
+#include "FileReader/FileReader.h"
+#include "FileWriter/FileWriter.h"
+#include "Formatter/Formatter.h"
 #include "Logger/Logger.h"
+#include "Settings/Settings.h"
+#include "Tools/Tools.h"
 
-int main()
+#ifndef ROOTFORMATTER_VERSION
+#define ROOTFORMATTER_VERSION "0.0.0"
+#endif
+
+namespace
 {
-    Logging::Logger::Init();
 
+void write_output(const std::optional<std::filesystem::path>& output_path, const std::string& text)
+{
+    if (!output_path)
+    {
+        std::cout << text;
 
-    return 0;
+        if (!std::cout)
+        {
+            throw std::runtime_error("Cannot write to stdout");
+        }
+
+        return;
+    }
+
+    Tools::FileWriter::WriteFile(*output_path, text);
+}
+
+}  // namespace
+
+int main(int argc, char* argv[])
+{
+    try
+    {
+        Logging::Logger::Init();
+    }
+    catch (const std::exception& ex)
+    {
+        std::cerr << "Warning: logging disabled: " << ex.what() << '\n';
+    }
+
+    CommandLineOptions options;
+    try
+    {
+        options = CommandLine::Parse(argc, argv);
+    }
+    catch (const std::exception& ex)
+    {
+        Tools::print_exceptions(ex);
+        std::cerr << '\n' << CommandLine::HelpText();
+        return 1;
+    }
+
+    try
+    {
+        if (options.help)
+        {
+            std::cout << CommandLine::HelpText();
+            return 0;
+        }
+
+        if (options.version)
+        {
+            std::cout << "RootFormatter " << ROOTFORMATTER_VERSION << '\n';
+            return 0;
+        }
+
+        if (!options.input_path)
+        {
+            std::cerr << "Error: input file is required\n\n" << CommandLine::HelpText();
+            return 1;
+        }
+
+        const Settings settings = options.settings_path
+            ? Settings::FromFile(*options.settings_path)
+            : Settings{};
+
+        const std::string source = Tools::FileReader::ReadFile(*options.input_path);
+
+        Formatter formatter(settings);
+
+        write_output(options.output_path, formatter.format(source));
+
+        return 0;
+    }
+    catch (const std::exception& ex)
+    {
+        Tools::print_exceptions(ex);
+        LOG_ERROR(std::string("Fatal error: ") + ex.what());
+        return 1;
+    }
 }
