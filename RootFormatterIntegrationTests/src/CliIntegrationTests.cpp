@@ -60,6 +60,7 @@ struct FormatFileCase
     test_case_name name;
     std::string settings_yaml;
     std::string expected_output;
+    std::string input = "int main() {\nreturn 0;\n}\n";
 };
 
 DEFINE_TEST_PARAM_PRINT_OPERATOR(FormatFileCase)
@@ -68,14 +69,7 @@ class CliIntegrationFormatTest : public CliIntegrationTest<FormatFileCase> {};
 
 TEST_P(CliIntegrationFormatTest, FormatsInputFileWithSettingsIntoOutputFile)
 {
-    const TestUtils::TempFile input
-    (
-        R"(int main() {
-return 0;
-}
-)",
-        ".cpp"
-    );
+    const TestUtils::TempFile input(GetParam().input, ".cpp");
 
     const TestUtils::TempFile settings(GetParam().settings_yaml, ".yaml");
 
@@ -116,6 +110,29 @@ INSTANTIATE_TEST_SUITE_P(Formats, CliIntegrationFormatTest, ::testing::Values
   width: 4
 )",
         "int main() {\n\treturn 0;\n}\n"
+    },
+    FormatFileCase{
+        "AllmanBraces",
+        R"(braces:
+  style: allman
+)",
+        "int main()\n{\n    return 0;\n}\n"
+    },
+    FormatFileCase{
+        "SingleLineAttach",
+        R"(braces:
+  single_line: attach
+)",
+        "int main() {\n    return 0;\n}\n",
+        "int main() { return 0; }\n"
+    },
+    FormatFileCase{
+        "SingleLineAllman",
+        R"(braces:
+  single_line: allman
+)",
+        "int main()\n{\n    return 0;\n}\n",
+        "int main() { return 0; }\n"
     }
 ),
 ::testing::PrintToStringParamName());

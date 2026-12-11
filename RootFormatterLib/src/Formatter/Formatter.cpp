@@ -16,6 +16,8 @@
 
 #include "tree_sitter/api.h"
 
+#include "BraceLayout.h"
+#include "TS/NodeUtils.h"
 #include "TS/Types.h"
 
 extern "C" TSLanguage* tree_sitter_cpp();
@@ -54,8 +56,6 @@ constexpr const char* PUBLIC           = "public";
 constexpr const char* PRIVATE          = "private";
 constexpr const char* PROTECTED        = "protected";
 
-constexpr const char* PREPROC_ARG = "preproc_arg";
-
 // Имена полей tree-sitter.
 constexpr const char* CONSEQUENCE_FIELD = "consequence";
 constexpr const char* ALTERNATIVE_FIELD = "alternative";
@@ -69,7 +69,7 @@ constexpr const char* CLOSING_BRACE_LINE      = "}\n";
 struct ByteSpan
 {
     uint32_t start = 0;
-    uint32_t end = 0;
+    uint32_t end   = 0;
 };
 
 /// Набор байтовых диапазонов с отсортированными границами:
@@ -143,6 +143,24 @@ private:
     std::vector<uint32_t> m_starts;
     std::vector<uint32_t> m_ends;
 };
+
+TS::TreePtr parse_source(TSParser* const parser, const std::string& source_code)
+{
+    TS::TreePtr tree = TS::TreePtr(ts_parser_parse_string
+    (
+          parser
+        , nullptr // old_tree
+        , source_code.c_str()
+        , static_cast<uint32_t>(source_code.length())
+    ));
+
+    if (nullptr == tree)
+    {
+        throw std::runtime_error("Source code parsing error");
+    }
+
+    return tree;
+}
 
 TSNode child_by_field_name(const TSNode node, const char* field_name)
 {
@@ -262,48 +280,6 @@ void collect_spans
     }
 }
 
-TSNode find_node_at(TSNode node, const uint32_t position)
-{
-    while (!ts_node_is_null(node))
-    {
-        TSNode next{};
-        uint32_t lo = 0;
-        uint32_t hi = ts_node_child_count(node);
-
-        // Дети tree-sitter упорядочены по позиции: бинарный поиск вместо линейного.
-        while (lo < hi)
-        {
-            const uint32_t mid = lo + (hi - lo) / 2;
-            const TSNode child = ts_node_child(node, mid);
-            const uint32_t child_start = ts_node_start_byte(child);
-            const uint32_t child_end = ts_node_end_byte(child);
-
-            if (child_end <= position)
-            {
-                lo = mid + 1;
-            }
-            else if (child_start > position)
-            {
-                hi = mid;
-            }
-            else
-            {
-                next = child;
-                break;
-            }
-        }
-
-        if (ts_node_is_null(next))
-        {
-            return node;
-        }
-
-        node = next;
-    }
-
-    return node;
-}
-
 bool is_inside_multiline_token(const TSNode leaf, const uint32_t position)
 {
     for (TSNode node = leaf; !ts_node_is_null(node); node = ts_node_parent(node))
@@ -316,19 +292,6 @@ bool is_inside_multiline_token(const TSNode leaf, const uint32_t position)
                             ;
 
         if (is_atomic && ts_node_start_byte(node) < position && position < ts_node_end_byte(node))
-        {
-            return true;
-        }
-    }
-
-    return false;
-}
-
-bool is_inside_preproc_arg(const TSNode leaf)
-{
-    for (TSNode node = leaf; !ts_node_is_null(node); node = ts_node_parent(node))
-    {
-        if (std::string_view(ts_node_type(node)) == PREPROC_ARG)
         {
             return true;
         }
@@ -445,7 +408,7 @@ std::string format_line
     }
 
     const uint32_t position = static_cast<uint32_t>(line_offset + first);
-    const TSNode leaf = find_node_at(root, position);
+    const TSNode leaf = TS::find_node_at(root, position);
 
     if (is_inside_multiline_token(leaf, position))
     {
@@ -459,7 +422,7 @@ std::string format_line
     }
 
     // Continuation lines of a macro body keep their original whitespace.
-    if (is_inside_preproc_arg(leaf))
+    if (TS::is_inside_preproc_arg(leaf))
     {
         return preserve_line(line);
     }
@@ -589,22 +552,64 @@ try
         throw std::runtime_error("Source file is too large");
     }
 
-    TS::TreePtr tree = TS::TreePtr(ts_parser_parse_string
-    (
-          m_parser.get()
-        , nullptr // old_tree
-        , source_code.c_str()
-        , static_cast<uint32_t>(source_code.length())
-    ));
+    std::string formatted = source_code;
 
-    if (nullptr == tree)
+    const bool has_brace_passes = m_settings.brace_style()             != BraceStyle::Leave
+                               || m_settings.single_line_brace_style() != BraceStyle::Leave
+                               ;
+
+    if (has_brace_passes)
     {
-        throw std::runtime_error("Source code parsing error");
+        // Проходы влияют друг на друга (single_line создаёт многострочные блоки),
+        // поэтому повторяем их до неподвижной точки.
+        constexpr int MAX_BRACE_PASSES = 5;
+
+        for (int pass = 0; pass < MAX_BRACE_PASSES; ++pass)
+        {
+            const std::string before = formatted;
+
+            TS::TreePtr tree = parse_source(m_parser.get(), formatted);
+
+            if (m_settings.brace_style() != BraceStyle::Leave)
+            {
+                std::string next = BraceLayout::ApplyMultilineStyle
+                (
+                      formatted
+                    , ts_tree_root_node(tree.get())
+                    , m_settings.brace_style()
+                );
+
+                if (next != formatted)
+                {
+                    formatted = std::move(next);
+
+                    if (m_settings.single_line_brace_style() != BraceStyle::Leave)
+                    {
+                        tree = parse_source(m_parser.get(), formatted);
+                    }
+                }
+            }
+
+            if (m_settings.single_line_brace_style() != BraceStyle::Leave)
+            {
+                formatted = BraceLayout::ApplySingleLineStyle
+                (
+                      formatted
+                    , ts_tree_root_node(tree.get())
+                    , m_settings.single_line_brace_style()
+                );
+            }
+
+            if (formatted == before)
+            {
+                break;
+            }
+        }
     }
 
-    const TSNode root = ts_tree_root_node(tree.get());
+    const TS::TreePtr tree = parse_source(m_parser.get(), formatted);
 
-    return format_cpp(root, source_code, m_settings);
+    return format_cpp(ts_tree_root_node(tree.get()), formatted, m_settings);
 }
 catch(...)
 {

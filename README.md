@@ -28,9 +28,22 @@ RootFormatter [options] <input>
 indent:
   style: spaces   # spaces | tabs
   width: 4
+braces:
+  style: attach        # leave | attach | allman
+  single_line: leave   # leave | attach | allman
 ```
 
-Если `--settings` не передан, используются значения по умолчанию: отступ в 4 пробела.
+`braces.style` управляет расположением скобок многострочных конструкций,
+`braces.single_line` — однострочных блоков вида `header { ... }`:
+
+| Значение | `braces.style` | `braces.single_line` |
+|----------|----------------|----------------------|
+| `leave` | не трогать | не трогать |
+| `attach` | скобка на строке заголовка (`} else {`) | разбить блок, скобки на строке заголовка |
+| `allman` | скобка на отдельной строке (`else` тоже) | разбить блок, скобка с переносом |
+
+Если `--settings` не передан, используются значения по умолчанию: отступ в 4
+пробела, расположение скобок не меняется.
 
 ```cmd
 RootFormatter --settings config/format.example.yaml input.cpp

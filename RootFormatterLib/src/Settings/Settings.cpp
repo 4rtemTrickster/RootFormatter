@@ -1,5 +1,6 @@
 #include "Settings.h"
 
+#include <cstdint>
 #include <exception>
 #include <initializer_list>
 #include <stdexcept>
@@ -17,11 +18,37 @@ namespace
 {
 
 constexpr std::string_view INDENT_SECTION = "indent";
+constexpr std::string_view BRACES_SECTION = "braces";
 constexpr std::string_view STYLE_KEY      = "style";
 constexpr std::string_view WIDTH_KEY      = "width";
+constexpr std::string_view SINGLE_LINE_KEY = "single_line";
 
 constexpr std::string_view SPACES_STYLE = "spaces";
 constexpr std::string_view TABS_STYLE   = "tabs";
+
+constexpr std::string_view LEAVE_STYLE  = "leave";
+constexpr std::string_view ATTACH_STYLE = "attach";
+constexpr std::string_view ALLMAN_STYLE = "allman";
+
+BraceStyle parse_brace_style(const std::string& value, const std::string_view style_name)
+{
+    if (std::string_view(value) == LEAVE_STYLE)
+    {
+        return BraceStyle::Leave;
+    }
+
+    if (std::string_view(value) == ATTACH_STYLE)
+    {
+        return BraceStyle::Attach;
+    }
+
+    if (std::string_view(value) == ALLMAN_STYLE)
+    {
+        return BraceStyle::Allman;
+    }
+
+    throw std::runtime_error("Unknown " + std::string(style_name) + " style: " + value);
+}
 
 void warn_unknown_keys
 (
@@ -32,7 +59,7 @@ void warn_unknown_keys
 {
     for (const auto& entry : node)
     {
-        const std::string key = entry.first.as<std::string>();
+        const auto key = entry.first.as<std::string>();
 
         bool is_known = false;
         for (const std::string_view known_key : known_keys)
@@ -53,9 +80,17 @@ void warn_unknown_keys
 
 }  // namespace
 
-Settings::Settings(IndentStyle indent_style, std::size_t indent_width)
+Settings::Settings
+(
+      IndentStyle indent_style
+    , std::size_t indent_width
+    , BraceStyle brace_style
+    , BraceStyle single_line_brace_style
+)
     : m_indent_style(indent_style)
     , m_indent_width(indent_width)
+    , m_brace_style(brace_style)
+    , m_single_line_brace_style(single_line_brace_style)
 {
     if (0 == m_indent_width)
     {
@@ -80,6 +115,28 @@ try
 
     IndentStyle style = IndentStyle::Spaces;
     std::size_t width = Settings::DEFAULT_INDENT_WIDTH;
+    BraceStyle brace_style = BraceStyle::Leave;
+    BraceStyle single_line_brace_style = BraceStyle::Leave;
+
+    if (const YAML::Node braces = root[std::string(BRACES_SECTION)])
+    {
+        if (!braces.IsMap())
+        {
+            throw std::runtime_error("'braces' must be a YAML mapping");
+        }
+
+        if (const YAML::Node brace_style_node = braces[std::string(STYLE_KEY)])
+        {
+            brace_style = parse_brace_style(brace_style_node.as<std::string>(), "brace");
+        }
+
+        if (const YAML::Node single_line_node = braces[std::string(SINGLE_LINE_KEY)])
+        {
+            single_line_brace_style = parse_brace_style(single_line_node.as<std::string>(), "single-line brace");
+        }
+
+        warn_unknown_keys(braces, std::string(BRACES_SECTION), {STYLE_KEY, SINGLE_LINE_KEY});
+    }
 
     if (const YAML::Node indent = root[std::string(INDENT_SECTION)])
     {
@@ -90,7 +147,7 @@ try
 
         if (const YAML::Node style_node = indent[std::string(STYLE_KEY)])
         {
-            const std::string value = style_node.as<std::string>();
+            const auto value = style_node.as<std::string>();
 
             if (std::string_view(value) == SPACES_STYLE)
             {
@@ -110,7 +167,7 @@ try
         {
             // Разбираем как знаковое число, чтобы отрицательное значение
             // давало понятную ошибку, а не переполнение при приведении к size_t.
-            const long long parsed_width = width_node.as<long long>();
+            const auto parsed_width = width_node.as<std::int64_t>();
 
             if (parsed_width <= 0)
             {
@@ -123,9 +180,9 @@ try
         warn_unknown_keys(indent, std::string(INDENT_SECTION), {STYLE_KEY, WIDTH_KEY});
     }
 
-    warn_unknown_keys(root, std::string{}, {INDENT_SECTION});
+    warn_unknown_keys(root, std::string{}, {INDENT_SECTION, BRACES_SECTION});
 
-    return Settings(style, width);
+    return Settings(style, width, brace_style, single_line_brace_style);
 }
 catch (...)
 {

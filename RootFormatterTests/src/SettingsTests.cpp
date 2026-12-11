@@ -18,6 +18,8 @@ struct ValidSettingsCase
     std::string yaml;
     IndentStyle expected_style;
     std::size_t expected_width;
+    BraceStyle expected_brace_style = BraceStyle::Leave;
+    BraceStyle expected_single_line_style = BraceStyle::Leave;
 };
 
 DEFINE_TEST_PARAM_PRINT_OPERATOR(ValidSettingsCase)
@@ -56,6 +58,67 @@ std::vector<ValidSettingsCase> valid_settings_cases()
 )"
             , IndentStyle::Tabs
             , 8
+        },
+        ValidSettingsCase{
+              "BraceStyleAttach"
+            , R"(braces:
+  style: attach
+)"
+            , IndentStyle::Spaces
+            , Settings::DEFAULT_INDENT_WIDTH
+            , BraceStyle::Attach
+        },
+        ValidSettingsCase{
+              "BraceStyleAllman"
+            , R"(braces:
+  style: allman
+)"
+            , IndentStyle::Spaces
+            , Settings::DEFAULT_INDENT_WIDTH
+            , BraceStyle::Allman
+        },
+        ValidSettingsCase{
+              "BraceStyleLeaveExplicit"
+            , R"(braces:
+  style: leave
+)"
+            , IndentStyle::Spaces
+            , Settings::DEFAULT_INDENT_WIDTH
+            , BraceStyle::Leave
+        },
+        ValidSettingsCase{
+              "SingleLineBraceStyleAttach"
+            , R"(braces:
+  single_line: attach
+)"
+            , IndentStyle::Spaces
+            , Settings::DEFAULT_INDENT_WIDTH
+            , BraceStyle::Leave
+            , BraceStyle::Attach
+        },
+        ValidSettingsCase{
+              "SingleLineBraceStyleAllman"
+            , R"(braces:
+  single_line: allman
+)"
+            , IndentStyle::Spaces
+            , Settings::DEFAULT_INDENT_WIDTH
+            , BraceStyle::Leave
+            , BraceStyle::Allman
+        },
+        ValidSettingsCase{
+              "AllOptionsTogether"
+            , R"(indent:
+  style: tabs
+  width: 2
+braces:
+  style: allman
+  single_line: attach
+)"
+            , IndentStyle::Tabs
+            , 2
+            , BraceStyle::Allman
+            , BraceStyle::Attach
         },
     };
 }
@@ -105,6 +168,23 @@ std::vector<InvalidSettingsCase> invalid_settings_cases()
             , R"(indent:
   width: abc
 )"},
+        InvalidSettingsCase{
+              "UnknownBraceStyle"
+            , R"(braces:
+  style: bananas
+)"
+        },
+        InvalidSettingsCase{
+              "UnknownSingleLineBraceStyle"
+            , R"(braces:
+  single_line: bananas
+)"
+        },
+        InvalidSettingsCase{
+              "NonMappingBracesSection"
+            , R"(braces: 4
+)"
+        },
     };
 }
 
@@ -119,6 +199,8 @@ TEST_P(SettingsParseTest, ParsesDocument)
 
     EXPECT_EQ(settings.indent_style(), test_case.expected_style);
     EXPECT_EQ(settings.indent_width(), test_case.expected_width);
+    EXPECT_EQ(settings.brace_style(), test_case.expected_brace_style);
+    EXPECT_EQ(settings.single_line_brace_style(), test_case.expected_single_line_style);
 }
 
 INSTANTIATE_TEST_SUITE_P(ValidDocuments, SettingsParseTest, ::testing::ValuesIn(valid_settings_cases()),
@@ -135,6 +217,8 @@ TEST_P(SettingsFileTest, ReadsAndParsesFile)
 
     EXPECT_EQ(settings.indent_style(), test_case.expected_style);
     EXPECT_EQ(settings.indent_width(), test_case.expected_width);
+    EXPECT_EQ(settings.brace_style(), test_case.expected_brace_style);
+    EXPECT_EQ(settings.single_line_brace_style(), test_case.expected_single_line_style);
 }
 
 INSTANTIATE_TEST_SUITE_P(ValidFiles, SettingsFileTest, ::testing::ValuesIn(valid_settings_cases()),

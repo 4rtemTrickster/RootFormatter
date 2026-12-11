@@ -2,17 +2,28 @@
 add_library(RootFormatterLib STATIC
     src/Logger/Logger.h
     src/Logger/Logger.cpp
+
     src/FileReader/FileReader.cpp
     src/FileReader/FileReader.h
+
     src/FileWriter/FileWriter.cpp
     src/FileWriter/FileWriter.h
+
     src/TS/Types.h
+    src/TS/NodeUtils.h
+    src/TS/NodeUtils.cpp
+
     src/Tools/Tools.h
     src/Tools/Tools.cpp
+
     src/Formatter/Formatter.h
     src/Formatter/Formatter.cpp
+    src/Formatter/BraceLayout.h
+    src/Formatter/BraceLayout.cpp
+
     src/Settings/Settings.h
     src/Settings/Settings.cpp
+
     src/Cli/CommandLine.h
     src/Cli/CommandLine.cpp
 )
