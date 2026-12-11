@@ -93,10 +93,10 @@ TEST_P(CliIntegrationFormatTest, FormatsInputFileWithSettingsIntoOutputFile)
 INSTANTIATE_TEST_SUITE_P(Formats, CliIntegrationFormatTest, ::testing::Values
 (
     FormatFileCase{
-        "SpacesWidthTwo",
+        "SpacesSizeTwo",
         R"(indent:
   style: spaces
-  width: 2
+  size: 2
 )",
         R"(int main() {
   return 0;
@@ -104,12 +104,20 @@ INSTANTIATE_TEST_SUITE_P(Formats, CliIntegrationFormatTest, ::testing::Values
 )"
     },
     FormatFileCase{
-        "TabsWidthFour",
+        "TabsSizeFour",
         R"(indent:
   style: tabs
-  width: 4
+  size: 4
 )",
-        "int main() {\n\treturn 0;\n}\n"
+        "int main() {\n\t\t\t\treturn 0;\n}\n"
+    },
+    FormatFileCase{
+        "KeepIndent",
+        R"(indent:
+  style: keep
+)",
+        "int main() {\n\t  return 0;\n}\n",
+        "int main() {\n\t  return 0;\n}\n"
     },
     FormatFileCase{
         "AllmanBraces",

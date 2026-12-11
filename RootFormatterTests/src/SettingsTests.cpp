@@ -17,7 +17,7 @@ struct ValidSettingsCase
     test_case_name name;
     std::string yaml;
     IndentStyle expected_style;
-    std::size_t expected_width;
+    std::size_t expected_size;
     BraceStyle expected_brace_style = BraceStyle::Leave;
     BraceStyle expected_single_line_style = BraceStyle::Leave;
 };
@@ -32,20 +32,20 @@ std::vector<ValidSettingsCase> valid_settings_cases()
               "DefaultsOnEmptyDocument"
             , ""
             , IndentStyle::Spaces
-            , Settings::DEFAULT_INDENT_WIDTH
+            , Settings::DEFAULT_INDENT_SIZE
         },
         ValidSettingsCase{
               "DefaultsWithoutIndentSection"
             , R"(other: value
 )"
             , IndentStyle::Spaces
-            , Settings::DEFAULT_INDENT_WIDTH
+            , Settings::DEFAULT_INDENT_SIZE
         },
         ValidSettingsCase{
               "SpacesStyle"
             , R"(indent:
   style: spaces
-  width: 2
+  size: 2
 )"
             , IndentStyle::Spaces
             , 2
@@ -54,10 +54,18 @@ std::vector<ValidSettingsCase> valid_settings_cases()
               "TabsStyle"
             , R"(indent:
   style: tabs
-  width: 8
+  size: 8
 )"
             , IndentStyle::Tabs
             , 8
+        },
+        ValidSettingsCase{
+              "KeepStyle"
+            , R"(indent:
+  style: keep
+)"
+            , IndentStyle::Keep
+            , Settings::DEFAULT_INDENT_SIZE
         },
         ValidSettingsCase{
               "BraceStyleAttach"
@@ -65,7 +73,7 @@ std::vector<ValidSettingsCase> valid_settings_cases()
   style: attach
 )"
             , IndentStyle::Spaces
-            , Settings::DEFAULT_INDENT_WIDTH
+            , Settings::DEFAULT_INDENT_SIZE
             , BraceStyle::Attach
         },
         ValidSettingsCase{
@@ -74,7 +82,7 @@ std::vector<ValidSettingsCase> valid_settings_cases()
   style: allman
 )"
             , IndentStyle::Spaces
-            , Settings::DEFAULT_INDENT_WIDTH
+            , Settings::DEFAULT_INDENT_SIZE
             , BraceStyle::Allman
         },
         ValidSettingsCase{
@@ -83,7 +91,7 @@ std::vector<ValidSettingsCase> valid_settings_cases()
   style: leave
 )"
             , IndentStyle::Spaces
-            , Settings::DEFAULT_INDENT_WIDTH
+            , Settings::DEFAULT_INDENT_SIZE
             , BraceStyle::Leave
         },
         ValidSettingsCase{
@@ -92,7 +100,7 @@ std::vector<ValidSettingsCase> valid_settings_cases()
   single_line: attach
 )"
             , IndentStyle::Spaces
-            , Settings::DEFAULT_INDENT_WIDTH
+            , Settings::DEFAULT_INDENT_SIZE
             , BraceStyle::Leave
             , BraceStyle::Attach
         },
@@ -102,7 +110,7 @@ std::vector<ValidSettingsCase> valid_settings_cases()
   single_line: allman
 )"
             , IndentStyle::Spaces
-            , Settings::DEFAULT_INDENT_WIDTH
+            , Settings::DEFAULT_INDENT_SIZE
             , BraceStyle::Leave
             , BraceStyle::Allman
         },
@@ -110,7 +118,7 @@ std::vector<ValidSettingsCase> valid_settings_cases()
               "AllOptionsTogether"
             , R"(indent:
   style: tabs
-  width: 2
+  size: 2
 braces:
   style: allman
   single_line: attach
@@ -142,6 +150,12 @@ std::vector<InvalidSettingsCase> invalid_settings_cases()
 )"
         },
         InvalidSettingsCase{
+              "RenamedIndentWidthKey"
+            , R"(indent:
+  width: 2
+)"
+        },
+        InvalidSettingsCase{
               "NonMappingDocument"
             , R"(- a
 - b
@@ -152,21 +166,33 @@ std::vector<InvalidSettingsCase> invalid_settings_cases()
             , R"(indent: 4
 )"},
         InvalidSettingsCase{
-              "ZeroIndentWidth"
+              "ZeroIndentSize"
             , R"(indent:
-  width: 0
+  size: 0
 )"
         },
         InvalidSettingsCase{
-              "NegativeIndentWidth"
+              "ZeroIndentSizeWithKeep"
             , R"(indent:
-  width: -1
+  style: keep
+  size: 0
 )"
         },
         InvalidSettingsCase{
-              "NonNumericIndentWidth"
+              "NegativeIndentSize"
             , R"(indent:
-  width: abc
+  size: -1
+)"
+        },
+        InvalidSettingsCase{
+              "NonNumericIndentSize"
+            , R"(indent:
+  size: abc
+)"},
+        InvalidSettingsCase{
+              "IndentSizeTooLarge"
+            , R"(indent:
+  size: 100
 )"},
         InvalidSettingsCase{
               "UnknownBraceStyle"
@@ -198,7 +224,7 @@ TEST_P(SettingsParseTest, ParsesDocument)
     const Settings settings = Settings::FromString(test_case.yaml);
 
     EXPECT_EQ(settings.indent_style(), test_case.expected_style);
-    EXPECT_EQ(settings.indent_width(), test_case.expected_width);
+    EXPECT_EQ(settings.indent_size(), test_case.expected_size);
     EXPECT_EQ(settings.brace_style(), test_case.expected_brace_style);
     EXPECT_EQ(settings.single_line_brace_style(), test_case.expected_single_line_style);
 }
@@ -216,7 +242,7 @@ TEST_P(SettingsFileTest, ReadsAndParsesFile)
     const Settings settings = Settings::FromFile(file.path());
 
     EXPECT_EQ(settings.indent_style(), test_case.expected_style);
-    EXPECT_EQ(settings.indent_width(), test_case.expected_width);
+    EXPECT_EQ(settings.indent_size(), test_case.expected_size);
     EXPECT_EQ(settings.brace_style(), test_case.expected_brace_style);
     EXPECT_EQ(settings.single_line_brace_style(), test_case.expected_single_line_style);
 }

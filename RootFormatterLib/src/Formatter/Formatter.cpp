@@ -353,17 +353,22 @@ int clamp_to_zero(const int value)
     return std::max(0, value);
 }
 
-std::string make_indent(const int level, const Settings& settings)
+std::size_t count_newlines(const std::string& text)
 {
-    if (level <= 0) { return {}; }
+    return static_cast<std::size_t>(std::count(text.begin(), text.end(), '\n'));
+}
 
-    const std::size_t levels = static_cast<std::size_t>(level);
-    if (settings.indent_style() == IndentStyle::Tabs)
-    {
-        return std::string(levels, '\t');
-    }
+/// Текст отступа для заданного числа уровней вложенности.
+/// indent_size задаёт число символов на уровень для обоих стилей:
+/// 2 при spaces — два пробела, 2 при tabs — две табуляции.
+std::string make_indent(const int levels, const Settings& settings)
+{
+    if (levels <= 0) { return {}; }
 
-    return std::string(levels * settings.indent_width(), ' ');
+    const std::size_t indent_length = static_cast<std::size_t>(levels) * settings.indent_size();
+    const char fill = settings.indent_style() == IndentStyle::Tabs ? '\t' : ' ';
+
+    return std::string(indent_length, fill);
 }
 
 /// Строка сохраняется как есть (без завершающего CR), с добавленным LF.
@@ -415,6 +420,24 @@ std::string format_line
         return preserve_line(line);
     }
 
+    // Keep: отступы не пересчитываются, сохраняется исходный ведущий whitespace.
+    // Продолжения макросов по-прежнему сохраняются целиком, хвостовые пробелы
+    // обычных строк убираются.
+    if (settings.indent_style() == IndentStyle::Keep)
+    {
+        if (TS::is_inside_preproc_arg(leaf))
+        {
+            return preserve_line(line);
+        }
+
+        std::string result;
+        result.reserve(line.size());
+        result.append(line.data(), first);
+        result.append(content);
+        result.push_back('\n');
+        return result;
+    }
+
     // Preprocessor directives always start at column zero.
     if (content.front() == '#')
     {
@@ -448,16 +471,16 @@ std::string format_line
     if (only_closing_braces)
     {
         std::string result;
-        int level = depth + continuation;
+        int brace_level = depth + continuation;
 
         for (std::size_t i = 0; i < content.size(); ++i)
         {
             if (block_spans.ends_at(position + static_cast<uint32_t>(i) + 1))
             {
-                --level;
+                --brace_level;
             }
 
-            result += make_indent(clamp_to_zero(level), settings) + CLOSING_BRACE_LINE;
+            result += make_indent(clamp_to_zero(brace_level), settings) + CLOSING_BRACE_LINE;
         }
 
         return result;
@@ -468,9 +491,9 @@ std::string format_line
         --depth;
     }
 
-    const int indent = clamp_to_zero(depth) + continuation;
+    const int indent_levels = clamp_to_zero(depth) + continuation;
 
-    return make_indent(indent, settings) + std::string(content) + '\n';
+    return make_indent(indent_levels, settings) + std::string(content) + '\n';
 }
 
 std::string format_cpp(const TSNode root, const std::string& source_code, const Settings& settings)
@@ -558,6 +581,8 @@ try
                                || m_settings.single_line_brace_style() != BraceStyle::Leave
                                ;
 
+    bool lines_inserted = false;
+
     if (has_brace_passes)
     {
         // Проходы влияют друг на друга (single_line создаёт многострочные блоки),
@@ -567,6 +592,7 @@ try
         for (int pass = 0; pass < MAX_BRACE_PASSES; ++pass)
         {
             const std::string before = formatted;
+            const std::size_t newlines_before = count_newlines(before);
 
             TS::TreePtr tree = parse_source(m_parser.get(), formatted);
 
@@ -600,6 +626,11 @@ try
                 );
             }
 
+            if (count_newlines(formatted) > newlines_before)
+            {
+                lines_inserted = true;
+            }
+
             if (formatted == before)
             {
                 break;
@@ -607,9 +638,26 @@ try
         }
     }
 
+    // Временная реализация: Keep сохраняет отступы, но проходы, вставляющие
+    // переносы строк, создают строки без отступа. Если такие строки появились,
+    // весь файл переиндентируется дефолтным видом (пробелы) с заданным size;
+    // если переносов не было (например, attach только склеивает), Keep
+    // продолжает сохранять отступы как есть.
+    Settings effective_settings = m_settings;
+    if (m_settings.indent_style() == IndentStyle::Keep && lines_inserted)
+    {
+        effective_settings = Settings
+        (
+              IndentStyle::Spaces
+            , m_settings.indent_size()
+            , m_settings.brace_style()
+            , m_settings.single_line_brace_style()
+        );
+    }
+
     const TS::TreePtr tree = parse_source(m_parser.get(), formatted);
 
-    return format_cpp(ts_tree_root_node(tree.get()), formatted, m_settings);
+    return format_cpp(ts_tree_root_node(tree.get()), formatted, effective_settings);
 }
 catch(...)
 {

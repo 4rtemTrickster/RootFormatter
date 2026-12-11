@@ -20,11 +20,15 @@ namespace
 constexpr std::string_view INDENT_SECTION = "indent";
 constexpr std::string_view BRACES_SECTION = "braces";
 constexpr std::string_view STYLE_KEY      = "style";
-constexpr std::string_view WIDTH_KEY      = "width";
+constexpr std::string_view SIZE_KEY       = "size";
 constexpr std::string_view SINGLE_LINE_KEY = "single_line";
+
+/// Старое имя SIZE_KEY: поддерживается только для явной ошибки миграции.
+constexpr std::string_view RENAMED_WIDTH_KEY = "width";
 
 constexpr std::string_view SPACES_STYLE = "spaces";
 constexpr std::string_view TABS_STYLE   = "tabs";
+constexpr std::string_view KEEP_STYLE   = "keep";
 
 constexpr std::string_view LEAVE_STYLE  = "leave";
 constexpr std::string_view ATTACH_STYLE = "attach";
@@ -83,18 +87,23 @@ void warn_unknown_keys
 Settings::Settings
 (
       IndentStyle indent_style
-    , std::size_t indent_width
+    , std::size_t indent_size
     , BraceStyle brace_style
     , BraceStyle single_line_brace_style
 )
     : m_indent_style(indent_style)
-    , m_indent_width(indent_width)
+    , m_indent_size(indent_size)
     , m_brace_style(brace_style)
     , m_single_line_brace_style(single_line_brace_style)
 {
-    if (0 == m_indent_width)
+    if (0 == m_indent_size)
     {
-        throw std::invalid_argument("Indent width must be positive");
+        throw std::invalid_argument("Indent size must be positive");
+    }
+
+    if (m_indent_size > MAX_INDENT_SIZE)
+    {
+        throw std::invalid_argument("Indent size is too large (max " + std::to_string(MAX_INDENT_SIZE) + ")");
     }
 }
 
@@ -114,7 +123,7 @@ try
     }
 
     IndentStyle style = IndentStyle::Spaces;
-    std::size_t width = Settings::DEFAULT_INDENT_WIDTH;
+    std::size_t size = Settings::DEFAULT_INDENT_SIZE;
     BraceStyle brace_style = BraceStyle::Leave;
     BraceStyle single_line_brace_style = BraceStyle::Leave;
 
@@ -157,32 +166,50 @@ try
             {
                 style = IndentStyle::Tabs;
             }
+            else if (std::string_view(value) == KEEP_STYLE)
+            {
+                style = IndentStyle::Keep;
+            }
             else
             {
                 throw std::runtime_error("Unknown indent style: " + value);
             }
         }
 
-        if (const YAML::Node width_node = indent[std::string(WIDTH_KEY)])
+        if (const YAML::Node size_node = indent[std::string(SIZE_KEY)])
         {
             // Разбираем как знаковое число, чтобы отрицательное значение
             // давало понятную ошибку, а не переполнение при приведении к size_t.
-            const auto parsed_width = width_node.as<std::int64_t>();
+            const auto parsed_size = size_node.as<std::int64_t>();
 
-            if (parsed_width <= 0)
+            if (parsed_size <= 0)
             {
-                throw std::runtime_error("Indent width must be positive");
+                throw std::runtime_error("Indent size must be positive");
             }
 
-            width = static_cast<std::size_t>(parsed_width);
+            const auto parsed_size_t = static_cast<std::size_t>(parsed_size);
+
+            if (parsed_size_t > Settings::MAX_INDENT_SIZE)
+            {
+                throw std::runtime_error("Indent size is too large (max " + std::to_string(Settings::MAX_INDENT_SIZE) + ")");
+            }
+
+            size = parsed_size_t;
         }
 
-        warn_unknown_keys(indent, std::string(INDENT_SECTION), {STYLE_KEY, WIDTH_KEY});
+        // Старый ключ width переименован в size. Явная ошибка, а не молчаливое
+        // игнорирование, чтобы пользователь старых конфигов увидел сообщение.
+        if (const YAML::Node width_node = indent[std::string(RENAMED_WIDTH_KEY)])
+        {
+            throw std::runtime_error("Settings key 'indent.width' was renamed to 'indent.size'");
+        }
+
+        warn_unknown_keys(indent, std::string(INDENT_SECTION), {STYLE_KEY, SIZE_KEY});
     }
 
     warn_unknown_keys(root, std::string{}, {INDENT_SECTION, BRACES_SECTION});
 
-    return Settings(style, width, brace_style, single_line_brace_style);
+    return Settings(style, size, brace_style, single_line_brace_style);
 }
 catch (...)
 {

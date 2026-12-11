@@ -25,7 +25,9 @@ TEST_P(FormatterSettingsAccessorTest, ReturnsConstructedSettings)
 INSTANTIATE_TEST_SUITE_P(Values, FormatterSettingsAccessorTest, ::testing::Values
 (
       SettingsCase{"Default",           Settings{}}
-    , SettingsCase{"TabsWidthTwo",      Settings(IndentStyle::Tabs, 2)}
-    , SettingsCase{"SpacesWidthEight",  Settings(IndentStyle::Spaces, 8)}
+    , SettingsCase{"TabsSizeTwo",       Settings(IndentStyle::Tabs, 2)}
+    , SettingsCase{"SpacesSizeEight",   Settings(IndentStyle::Spaces, 8)}
+    , SettingsCase{"KeepIndent",        Settings(IndentStyle::Keep, 4)}
+    , SettingsCase{"KeepSizeTwo",       Settings(IndentStyle::Keep, 2)}
 ),
 ::testing::PrintToStringParamName());

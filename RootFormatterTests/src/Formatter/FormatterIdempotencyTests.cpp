@@ -46,5 +46,8 @@ foo();
     , IdempotencyCase{"SingleLineAllman", "int main() { return 0; }\n", Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Allman)}
     , IdempotencyCase{"BothParametersAllmanAttach", "if (a) { x(); } else { y(); }\n", Settings(IndentStyle::Spaces, 4, BraceStyle::Allman, BraceStyle::Attach)}
     , IdempotencyCase{"BothParametersAttachAllman", "if (a) { x(); } else { y(); }\n", Settings(IndentStyle::Spaces, 4, BraceStyle::Attach, BraceStyle::Allman)}
+    , IdempotencyCase{"TabsIndent", "int main() {\nif (x) {\ny();\n}\n}\n", Settings(IndentStyle::Tabs, 2)}
+    , IdempotencyCase{"KeepIndent", "int main() {\n\t  if (x) {\n \t y();\n  }\n}\n", Settings(IndentStyle::Keep, 4)}
+    , IdempotencyCase{"KeepWithAllman", "int main() {\nif (x) {\ny();\n}\n}\n", Settings(IndentStyle::Keep, 4, BraceStyle::Allman)}
 ),
 ::testing::PrintToStringParamName());
