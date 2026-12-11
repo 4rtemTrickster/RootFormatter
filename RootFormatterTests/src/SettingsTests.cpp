@@ -14,7 +14,7 @@ namespace
 
 struct ValidSettingsCase
 {
-    std::string name;
+    test_case_name name;
     std::string yaml;
     IndentStyle expected_style;
     std::size_t expected_width;
@@ -62,7 +62,7 @@ std::vector<ValidSettingsCase> valid_settings_cases()
 
 struct InvalidSettingsCase
 {
-    std::string name;
+    test_case_name name;
     std::string yaml;
 };
 
@@ -122,10 +122,7 @@ TEST_P(SettingsParseTest, ParsesDocument)
 }
 
 INSTANTIATE_TEST_SUITE_P(ValidDocuments, SettingsParseTest, ::testing::ValuesIn(valid_settings_cases()),
-[](const ::testing::TestParamInfo<ValidSettingsCase>& info)
-{
-    return info.param.name;
-});
+::testing::PrintToStringParamName());
 
 class SettingsFileTest : public ::testing::TestWithParam<ValidSettingsCase> {};
 
@@ -141,10 +138,7 @@ TEST_P(SettingsFileTest, ReadsAndParsesFile)
 }
 
 INSTANTIATE_TEST_SUITE_P(ValidFiles, SettingsFileTest, ::testing::ValuesIn(valid_settings_cases()),
-[](const ::testing::TestParamInfo<ValidSettingsCase>& info)
-{
-    return info.param.name;
-});
+::testing::PrintToStringParamName());
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -156,10 +150,7 @@ TEST_P(SettingsInvalidTest, ThrowsOnInvalidDocument)
 }
 
 INSTANTIATE_TEST_SUITE_P(InvalidDocuments, SettingsInvalidTest, ::testing::ValuesIn(invalid_settings_cases()),
-[](const ::testing::TestParamInfo<InvalidSettingsCase>& info)
-{
-    return info.param.name;
-});
+::testing::PrintToStringParamName());
 
 class SettingsInvalidFileTest : public ::testing::TestWithParam<InvalidSettingsCase> {};
 
@@ -171,10 +162,7 @@ TEST_P(SettingsInvalidFileTest, ThrowsOnInvalidFile)
 }
 
 INSTANTIATE_TEST_SUITE_P(InvalidFiles, SettingsInvalidFileTest, ::testing::ValuesIn(invalid_settings_cases()),
-[](const ::testing::TestParamInfo<InvalidSettingsCase>& info)
-{
-    return info.param.name;
-});
+::testing::PrintToStringParamName());
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

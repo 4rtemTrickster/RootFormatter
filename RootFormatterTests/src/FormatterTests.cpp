@@ -9,15 +9,28 @@
 namespace
 {
 
-std::string format_source(const std::string& source)
+/// База тестов форматтера: добавляет общий хелпер format_source к любому базовому классу gtest.
+template <typename Base>
+class FormatterTestSupport : public Base
 {
-    Formatter formatter;
-    return formatter.format(source);
-}
+protected:
+    std::string format_source(const std::string& source)
+    {
+        Formatter formatter;
+        return formatter.format(source);
+    }
+};
+
+/// База для непараметризованных тестов форматтера.
+using FormatterTestBase = FormatterTestSupport<::testing::Test>;
+
+/// База для параметризованных тестов форматтера.
+template <typename Param>
+using FormatterParamTest = FormatterTestSupport<::testing::TestWithParam<Param>>;
 
 struct FormatCase
 {
-    std::string name;
+    test_case_name name;
     std::string input;
     std::string expected;
 };
@@ -26,7 +39,7 @@ DEFINE_TEST_PARAM_PRINT_OPERATOR(FormatCase)
 
 struct FormatSettingsCase
 {
-    std::string name;
+    test_case_name name;
     Settings settings;
     std::string input;
     std::string expected;
@@ -36,7 +49,7 @@ DEFINE_TEST_PARAM_PRINT_OPERATOR(FormatSettingsCase)
 
 }  // namespace
 
-class FormatterCaseTest : public ::testing::TestWithParam<FormatCase> {};
+class FormatterCaseTest : public FormatterParamTest<FormatCase> {};
 
 TEST_P(FormatterCaseTest, FormatsAsExpected)
 {
@@ -413,14 +426,11 @@ bar();
 )"
     }
 ),
-[](const ::testing::TestParamInfo<FormatCase>& info)
-{
-    return info.param.name;
-});
+::testing::PrintToStringParamName());
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-class FormatterSettingsTest : public ::testing::TestWithParam<FormatSettingsCase> {};
+class FormatterSettingsTest : public FormatterParamTest<FormatSettingsCase> {};
 
 TEST_P(FormatterSettingsTest, FormatsWithSettings)
 {
@@ -459,77 +469,104 @@ return 0;
         "int main() {\n\tif (x) {\n\t\treturn 0;\n\t}\n}\n"
     }
 ),
-[](const ::testing::TestParamInfo<FormatSettingsCase>& info)
-{
-    return info.param.name;
-});
+::testing::PrintToStringParamName());
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-class FormatterSettingsAccessorTest : public ::testing::TestWithParam<Settings> {};
+struct SettingsCase
+{
+    test_case_name name;
+    Settings settings;
+};
+
+DEFINE_TEST_PARAM_PRINT_OPERATOR(SettingsCase)
+
+class FormatterSettingsAccessorTest : public FormatterParamTest<SettingsCase> {};
 
 TEST_P(FormatterSettingsAccessorTest, ReturnsConstructedSettings)
 {
-    const Formatter formatter(GetParam());
+    const Formatter formatter(GetParam().settings);
 
-    EXPECT_EQ(formatter.settings(), GetParam());
+    EXPECT_EQ(formatter.settings(), GetParam().settings);
 }
 
 INSTANTIATE_TEST_SUITE_P(Values, FormatterSettingsAccessorTest, ::testing::Values
 (
-    Settings{},
-    Settings(IndentStyle::Tabs, 2),
-    Settings(IndentStyle::Spaces, 8))
-);
+      SettingsCase{"Default",           Settings{}}
+    , SettingsCase{"TabsWidthTwo",      Settings(IndentStyle::Tabs, 2)}
+    , SettingsCase{"SpacesWidthEight",  Settings(IndentStyle::Spaces, 8)}
+),
+::testing::PrintToStringParamName());
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-class FormatterMalformedInputTest : public ::testing::TestWithParam<std::string> {};
+struct MalformedInputCase
+{
+    test_case_name name;
+    std::string input;
+};
+
+DEFINE_TEST_PARAM_PRINT_OPERATOR(MalformedInputCase)
+
+class FormatterMalformedInputTest : public FormatterParamTest<MalformedInputCase> {};
 
 TEST_P(FormatterMalformedInputTest, DoesNotThrow)
 {
-    EXPECT_NO_THROW(format_source(GetParam()));
+    EXPECT_NO_THROW(format_source(GetParam().input));
 }
 
 INSTANTIATE_TEST_SUITE_P(Malformed, FormatterMalformedInputTest, ::testing::Values
 (
-    R"(int main() {
+      MalformedInputCase{"MissingClosingBrace", R"(int main() {
 return 0;
-)",
-    "int x = ;\n"
-));
+)"}
+    , MalformedInputCase{"MissingInitializer", "int x = ;\n"}
+),
+::testing::PrintToStringParamName());
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-class FormatterIdempotencyTest : public ::testing::TestWithParam<std::string> {};
+struct IdempotencyCase
+{
+    test_case_name name;
+    std::string input;
+};
+
+DEFINE_TEST_PARAM_PRINT_OPERATOR(IdempotencyCase)
+
+class FormatterIdempotencyTest : public FormatterParamTest<IdempotencyCase> {};
 
 TEST_P(FormatterIdempotencyTest, SecondPassIsUnchanged)
 {
-    const std::string once = format_source(GetParam());
+    const std::string once = format_source(GetParam().input);
 
     EXPECT_EQ(once, format_source(once));
 }
 
 INSTANTIATE_TEST_SUITE_P(Inputs, FormatterIdempotencyTest, ::testing::Values
 (
-    R"(int main() {
+      IdempotencyCase{"NestedIfBlocks", R"(int main() {
   if (x) {
 return 1;
 }
 }
-)",
-    R"(void f() {
+)"}
+    , IdempotencyCase{"SwitchCase", R"(void f() {
 switch (x) {
 case 1:
 foo();
 }
 }
-)"
-));
+)"}
+),
+::testing::PrintToStringParamName());
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-TEST(FormatterLargeInputTest, LargeInputIsFormattedConsistently)
+class FormatterLargeInputTest : public FormatterTestBase {};
+class FormatterDeepNestingTest : public FormatterTestBase {};
+
+TEST_F(FormatterLargeInputTest, LargeInputIsFormattedConsistently)
 {
     constexpr int FUNCTION_COUNT = 500;
 
@@ -546,7 +583,7 @@ TEST(FormatterLargeInputTest, LargeInputIsFormattedConsistently)
     EXPECT_EQ(expected, format_source(input));
 }
 
-TEST(FormatterLargeInputTest, LargeInputFormatsInReasonableTime)
+TEST_F(FormatterLargeInputTest, LargeInputFormatsInReasonableTime)
 {
     constexpr int FUNCTION_COUNT = 3000;
     constexpr long long TIME_BUDGET_MS = 15000;
@@ -565,7 +602,7 @@ TEST(FormatterLargeInputTest, LargeInputFormatsInReasonableTime)
     EXPECT_LT(elapsed_ms, TIME_BUDGET_MS);
 }
 
-TEST(FormatterDeepNestingTest, DeeplyNestedInputDoesNotOverflowStack)
+TEST_F(FormatterDeepNestingTest, DeeplyNestedInputDoesNotOverflowStack)
 {
     constexpr int DEPTH = 20000;
 

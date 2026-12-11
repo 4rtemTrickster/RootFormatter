@@ -18,32 +18,38 @@
 namespace
 {
 
-std::string quote(const std::filesystem::path& path)
+/// База интеграционных тестов CLI: общие хелперы запуска RootFormatter.
+template <typename Param>
+class CliIntegrationTest : public ::testing::TestWithParam<Param>
 {
-    return "\"" + path.string() + "\"";
-}
+protected:
+    static std::string quote(const std::filesystem::path& path)
+    {
+        return "\"" + path.string() + "\"";
+    }
 
-int run_root_formatter(const std::string& arguments)
-{
-    std::filesystem::path executable(ROOTFORMATTER_EXE_PATH);
-    executable.make_preferred();
+    static int run_root_formatter(const std::string& arguments)
+    {
+        std::filesystem::path executable(ROOTFORMATTER_EXE_PATH);
+        executable.make_preferred();
 
-    std::string command = quote(executable) + " " + arguments;
+        std::string command = quote(executable) + " " + arguments;
 
 #ifdef _WIN32
-    // cmd /c снимает первую и последнюю кавычку, если кавычек в команде несколько.
-    // Внешняя пара кавычек принимает это снятие на себя.
-    command = "\"" + command + "\"";
+        // cmd /c снимает первую и последнюю кавычку, если кавычек в команде несколько.
+        // Внешняя пара кавычек принимает это снятие на себя.
+        command = "\"" + command + "\"";
 #endif
 
-    return std::system(command.c_str());
-}
+        return std::system(command.c_str());
+    }
 
-std::string read_all(const std::filesystem::path& path)
-{
-    std::ifstream in(path, std::ios::binary);
-    return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
-}
+    static std::string read_all(const std::filesystem::path& path)
+    {
+        std::ifstream in(path, std::ios::binary);
+        return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+    }
+};
 
 }  // namespace
 
@@ -51,14 +57,14 @@ std::string read_all(const std::filesystem::path& path)
 
 struct FormatFileCase
 {
-    std::string name;
+    test_case_name name;
     std::string settings_yaml;
     std::string expected_output;
 };
 
 DEFINE_TEST_PARAM_PRINT_OPERATOR(FormatFileCase)
 
-class CliIntegrationFormatTest : public ::testing::TestWithParam<FormatFileCase> {};
+class CliIntegrationFormatTest : public CliIntegrationTest<FormatFileCase> {};
 
 TEST_P(CliIntegrationFormatTest, FormatsInputFileWithSettingsIntoOutputFile)
 {
@@ -112,23 +118,20 @@ INSTANTIATE_TEST_SUITE_P(Formats, CliIntegrationFormatTest, ::testing::Values
         "int main() {\n\treturn 0;\n}\n"
     }
 ),
-[](const ::testing::TestParamInfo<FormatFileCase>& info)
-{
-    return info.param.name;
-});
+::testing::PrintToStringParamName());
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 struct CliFailureCase
 {
-    std::string name;
+    test_case_name name;
     std::string arguments;
     bool with_input_file = false;
 };
 
 DEFINE_TEST_PARAM_PRINT_OPERATOR(CliFailureCase)
 
-class CliIntegrationFailureTest : public ::testing::TestWithParam<CliFailureCase> {};
+class CliIntegrationFailureTest : public CliIntegrationTest<CliFailureCase> {};
 
 TEST_P(CliIntegrationFailureTest, ReturnsNonZeroExitCode)
 {
@@ -162,8 +165,5 @@ INSTANTIATE_TEST_SUITE_P(FailingInvocations, CliIntegrationFailureTest, ::testin
         .with_input_file = true
     }
 ),
-[](const ::testing::TestParamInfo<CliFailureCase>& info)
-{
-    return info.param.name;
-});
+::testing::PrintToStringParamName());
 

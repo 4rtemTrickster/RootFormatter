@@ -14,7 +14,7 @@ namespace
 
 struct CommandLineCase
 {
-    std::string name;
+    test_case_name name;
     std::vector<std::string> args;
     std::optional<std::filesystem::path> expected_settings;
     std::optional<std::filesystem::path> expected_input;
@@ -25,18 +25,20 @@ struct CommandLineCase
 
 DEFINE_TEST_PARAM_PRINT_OPERATOR(CommandLineCase)
 
-void expect_options_match(const CommandLineOptions& options, const CommandLineCase& test_case)
-{
-    EXPECT_EQ(options.settings_path, test_case.expected_settings);
-    EXPECT_EQ(options.input_path, test_case.expected_input);
-    EXPECT_EQ(options.output_path, test_case.expected_output);
-    EXPECT_EQ(options.help, test_case.expected_help);
-    EXPECT_EQ(options.version, test_case.expected_version);
-}
-
 }  // namespace
 
-class CommandLineParseTest : public ::testing::TestWithParam<CommandLineCase> {};
+class CommandLineParseTest : public ::testing::TestWithParam<CommandLineCase>
+{
+protected:
+    static void expect_options_match(const CommandLineOptions& options, const CommandLineCase& test_case)
+    {
+        EXPECT_EQ(options.settings_path, test_case.expected_settings);
+        EXPECT_EQ(options.input_path, test_case.expected_input);
+        EXPECT_EQ(options.output_path, test_case.expected_output);
+        EXPECT_EQ(options.help, test_case.expected_help);
+        EXPECT_EQ(options.version, test_case.expected_version);
+    }
+};
 
 TEST_P(CommandLineParseTest, ParsesArguments)
 {
@@ -97,16 +99,13 @@ INSTANTIATE_TEST_SUITE_P(Arguments, CommandLineParseTest, ::testing::Values
         .expected_version = true
     }
 ),
-[](const ::testing::TestParamInfo<CommandLineCase>& info)
-{
-    return info.param.name;
-});
+::testing::PrintToStringParamName());
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 struct InvalidCommandLineCase
 {
-    std::string name;
+    test_case_name name;
     std::vector<std::string> args;
 };
 
@@ -124,26 +123,32 @@ INSTANTIATE_TEST_SUITE_P(InvalidArguments, CommandLineInvalidTest, ::testing::Va
       InvalidCommandLineCase{.name = "MissingSettingsValue", .args = {"--settings"}}
     , InvalidCommandLineCase{.name = "UnknownOption", .args = {"--nonsense"}}
 ),
-[](const ::testing::TestParamInfo<InvalidCommandLineCase>& info)
-{
-    return info.param.name;
-});
+::testing::PrintToStringParamName());
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-class CommandLineHelpTextTest : public ::testing::TestWithParam<std::string> {};
+struct HelpOptionCase
+{
+    test_case_name name;
+    std::string option;
+};
+
+DEFINE_TEST_PARAM_PRINT_OPERATOR(HelpOptionCase)
+
+class CommandLineHelpTextTest : public ::testing::TestWithParam<HelpOptionCase> {};
 
 TEST_P(CommandLineHelpTextTest, MentionsOption)
 {
-    EXPECT_NE(CommandLine::HelpText().find(GetParam()), std::string::npos);
+    EXPECT_NE(CommandLine::HelpText().find(GetParam().option), std::string::npos);
 }
 
 INSTANTIATE_TEST_SUITE_P(Options, CommandLineHelpTextTest, ::testing::Values
 (
-      "--settings"
-    , "--output"
-    , "--help"
-    , "--version"
-    , "--input"
-));
+      HelpOptionCase{"Settings", "--settings"}
+    , HelpOptionCase{"Output",   "--output"}
+    , HelpOptionCase{"Help",     "--help"}
+    , HelpOptionCase{"Version",  "--version"}
+    , HelpOptionCase{"Input",    "--input"}
+),
+::testing::PrintToStringParamName());
 

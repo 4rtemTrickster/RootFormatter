@@ -12,7 +12,7 @@ namespace
 
 struct FileContentCase
 {
-    std::string name;
+    test_case_name name;
     std::string content;
 };
 
@@ -39,10 +39,7 @@ INSTANTIATE_TEST_SUITE_P(FileContents, FileReaderContentTest, ::testing::Values
     FileContentCase{"Empty",        ""},
     FileContentCase{"EmbeddedNull", std::string("a\0b", 3)}
 ),
-[](const ::testing::TestParamInfo<FileContentCase>& info)
-{
-    return info.param.name;
-});
+::testing::PrintToStringParamName());
 
 TEST(FileReaderTest, ThrowsOnMissingFile)
 {
