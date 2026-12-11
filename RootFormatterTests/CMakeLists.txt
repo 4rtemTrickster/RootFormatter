@@ -1,6 +1,12 @@
 add_executable(RootFormatterTests
     src/TestEnvironment.cpp
-    src/FormatterTests.cpp
+    src/Formatter/FormatterTests.cpp
+    src/Formatter/FormatterBraceStyleTests.cpp
+    src/Formatter/FormatterIndentTests.cpp
+    src/Formatter/FormatterSettingsTests.cpp
+    src/Formatter/FormatterIdempotencyTests.cpp
+    src/Formatter/FormatterRobustnessTests.cpp
+    src/Formatter/FormatterLargeInputTests.cpp
     src/FileReaderTests.cpp
     src/SettingsTests.cpp
     src/CliTests.cpp
