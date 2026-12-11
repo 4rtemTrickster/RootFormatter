@@ -7,7 +7,6 @@ add_library(RootFormatterLib STATIC
     src/FileWriter/FileWriter.cpp
     src/FileWriter/FileWriter.h
     src/TS/Types.h
-    src/TS/Types.cpp
     src/Tools/Tools.h
     src/Tools/Tools.cpp
     src/Formatter/Formatter.h

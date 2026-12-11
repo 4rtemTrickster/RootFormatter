@@ -4,6 +4,7 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 
 #include "Cli/CommandLine.h"
 #include "FileReader/FileReader.h"
@@ -19,6 +20,9 @@
 
 namespace
 {
+
+constexpr std::string_view PROGRAM_NAME        = "RootFormatter ";
+constexpr std::string_view INPUT_REQUIRED_ERROR = "Error: input file is required\n\n";
 
 void write_output(const std::optional<std::filesystem::path>& output_path, const std::string& text)
 {
@@ -72,13 +76,13 @@ int main(int argc, char* argv[])
 
         if (options.version)
         {
-            std::cout << "RootFormatter " << ROOTFORMATTER_VERSION << '\n';
+            std::cout << PROGRAM_NAME.data() << ROOTFORMATTER_VERSION << '\n';
             return 0;
         }
 
         if (!options.input_path)
         {
-            std::cerr << "Error: input file is required\n\n" << CommandLine::HelpText();
+            std::cerr << INPUT_REQUIRED_ERROR.data() << CommandLine::HelpText();
             return 1;
         }
 

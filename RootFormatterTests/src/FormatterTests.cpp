@@ -4,6 +4,7 @@
 #include <string>
 
 #include "Formatter/Formatter.h"
+#include "TestPrint.h"
 
 namespace
 {
@@ -14,356 +15,486 @@ std::string format_source(const std::string& source)
     return formatter.format(source);
 }
 
+struct FormatCase
+{
+    std::string name;
+    std::string input;
+    std::string expected;
+};
+
+DEFINE_TEST_PARAM_PRINT_OPERATOR(FormatCase)
+
+struct FormatSettingsCase
+{
+    std::string name;
+    Settings settings;
+    std::string input;
+    std::string expected;
+};
+
+DEFINE_TEST_PARAM_PRINT_OPERATOR(FormatSettingsCase)
+
 }  // namespace
 
-TEST(FormatterTest, EmptyInputReturnsEmpty)
+class FormatterCaseTest : public ::testing::TestWithParam<FormatCase> {};
+
+TEST_P(FormatterCaseTest, FormatsAsExpected)
 {
-    EXPECT_EQ("", format_source(""));
+    const auto& param = GetParam();
+    EXPECT_EQ(param.expected, format_source(param.input));
 }
 
-TEST(FormatterTest, WhitespaceOnlyInputReturnsEmpty)
+INSTANTIATE_TEST_SUITE_P(
+    Sources,
+    FormatterCaseTest,
+    ::testing::Values(
+        FormatCase{"EmptyInput", "", ""},
+        FormatCase{"WhitespaceOnly", "   \n\t\n  ", ""},
+        FormatCase{
+            "AlreadyFormatted",
+            R"(#include <iostream>
+
+int main() {
+    std::cout << "Hello, World!" << std::endl;
+    return 0;
+}
+)",
+            R"(#include <iostream>
+
+int main() {
+    std::cout << "Hello, World!" << std::endl;
+    return 0;
+}
+)"},
+        FormatCase{
+            "UnderIndentedFunctionBody",
+            R"(int main() {
+return 0;
+}
+)",
+            R"(int main() {
+    return 0;
+}
+)"},
+        FormatCase{
+            "OverIndentedFunctionBody",
+            R"(int main() {
+        return 0;
+        }
+)",
+            R"(int main() {
+    return 0;
+}
+)"},
+        FormatCase{
+            "NestedBlocks",
+            R"(void f() {
+if (x) {
+y();
+}
+}
+)",
+            R"(void f() {
+    if (x) {
+        y();
+    }
+}
+)"},
+        FormatCase{
+            "ElseBlockStaysOnClosingBraceLine",
+            R"(void f() {
+if (a) {
+x();
+} else {
+y();
+}
+}
+)",
+            R"(void f() {
+    if (a) {
+        x();
+    } else {
+        y();
+    }
+}
+)"},
+        FormatCase{
+            "ClassMembersAndAccessSpecifiers",
+            R"(class Foo {
+public:
+int x;
+private:
+void bar();
+};
+)",
+            R"(class Foo {
+public:
+    int x;
+private:
+    void bar();
+};
+)"},
+        FormatCase{
+            "NamespaceBody",
+            R"(namespace ns {
+int x;
+}
+)",
+            R"(namespace ns {
+    int x;
+}
+)"},
+        FormatCase{
+            "PreprocessorDirectivesStayAtColumnZero",
+            R"(int main() {
+  #ifdef _WIN32
+return 0;
+  #endif
+}
+)",
+            R"(int main() {
+#ifdef _WIN32
+    return 0;
+#endif
+}
+)"},
+        FormatCase{
+            "CommentLinesAreIndentedAtCodeDepth",
+            R"(int main() {
+// comment
+return 0;
+}
+)",
+            R"(int main() {
+    // comment
+    return 0;
+}
+)"},
+        FormatCase{
+            "MultilineBlockCommentContentIsPreserved",
+            R"(int main() {
+/* a
+  b */
+return 0;
+}
+)",
+            R"(int main() {
+    /* a
+  b */
+    return 0;
+}
+)"},
+        FormatCase{
+            "MultilineRawStringContentIsPreserved",
+            R"CPP(int main() {
+const char* s = R"(hello
+  world
+)";
+return 0;
+}
+)CPP",
+            R"CPP(int main() {
+    const char* s = R"(hello
+  world
+)";
+    return 0;
+}
+)CPP"},
+        FormatCase{
+            "TabIndentationIsNormalizedToSpaces",
+            "int main() {\n\treturn 0;\n}\n",
+            R"(int main() {
+    return 0;
+}
+)"},
+        FormatCase{
+            "TrailingWhitespaceIsRemoved",
+            "int main() {   \n    return 0;   \n}   \n",
+            R"(int main() {
+    return 0;
+}
+)"},
+        FormatCase{
+            "BlankLinesStayEmpty",
+            R"(int main() {
+
+return 0;
+
+}
+)",
+            R"(int main() {
+
+    return 0;
+
+}
+)"},
+        FormatCase{"MissingFinalNewlineIsAdded", "int x = 1;", "int x = 1;\n"},
+        FormatCase{
+            "CrlfLineEndingsAreNormalized",
+            "int main() {\r\nreturn 0;\r\n}\r\n",
+            R"(int main() {
+    return 0;
+}
+)"},
+        FormatCase{
+            "WrappedCallArgumentsGetContinuationIndent",
+            R"(void f() {
+foo(
+a,
+b);
+}
+)",
+            R"(void f() {
+    foo(
+        a,
+        b);
+}
+)"},
+        FormatCase{
+            "MultilineInitializerListIsIndentedAndClosesAtStatementLevel",
+            R"(void f() {
+std::vector<int> v = {
+1,
+2
+};
+}
+)",
+            R"(void f() {
+    std::vector<int> v = {
+        1,
+        2
+    };
+}
+)"},
+        FormatCase{
+            "LambdaBodyAndClosingLineAreIndented",
+            R"(void f() {
+foo([] {
+bar();
+});
+}
+)",
+            R"(void f() {
+    foo([] {
+        bar();
+    });
+}
+)"},
+        FormatCase{"StrayClosingBraceAtTopLevelDoesNotGoNegative", "}\n", "}\n"},
+        FormatCase{
+            "StrayAccessSpecifierAtTopLevelStaysAtColumnZero",
+            "public:\nint x;\n",
+            "public:\nint x;\n"},
+        FormatCase{
+            "Utf8TextIsPreserved",
+            R"(int main() {
+// комментарий
+return 0;
+}
+)",
+            R"(int main() {
+    // комментарий
+    return 0;
+}
+)"},
+        FormatCase{"CrlfBlankLineBecomesEmpty", "int a;\r\n\r\nint b;\r\n", R"(int a;
+
+int b;
+)"},
+        FormatCase{
+            "CrlfMultilineStringContentIsPreserved",
+            "int main() {\r\nconst char* s = R\"(a\r\n b\r\n)\";\r\nreturn 0;\r\n}\r\n",
+            R"CPP(int main() {
+    const char* s = R"(a
+ b
+)";
+    return 0;
+}
+)CPP"},
+        FormatCase{
+            "MultipleClosingBracesOnOneLineAreDedentedPerLevel",
+            R"(void f() {
+if (x) {
+y();
+}}
+)",
+            R"(void f() {
+    if (x) {
+        y();
+    }
+}
+)"},
+        FormatCase{
+            "MacroContinuationLinesArePreserved",
+            R"(#define A(x) \
+    x + 1
+int main() {
+return 0;
+}
+)",
+            R"(#define A(x) \
+    x + 1
+int main() {
+    return 0;
+}
+)"},
+        FormatCase{
+            "SwitchCaseLabelsAndBodiesAreIndented",
+            R"(void f() {
+switch (x) {
+case 1:
+foo();
+break;
+default:
+bar();
+}
+}
+)",
+            R"(void f() {
+    switch (x) {
+        case 1:
+            foo();
+            break;
+        default:
+            bar();
+    }
+}
+)"},
+        FormatCase{
+            "UnbracedIfElseBodiesAreIndented",
+            R"(void f() {
+if (x)
+foo();
+else
+bar();
+}
+)",
+            R"(void f() {
+    if (x)
+        foo();
+    else
+        bar();
+}
+)"},
+        FormatCase{
+            "TernaryContinuationLinesAreIndented",
+            R"(int x = condition
+? value
+: other;
+)",
+            R"(int x = condition
+    ? value
+    : other;
+)"}),
+    [](const ::testing::TestParamInfo<FormatCase>& info)
+    {
+        return info.param.name;
+    });
+
+class FormatterSettingsTest : public ::testing::TestWithParam<FormatSettingsCase> {};
+
+TEST_P(FormatterSettingsTest, FormatsWithSettings)
 {
-    EXPECT_EQ("", format_source("   \n\t\n  "));
+    Formatter formatter(GetParam().settings);
+
+    EXPECT_EQ(GetParam().expected, formatter.format(GetParam().input));
 }
 
-TEST(FormatterTest, AlreadyFormattedCodeIsUnchanged)
-{
-    const std::string source =
-        "#include <iostream>\n"
-        "\n"
-        "int main() {\n"
-        "    std::cout << \"Hello, World!\" << std::endl;\n"
-        "    return 0;\n"
-        "}\n";
+INSTANTIATE_TEST_SUITE_P(
+    Configured,
+    FormatterSettingsTest,
+    ::testing::Values(
+        FormatSettingsCase{
+            "IndentWidthIsRespected",
+            Settings(IndentStyle::Spaces, 2),
+            R"(int main() {
+if (x) {
+return 0;
+}
+}
+)",
+            R"(int main() {
+  if (x) {
+    return 0;
+  }
+}
+)"},
+        FormatSettingsCase{
+            "TabIndentStyleUsesTabs",
+            Settings(IndentStyle::Tabs, 4),
+            R"(int main() {
+if (x) {
+return 0;
+}
+}
+)",
+            "int main() {\n\tif (x) {\n\t\treturn 0;\n\t}\n}\n"}),
+    [](const ::testing::TestParamInfo<FormatSettingsCase>& info)
+    {
+        return info.param.name;
+    });
 
-    EXPECT_EQ(source, format_source(source));
+class FormatterSettingsAccessorTest : public ::testing::TestWithParam<Settings> {};
+
+TEST_P(FormatterSettingsAccessorTest, ReturnsConstructedSettings)
+{
+    const Formatter formatter(GetParam());
+
+    EXPECT_EQ(formatter.settings(), GetParam());
 }
 
-TEST(FormatterTest, UnderIndentedFunctionBodyIsIndented)
+INSTANTIATE_TEST_SUITE_P(
+    Values,
+    FormatterSettingsAccessorTest,
+    ::testing::Values(
+        Settings{},
+        Settings(IndentStyle::Tabs, 2),
+        Settings(IndentStyle::Spaces, 8)));
+
+class FormatterMalformedInputTest : public ::testing::TestWithParam<std::string> {};
+
+TEST_P(FormatterMalformedInputTest, DoesNotThrow)
 {
-    EXPECT_EQ(
-        "int main() {\n"
-        "    return 0;\n"
-        "}\n",
-        format_source("int main() {\nreturn 0;\n}\n"));
+    EXPECT_NO_THROW(format_source(GetParam()));
 }
 
-TEST(FormatterTest, OverIndentedFunctionBodyIsDedented)
+INSTANTIATE_TEST_SUITE_P(
+    Malformed,
+    FormatterMalformedInputTest,
+    ::testing::Values(
+        R"(int main() {
+return 0;
+)",
+        "int x = ;\n"));
+
+class FormatterIdempotencyTest : public ::testing::TestWithParam<std::string> {};
+
+TEST_P(FormatterIdempotencyTest, SecondPassIsUnchanged)
 {
-    EXPECT_EQ(
-        "int main() {\n"
-        "    return 0;\n"
-        "}\n",
-        format_source("int main() {\n        return 0;\n        }\n"));
+    const std::string once = format_source(GetParam());
+
+    EXPECT_EQ(once, format_source(once));
 }
 
-TEST(FormatterTest, NestedBlocksAreIndentedPerLevel)
-{
-    const std::string input =
-        "void f() {\n"
-        "if (x) {\n"
-        "y();\n"
-        "}\n"
-        "}\n";
-    const std::string expected =
-        "void f() {\n"
-        "    if (x) {\n"
-        "        y();\n"
-        "    }\n"
-        "}\n";
-
-    EXPECT_EQ(expected, format_source(input));
+INSTANTIATE_TEST_SUITE_P(
+    Inputs,
+    FormatterIdempotencyTest,
+    ::testing::Values(
+        R"(int main() {
+  if (x) {
+return 1;
 }
-
-TEST(FormatterTest, ElseBlockStaysOnClosingBraceLine)
-{
-    const std::string input =
-        "void f() {\n"
-        "if (a) {\n"
-        "x();\n"
-        "} else {\n"
-        "y();\n"
-        "}\n"
-        "}\n";
-    const std::string expected =
-        "void f() {\n"
-        "    if (a) {\n"
-        "        x();\n"
-        "    } else {\n"
-        "        y();\n"
-        "    }\n"
-        "}\n";
-
-    EXPECT_EQ(expected, format_source(input));
 }
-
-TEST(FormatterTest, ClassMembersAreIndentedAndAccessSpecifiersDedent)
-{
-    const std::string input =
-        "class Foo {\n"
-        "public:\n"
-        "int x;\n"
-        "private:\n"
-        "void bar();\n"
-        "};\n";
-    const std::string expected =
-        "class Foo {\n"
-        "public:\n"
-        "    int x;\n"
-        "private:\n"
-        "    void bar();\n"
-        "};\n";
-
-    EXPECT_EQ(expected, format_source(input));
+)",
+        R"(void f() {
+switch (x) {
+case 1:
+foo();
 }
-
-TEST(FormatterTest, NamespaceBodyIsIndented)
-{
-    EXPECT_EQ(
-        "namespace ns {\n"
-        "    int x;\n"
-        "}\n",
-        format_source("namespace ns {\nint x;\n}\n"));
 }
+)"));
 
-TEST(FormatterTest, PreprocessorDirectivesStayAtColumnZero)
-{
-    const std::string input =
-        "int main() {\n"
-        "  #ifdef _WIN32\n"
-        "return 0;\n"
-        "  #endif\n"
-        "}\n";
-    const std::string expected =
-        "int main() {\n"
-        "#ifdef _WIN32\n"
-        "    return 0;\n"
-        "#endif\n"
-        "}\n";
-
-    EXPECT_EQ(expected, format_source(input));
-}
-
-TEST(FormatterTest, CommentLinesAreIndentedAtCodeDepth)
-{
-    EXPECT_EQ(
-        "int main() {\n"
-        "    // comment\n"
-        "    return 0;\n"
-        "}\n",
-        format_source("int main() {\n// comment\nreturn 0;\n}\n"));
-}
-
-TEST(FormatterTest, MultilineBlockCommentContentIsPreserved)
-{
-    EXPECT_EQ(
-        "int main() {\n"
-        "    /* a\n"
-        "  b */\n"
-        "    return 0;\n"
-        "}\n",
-        format_source("int main() {\n/* a\n  b */\nreturn 0;\n}\n"));
-}
-
-TEST(FormatterTest, MultilineRawStringContentIsPreserved)
-{
-    const std::string input =
-        "int main() {\n"
-        "const char* s = R\"(hello\n"
-        "  world\n"
-        ")\";\n"
-        "return 0;\n"
-        "}\n";
-    const std::string expected =
-        "int main() {\n"
-        "    const char* s = R\"(hello\n"
-        "  world\n"
-        ")\";\n"
-        "    return 0;\n"
-        "}\n";
-
-    EXPECT_EQ(expected, format_source(input));
-}
-
-TEST(FormatterTest, TabIndentationIsNormalizedToSpaces)
-{
-    EXPECT_EQ(
-        "int main() {\n"
-        "    return 0;\n"
-        "}\n",
-        format_source("int main() {\n\treturn 0;\n}\n"));
-}
-
-TEST(FormatterTest, TrailingWhitespaceIsRemoved)
-{
-    EXPECT_EQ(
-        "int main() {\n"
-        "    return 0;\n"
-        "}\n",
-        format_source("int main() {   \n    return 0;   \n}   \n"));
-}
-
-TEST(FormatterTest, BlankLinesStayEmpty)
-{
-    EXPECT_EQ(
-        "int main() {\n"
-        "\n"
-        "    return 0;\n"
-        "\n"
-        "}\n",
-        format_source("int main() {\n\nreturn 0;\n\n}\n"));
-}
-
-TEST(FormatterTest, MissingFinalNewlineIsAdded)
-{
-    EXPECT_EQ("int x = 1;\n", format_source("int x = 1;"));
-}
-
-TEST(FormatterTest, CrlfLineEndingsAreNormalized)
-{
-    EXPECT_EQ(
-        "int main() {\n"
-        "    return 0;\n"
-        "}\n",
-        format_source("int main() {\r\nreturn 0;\r\n}\r\n"));
-}
-
-TEST(FormatterTest, WrappedCallArgumentsGetContinuationIndent)
-{
-    const std::string input =
-        "void f() {\n"
-        "foo(\n"
-        "a,\n"
-        "b);\n"
-        "}\n";
-    const std::string expected =
-        "void f() {\n"
-        "    foo(\n"
-        "        a,\n"
-        "        b);\n"
-        "}\n";
-
-    EXPECT_EQ(expected, format_source(input));
-}
-
-TEST(FormatterTest, MultilineInitializerListIsIndentedAndClosesAtStatementLevel)
-{
-    const std::string input =
-        "void f() {\n"
-        "std::vector<int> v = {\n"
-        "1,\n"
-        "2\n"
-        "};\n"
-        "}\n";
-    const std::string expected =
-        "void f() {\n"
-        "    std::vector<int> v = {\n"
-        "        1,\n"
-        "        2\n"
-        "    };\n"
-        "}\n";
-
-    EXPECT_EQ(expected, format_source(input));
-}
-
-TEST(FormatterTest, IndentWidthSettingIsRespected)
-{
-    Formatter formatter(Settings(IndentStyle::Spaces, 2));
-
-    EXPECT_EQ(
-        "int main() {\n"
-        "  if (x) {\n"
-        "    return 0;\n"
-        "  }\n"
-        "}\n",
-        formatter.format("int main() {\nif (x) {\nreturn 0;\n}\n}\n"));
-}
-
-TEST(FormatterTest, TabIndentStyleUsesTabs)
-{
-    Formatter formatter(Settings(IndentStyle::Tabs, 4));
-
-    EXPECT_EQ(
-        "int main() {\n"
-        "\tif (x) {\n"
-        "\t\treturn 0;\n"
-        "\t}\n"
-        "}\n",
-        formatter.format("int main() {\nif (x) {\nreturn 0;\n}\n}\n"));
-}
-
-TEST(FormatterTest, SettingsAccessorReturnsConstructedSettings)
-{
-    const Formatter formatter(Settings(IndentStyle::Tabs, 2));
-
-    EXPECT_EQ(IndentStyle::Tabs, formatter.settings().indent_style());
-    EXPECT_EQ(2u, formatter.settings().indent_width());
-}
-
-TEST(FormatterTest, LambdaBodyAndClosingLineAreIndented)
-{
-    const std::string input =
-        "void f() {\n"
-        "foo([] {\n"
-        "bar();\n"
-        "});\n"
-        "}\n";
-    const std::string expected =
-        "void f() {\n"
-        "    foo([] {\n"
-        "        bar();\n"
-        "    });\n"
-        "}\n";
-
-    EXPECT_EQ(expected, format_source(input));
-}
-
-TEST(FormatterTest, StrayClosingBraceAtTopLevelDoesNotGoNegative)
-{
-    EXPECT_EQ("}\n", format_source("}\n"));
-}
-
-TEST(FormatterTest, StrayAccessSpecifierAtTopLevelStaysAtColumnZero)
-{
-    EXPECT_EQ("public:\nint x;\n", format_source("public:\nint x;\n"));
-}
-
-TEST(FormatterTest, Utf8TextIsPreserved)
-{
-    EXPECT_EQ(
-        "int main() {\n"
-        "    // комментарий\n"
-        "    return 0;\n"
-        "}\n",
-        format_source("int main() {\n// комментарий\nreturn 0;\n}\n"));
-}
-
-TEST(FormatterTest, CrlfBlankLineBecomesEmpty)
-{
-    EXPECT_EQ("int a;\n\nint b;\n", format_source("int a;\r\n\r\nint b;\r\n"));
-}
-
-TEST(FormatterTest, CrlfMultilineStringContentIsPreserved)
-{
-    const std::string input =
-        "int main() {\r\n"
-        "const char* s = R\"(a\r\n"
-        " b\r\n"
-        ")\";\r\n"
-        "return 0;\r\n"
-        "}\r\n";
-    const std::string expected =
-        "int main() {\n"
-        "    const char* s = R\"(a\n"
-        " b\n"
-        ")\";\n"
-        "    return 0;\n"
-        "}\n";
-
-    EXPECT_EQ(expected, format_source(input));
-}
-
-TEST(FormatterTest, LargeInputIsFormattedConsistently)
+TEST(FormatterLargeInputTest, LargeInputIsFormattedConsistently)
 {
     constexpr int FUNCTION_COUNT = 500;
 
@@ -380,134 +511,7 @@ TEST(FormatterTest, LargeInputIsFormattedConsistently)
     EXPECT_EQ(expected, format_source(input));
 }
 
-TEST(FormatterTest, UnbalancedBracesDoNotThrow)
-{
-    EXPECT_NO_THROW(format_source("int main() {\nreturn 0;\n"));
-}
-
-TEST(FormatterTest, FormattingIsIdempotent)
-{
-    const std::string messy =
-        "int main() {\n"
-        "  if (x) {\n"
-        "return 1;\n"
-        "}\n"
-        "}\n";
-
-    const std::string once = format_source(messy);
-
-    EXPECT_EQ(once, format_source(once));
-}
-
-TEST(FormatterTest, MultipleClosingBracesOnOneLineAreDedentedPerLevel)
-{
-    const std::string input =
-        "void f() {\n"
-        "if (x) {\n"
-        "y();\n"
-        "}}\n";
-    const std::string expected =
-        "void f() {\n"
-        "    if (x) {\n"
-        "        y();\n"
-        "    }\n"
-        "}\n";
-
-    EXPECT_EQ(expected, format_source(input));
-}
-
-TEST(FormatterTest, MacroContinuationLinesArePreserved)
-{
-    const std::string input =
-        "#define A(x) \\\n"
-        "    x + 1\n"
-        "int main() {\n"
-        "return 0;\n"
-        "}\n";
-    const std::string expected =
-        "#define A(x) \\\n"
-        "    x + 1\n"
-        "int main() {\n"
-        "    return 0;\n"
-        "}\n";
-
-    EXPECT_EQ(expected, format_source(input));
-}
-
-TEST(FormatterTest, SwitchCaseLabelsAndBodiesAreIndented)
-{
-    const std::string input =
-        "void f() {\n"
-        "switch (x) {\n"
-        "case 1:\n"
-        "foo();\n"
-        "break;\n"
-        "default:\n"
-        "bar();\n"
-        "}\n"
-        "}\n";
-    const std::string expected =
-        "void f() {\n"
-        "    switch (x) {\n"
-        "        case 1:\n"
-        "            foo();\n"
-        "            break;\n"
-        "        default:\n"
-        "            bar();\n"
-        "    }\n"
-        "}\n";
-
-    EXPECT_EQ(expected, format_source(input));
-}
-
-TEST(FormatterTest, UnbracedIfElseBodiesAreIndented)
-{
-    const std::string input =
-        "void f() {\n"
-        "if (x)\n"
-        "foo();\n"
-        "else\n"
-        "bar();\n"
-        "}\n";
-    const std::string expected =
-        "void f() {\n"
-        "    if (x)\n"
-        "        foo();\n"
-        "    else\n"
-        "        bar();\n"
-        "}\n";
-
-    EXPECT_EQ(expected, format_source(input));
-}
-
-TEST(FormatterTest, TernaryContinuationLinesAreIndented)
-{
-    const std::string input =
-        "int x = condition\n"
-        "? value\n"
-        ": other;\n";
-    const std::string expected =
-        "int x = condition\n"
-        "    ? value\n"
-        "    : other;\n";
-
-    EXPECT_EQ(expected, format_source(input));
-}
-
-TEST(FormatterTest, DeeplyNestedInputDoesNotOverflowStack)
-{
-    constexpr int DEPTH = 20000;
-
-    std::string input = "int x = ";
-    input += std::string(DEPTH, '(');
-    input += "1";
-    input += std::string(DEPTH, ')');
-    input += ";\n";
-
-    EXPECT_NO_THROW(format_source(input));
-}
-
-TEST(FormatterTest, LargeInputFormatsInReasonableTime)
+TEST(FormatterLargeInputTest, LargeInputFormatsInReasonableTime)
 {
     constexpr int FUNCTION_COUNT = 3000;
     constexpr long long TIME_BUDGET_MS = 15000;
@@ -525,4 +529,17 @@ TEST(FormatterTest, LargeInputFormatsInReasonableTime)
         std::chrono::steady_clock::now() - start).count();
 
     EXPECT_LT(elapsed_ms, TIME_BUDGET_MS);
+}
+
+TEST(FormatterDeepNestingTest, DeeplyNestedInputDoesNotOverflowStack)
+{
+    constexpr int DEPTH = 20000;
+
+    std::string input = "int x = ";
+    input += std::string(DEPTH, '(');
+    input += "1";
+    input += std::string(DEPTH, ')');
+    input += ";\n";
+
+    EXPECT_NO_THROW(format_source(input));
 }

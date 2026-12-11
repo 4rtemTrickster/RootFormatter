@@ -10,7 +10,7 @@ namespace Tools
 
 void FileWriter::WriteFile(const std::filesystem::path& path, const std::string& content)
 {
-    LOG_TRACE("Writing file: " + path.string());
+    LOG_TRACE(std::string("Writing file: ") + path.string());
 
     std::ofstream out(path, std::ios_base::out | std::ios_base::binary);
 

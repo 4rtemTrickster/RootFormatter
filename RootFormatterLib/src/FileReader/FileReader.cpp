@@ -13,7 +13,7 @@ namespace Tools
 // хотя врятли когда то можно будет встретить исходники больше 2 или 4 гб
 std::string FileReader::ReadFile(const std::filesystem::path& path)
 {
-    LOG_TRACE("Reading file: " + path.string());
+    LOG_TRACE(std::string("Reading file: ") + path.string());
 
     // Бинарный режим обязателен: на Windows текстовый режим превращает CRLF в LF
     // и ломает соответствие прочитанного размера реальному размеру файла.

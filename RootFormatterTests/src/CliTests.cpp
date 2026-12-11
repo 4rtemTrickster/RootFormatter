@@ -1,78 +1,149 @@
 #include <gtest/gtest.h>
 
+#include <filesystem>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
 
 #include "Cli/CommandLine.h"
+#include "TestPrint.h"
 
-TEST(CommandLine, ParsesLongSettingsOption)
+namespace
 {
-    const CommandLineOptions options =
-        CommandLine::Parse({"--settings", "config.yaml", "input.cpp"});
 
-    ASSERT_TRUE(options.settings_path.has_value());
-    EXPECT_EQ(options.settings_path->string(), "config.yaml");
-    ASSERT_TRUE(options.input_path.has_value());
-    EXPECT_EQ(options.input_path->string(), "input.cpp");
-    EXPECT_FALSE(options.output_path.has_value());
-    EXPECT_FALSE(options.help);
-    EXPECT_FALSE(options.version);
+struct CommandLineCase
+{
+    std::string name;
+    std::vector<std::string> args;
+    std::optional<std::filesystem::path> expected_settings;
+    std::optional<std::filesystem::path> expected_input;
+    std::optional<std::filesystem::path> expected_output;
+    bool expected_help = false;
+    bool expected_version = false;
+};
+
+DEFINE_TEST_PARAM_PRINT_OPERATOR(CommandLineCase)
+
+void expect_options_match(const CommandLineOptions& options, const CommandLineCase& test_case)
+{
+    EXPECT_EQ(options.settings_path, test_case.expected_settings);
+    EXPECT_EQ(options.input_path, test_case.expected_input);
+    EXPECT_EQ(options.output_path, test_case.expected_output);
+    EXPECT_EQ(options.help, test_case.expected_help);
+    EXPECT_EQ(options.version, test_case.expected_version);
 }
 
-TEST(CommandLine, ParsesShortSettingsOption)
-{
-    const CommandLineOptions options = CommandLine::Parse({"-s", "config.yaml", "input.cpp"});
+}  // namespace
 
-    ASSERT_TRUE(options.settings_path.has_value());
-    EXPECT_EQ(options.settings_path->string(), "config.yaml");
+class CommandLineParseTest : public ::testing::TestWithParam<CommandLineCase> {};
+
+TEST_P(CommandLineParseTest, ParsesArguments)
+{
+    expect_options_match(CommandLine::Parse(GetParam().args), GetParam());
 }
 
-TEST(CommandLine, ParsesOutputOption)
+TEST_P(CommandLineParseTest, ParsesArgcArgv)
 {
-    const CommandLineOptions options =
-        CommandLine::Parse({"-o", "out.cpp", "input.cpp"});
+    std::vector<const char*> argv{"RootFormatter"};
+    for (const std::string& arg : GetParam().args)
+    {
+        argv.push_back(arg.c_str());
+    }
 
-    ASSERT_TRUE(options.output_path.has_value());
-    EXPECT_EQ(options.output_path->string(), "out.cpp");
-    ASSERT_TRUE(options.input_path.has_value());
+    const CommandLineOptions options = CommandLine::Parse(static_cast<int>(argv.size()), argv.data());
+
+    expect_options_match(options, GetParam());
 }
 
-TEST(CommandLine, ParsesHelpAndVersionFlags)
+INSTANTIATE_TEST_SUITE_P(Arguments, CommandLineParseTest, ::testing::Values
+(
+    CommandLineCase{
+        .name = "LongSettings",
+        .args = {"--settings", "config.yaml", "input.cpp"},
+        .expected_settings = "config.yaml",
+        .expected_input = "input.cpp"
+    },
+    CommandLineCase{
+        .name = "ShortSettings",
+        .args = {"-s", "config.yaml", "input.cpp"},
+        .expected_settings = "config.yaml",
+        .expected_input = "input.cpp"
+    },
+    CommandLineCase{
+        .name = "Output",
+        .args = {"-o", "out.cpp", "input.cpp"},
+        .expected_input = "input.cpp",
+        .expected_output = "out.cpp"
+    },
+    CommandLineCase{
+        .name = "LongHelp",
+        .args = {"--help"},
+        .expected_help = true
+    },
+    CommandLineCase{
+        .name = "ShortHelp",
+        .args = {"-h"},
+        .expected_help = true
+    },
+    CommandLineCase{
+        .name = "LongVersion",
+        .args = {"--version"},
+        .expected_version = true
+    },
+    CommandLineCase{
+        .name = "ShortVersion",
+        .args = {"-v"},
+        .expected_version = true
+    }
+),
+[](const ::testing::TestParamInfo<CommandLineCase>& info)
 {
-    EXPECT_TRUE(CommandLine::Parse({"--help"}).help);
-    EXPECT_TRUE(CommandLine::Parse({"-h"}).help);
-    EXPECT_TRUE(CommandLine::Parse({"--version"}).version);
-    EXPECT_TRUE(CommandLine::Parse({"-v"}).version);
+    return info.param.name;
+});
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+struct InvalidCommandLineCase
+{
+    std::string name;
+    std::vector<std::string> args;
+};
+
+DEFINE_TEST_PARAM_PRINT_OPERATOR(InvalidCommandLineCase)
+
+class CommandLineInvalidTest : public ::testing::TestWithParam<InvalidCommandLineCase> {};
+
+TEST_P(CommandLineInvalidTest, Throws)
+{
+    EXPECT_THROW((void)CommandLine::Parse(GetParam().args), std::runtime_error);
 }
 
-TEST(CommandLine, ThrowsWhenSettingsValueMissing)
+INSTANTIATE_TEST_SUITE_P(InvalidArguments, CommandLineInvalidTest, ::testing::Values
+(
+      InvalidCommandLineCase{.name = "MissingSettingsValue", .args = {"--settings"}}
+    , InvalidCommandLineCase{.name = "UnknownOption", .args = {"--nonsense"}}
+),
+[](const ::testing::TestParamInfo<InvalidCommandLineCase>& info)
 {
-    EXPECT_THROW((void)CommandLine::Parse({"--settings"}), std::runtime_error);
+    return info.param.name;
+});
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+class CommandLineHelpTextTest : public ::testing::TestWithParam<std::string> {};
+
+TEST_P(CommandLineHelpTextTest, MentionsOption)
+{
+    EXPECT_NE(CommandLine::HelpText().find(GetParam()), std::string::npos);
 }
 
-TEST(CommandLine, ThrowsOnUnknownOption)
-{
-    EXPECT_THROW((void)CommandLine::Parse({"--nonsense"}), std::runtime_error);
-}
+INSTANTIATE_TEST_SUITE_P(Options, CommandLineHelpTextTest, ::testing::Values
+(
+      "--settings"
+    , "--output"
+    , "--help"
+    , "--version"
+    , "--input"
+));
 
-TEST(CommandLine, HelpTextMentionsOptions)
-{
-    const std::string help = CommandLine::HelpText();
-
-    EXPECT_NE(help.find("--settings"), std::string::npos);
-    EXPECT_NE(help.find("--output"), std::string::npos);
-    EXPECT_NE(help.find("--help"), std::string::npos);
-}
-
-TEST(CommandLine, ParsesArgcArgv)
-{
-    const char* argv[] = {"RootFormatter", "--settings", "config.yaml", "input.cpp"};
-
-    const CommandLineOptions options = CommandLine::Parse(4, argv);
-
-    ASSERT_TRUE(options.settings_path.has_value());
-    EXPECT_EQ(options.settings_path->string(), "config.yaml");
-    ASSERT_TRUE(options.input_path.has_value());
-    EXPECT_EQ(options.input_path->string(), "input.cpp");
-}

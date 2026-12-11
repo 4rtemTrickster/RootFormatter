@@ -10,6 +10,7 @@ struct CommandLineOptions
     std::optional<std::filesystem::path> settings_path;
     std::optional<std::filesystem::path> input_path;
     std::optional<std::filesystem::path> output_path;
+
     bool help = false;
     bool version = false;
 };
@@ -19,9 +20,14 @@ struct CommandLineOptions
 class CommandLine final
 {
 public:
-    [[nodiscard]] static CommandLineOptions Parse(int argc, const char* const argv[]);
-    [[nodiscard]] static CommandLineOptions Parse(const std::vector<std::string>& args);
-    [[nodiscard]] static std::string HelpText();
+    [[nodiscard]]
+    static CommandLineOptions Parse(int argc, const char* const argv[]);
+
+    [[nodiscard]]
+    static CommandLineOptions Parse(const std::vector<std::string>& args);
+
+    [[nodiscard]]
+    static std::string HelpText();
 
     CommandLine() = delete;
     CommandLine(const CommandLine&) = delete;

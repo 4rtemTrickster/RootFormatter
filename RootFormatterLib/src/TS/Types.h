@@ -24,9 +24,7 @@ struct TreeSitterDeliter
 };
 
 using ParserPtr = std::unique_ptr<TSParser, TreeSitterDeliter>;
-using ParserRef = std::unique_ptr<TSParser, TreeSitterDeliter>;
 
 using TreePtr = std::unique_ptr<TSTree, TreeSitterDeliter>;
-using TreeRef = std::unique_ptr<TSTree, TreeSitterDeliter>;
 
 }  // namespace TS

@@ -4,24 +4,13 @@
 #include <chrono>
 #include <filesystem>
 #include <fstream>
-#include <mutex>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <system_error>
 
-#include "Logger/Logger.h"
-
 namespace TestUtils
 {
-
-/// Инициализирует логгер один раз на процесс тестов.
-/// FileReader и Settings пишут в лог, а до Init() логгера ещё нет.
-inline void EnsureLogger()
-{
-    static std::once_flag flag;
-    std::call_once(flag, [] { Logging::Logger::Init(); });
-}
 
 /// Временный файл, удаляемый при разрушении объекта.
 class TempFile final
@@ -63,10 +52,13 @@ public:
     TempFile& operator = (const TempFile&) = delete;
     TempFile& operator = (TempFile&&) = delete;
 
-    [[nodiscard]] const std::filesystem::path& path() const noexcept { return m_path; }
+    [[nodiscard]]
+    const std::filesystem::path& path() const noexcept { return m_path; }
 
 private:
+
     std::filesystem::path m_path;
 };
 
 }  // namespace TestUtils
+

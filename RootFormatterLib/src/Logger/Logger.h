@@ -4,11 +4,6 @@
 
 #include <spdlog/logger.h>
 
-namespace spdlog
-{
-    class logger;
-} // namespace spdlog
-
 namespace Logging
 {
 

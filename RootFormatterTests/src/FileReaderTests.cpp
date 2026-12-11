@@ -4,58 +4,47 @@
 #include <string>
 
 #include "FileReader/FileReader.h"
+#include "TestPrint.h"
 #include "TestUtils.h"
 
-TEST(FileReader, ReadsExactContentWithCrlf)
+namespace
 {
-    TestUtils::EnsureLogger();
 
-    const std::string content = "line1\r\nline2\r\n";
-    const TestUtils::TempFile file(content);
-
-    EXPECT_EQ(Tools::FileReader::ReadFile(file.path()), content);
-}
-
-TEST(FileReader, ReadsEmptyFileAsEmptyString)
+struct FileContentCase
 {
-    TestUtils::EnsureLogger();
+    std::string name;
+    std::string content;
+};
 
-    const TestUtils::TempFile file("");
+DEFINE_TEST_PARAM_PRINT_OPERATOR(FileContentCase)
 
-    EXPECT_EQ(Tools::FileReader::ReadFile(file.path()), "");
-}
+}  // namespace
 
-TEST(FileReader, ThrowsOnMissingFile)
+class FileReaderContentTest : public ::testing::TestWithParam<FileContentCase> {};
+
+TEST_P(FileReaderContentTest, ReadsExactContent)
 {
-    TestUtils::EnsureLogger();
-
-    EXPECT_THROW(
-        (void)Tools::FileReader::ReadFile("definitely_missing_file_12345.cpp"),
-        std::runtime_error);
-}
-
-TEST(FileReader, DoesNotAppendNullTerminator)
-{
-    TestUtils::EnsureLogger();
-
-    const std::string content = "int main() {}";
-    const TestUtils::TempFile file(content);
+    const TestUtils::TempFile file(GetParam().content);
 
     const std::string read = Tools::FileReader::ReadFile(file.path());
 
-    ASSERT_EQ(read.size(), content.size());
-    EXPECT_EQ(read.back(), '}');
+    ASSERT_EQ(read.size(), GetParam().content.size());
+    EXPECT_EQ(read, GetParam().content);
 }
 
-TEST(FileReader, PreservesEmbeddedNullBytes)
+INSTANTIATE_TEST_SUITE_P(FileContents, FileReaderContentTest, ::testing::Values
+(
+    FileContentCase{"PlainText",    "int main() {}"},
+    FileContentCase{"Crlf",         "line1\r\nline2\r\n"},
+    FileContentCase{"Empty",        ""},
+    FileContentCase{"EmbeddedNull", std::string("a\0b", 3)}
+),
+[](const ::testing::TestParamInfo<FileContentCase>& info)
 {
-    TestUtils::EnsureLogger();
+    return info.param.name;
+});
 
-    const std::string content("a\0b", 3);
-    const TestUtils::TempFile file(content);
-
-    const std::string read = Tools::FileReader::ReadFile(file.path());
-
-    ASSERT_EQ(read.size(), 3u);
-    EXPECT_EQ(read, content);
+TEST(FileReaderTest, ThrowsOnMissingFile)
+{
+    EXPECT_THROW((void)Tools::FileReader::ReadFile("definitely_missing_file_12345.cpp"), std::runtime_error);
 }

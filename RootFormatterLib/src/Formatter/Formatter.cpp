@@ -1,6 +1,11 @@
 #include "Formatter.h"
 
 #include <algorithm>
+#include <boost/algorithm/cxx11/all_of.hpp>
+#include <boost/range/algorithm/binary_search.hpp>
+#include <boost/range/algorithm/lower_bound.hpp>
+#include <boost/range/algorithm/sort.hpp>
+#include <boost/range/algorithm/upper_bound.hpp>
 #include <cstdint>
 #include <exception>
 #include <limits>
@@ -17,6 +22,49 @@ extern "C" TSLanguage* tree_sitter_cpp();
 
 namespace
 {
+
+// Типы узлов tree-sitter.
+constexpr const char* COMPOUND_STATEMENT     = "compound_statement";
+constexpr const char* FIELD_DECLARATION_LIST = "field_declaration_list";
+constexpr const char* DECLARATION_LIST       = "declaration_list";
+constexpr const char* ENUMERATOR_LIST        = "enumerator_list";
+constexpr const char* CASE_STATEMENT         = "case_statement";
+
+constexpr const char* ARGUMENT_LIST            = "argument_list";
+constexpr const char* PARAMETER_LIST           = "parameter_list";
+constexpr const char* PARENTHESIZED_EXPRESSION = "parenthesized_expression";
+constexpr const char* CONDITION_CLAUSE         = "condition_clause";
+constexpr const char* INITIALIZER_LIST         = "initializer_list";
+constexpr const char* CONDITIONAL_EXPRESSION   = "conditional_expression";
+
+constexpr const char* IF_STATEMENT              = "if_statement";
+constexpr const char* FOR_STATEMENT             = "for_statement";
+constexpr const char* WHILE_STATEMENT           = "while_statement";
+constexpr const char* DO_STATEMENT              = "do_statement";
+constexpr const char* RANGE_BASED_FOR_STATEMENT = "range_based_for_statement";
+constexpr const char* ELSE_CLAUSE               = "else_clause";
+
+constexpr const char* COMMENT            = "comment";
+constexpr const char* STRING_LITERAL     = "string_literal";
+constexpr const char* RAW_STRING_LITERAL = "raw_string_literal";
+constexpr const char* CHAR_LITERAL       = "char_literal";
+
+constexpr const char* ACCESS_SPECIFIER = "access_specifier";
+constexpr const char* PUBLIC           = "public";
+constexpr const char* PRIVATE          = "private";
+constexpr const char* PROTECTED        = "protected";
+
+constexpr const char* PREPROC_ARG = "preproc_arg";
+
+// Имена полей tree-sitter.
+constexpr const char* CONSEQUENCE_FIELD = "consequence";
+constexpr const char* ALTERNATIVE_FIELD = "alternative";
+constexpr const char* BODY_FIELD        = "body";
+
+constexpr const char* LINE_LEADING_WHITESPACE = " \t\r";
+constexpr const char* ALL_WHITESPACE          = " \t\r\n";
+constexpr const char* NEW_LINE                = "\n";
+constexpr const char* CLOSING_BRACE_LINE      = "}\n";
 
 struct ByteSpan
 {
@@ -42,80 +90,100 @@ public:
             m_ends.push_back(span.end);
         }
 
-        std::sort(m_starts.begin(), m_starts.end());
-        std::sort(m_ends.begin(), m_ends.end());
+        boost::range::sort(m_starts);
+        boost::range::sort(m_ends);
     }
 
-    [[nodiscard]] int count_containing(const uint32_t position) const
+    [[nodiscard]]
+    int count_containing(const uint32_t position) const
     {
         // {start < position} минус {end <= position}: end > start всегда,
         // поэтому второе множество вложено в первое.
-        const auto starts_before = std::lower_bound(m_starts.begin(), m_starts.end(), position);
-        const auto ends_before_or_at = std::upper_bound(m_ends.begin(), m_ends.end(), position);
+        const auto starts_before     = boost::range::lower_bound(m_starts, position);
+        const auto ends_before_or_at = boost::range::upper_bound(m_ends, position);
 
-        const auto count = std::distance(m_starts.begin(), starts_before)
-            - std::distance(m_ends.begin(), ends_before_or_at);
+        const auto count = std::distance(m_starts.begin(), starts_before) - std::distance(m_ends.begin(), ends_before_or_at);
 
         return static_cast<int>(count);
     }
 
-    [[nodiscard]] bool ends_at(const uint32_t position) const
+    [[nodiscard]]
+    bool ends_at(const uint32_t position) const
     {
-        return std::binary_search(m_ends.begin(), m_ends.end(), position);
+        return boost::range::binary_search(m_ends, position);
     }
 
     /// Как count_containing, но учитывает диапазон, начинающийся ровно в position:
     /// тело if/for без скобок начинается с первого токена своей строки.
-    [[nodiscard]] int count_covering(const uint32_t position) const
+    [[nodiscard]]
+    int count_covering(const uint32_t position) const
     {
-        const auto starts_not_after = std::upper_bound(m_starts.begin(), m_starts.end(), position);
-        const auto ends_before_or_at = std::upper_bound(m_ends.begin(), m_ends.end(), position);
+        const auto starts_not_after  = boost::range::upper_bound(m_starts, position);
+        const auto ends_before_or_at = boost::range::upper_bound(m_ends, position);
 
-        const auto count = std::distance(m_starts.begin(), starts_not_after)
-            - std::distance(m_ends.begin(), ends_before_or_at);
+        const auto count = std::distance(m_starts.begin(), starts_not_after) - std::distance(m_ends.begin(), ends_before_or_at);
 
         return static_cast<int>(count);
     }
 
     /// Есть ли среди диапазонов начинающийся строго внутри (begin, end).
-    [[nodiscard]] bool contains_start_in(const uint32_t begin, const uint32_t end) const
+    [[nodiscard]]
+    bool contains_start_in(const uint32_t begin, const uint32_t end) const
     {
-        const auto it = std::upper_bound(m_starts.begin(), m_starts.end(), begin);
+        const auto it = boost::range::upper_bound(m_starts, begin);
         return it != m_starts.end() && *it < end;
     }
 
-    [[nodiscard]] const std::vector<ByteSpan>& spans() const noexcept { return m_spans; }
+    [[nodiscard]]
+    const std::vector<ByteSpan>& spans() const noexcept { return m_spans; }
 
 private:
+
     std::vector<ByteSpan> m_spans;
     std::vector<uint32_t> m_starts;
     std::vector<uint32_t> m_ends;
 };
 
+TSNode child_by_field_name(const TSNode node, const char* field_name)
+{
+    const uint32_t field_name_length = static_cast<uint32_t>(std::string_view(field_name).size());
+
+    return ts_node_child_by_field_name(node, field_name, field_name_length);
+}
+
 bool is_block_node(const std::string_view type)
 {
-    return type == "compound_statement"
-        || type == "field_declaration_list"
-        || type == "declaration_list"
-        || type == "enumerator_list"
-        || type == "case_statement";
+    return type == COMPOUND_STATEMENT
+        || type == FIELD_DECLARATION_LIST
+        || type == DECLARATION_LIST
+        || type == ENUMERATOR_LIST
+        || type == CASE_STATEMENT
+        ;
 }
 
 bool is_continuation_node(const std::string_view type)
 {
-    return type == "argument_list"
-        || type == "parameter_list"
-        || type == "parenthesized_expression"
-        || type == "condition_clause"
-        || type == "initializer_list"
-        || type == "conditional_expression";
+    return type == ARGUMENT_LIST
+        || type == PARAMETER_LIST
+        || type == PARENTHESIZED_EXPRESSION
+        || type == CONDITION_CLAUSE
+        || type == INITIALIZER_LIST
+        || type == CONDITIONAL_EXPRESSION
+        ;
 }
 
 /// Тела if/for/while без фигурных скобок тоже дают один уровень отступа.
 void add_statement_body(const TSNode body, SpanSet& statement_spans)
 {
-    if (ts_node_is_null(body)) { return; }
-    if (std::string_view(ts_node_type(body)) == "compound_statement") { return; }
+    if (ts_node_is_null(body))
+    {
+        return;
+    }
+
+    if (std::string_view(ts_node_type(body)) == COMPOUND_STATEMENT)
+    {
+        return;
+    }
 
     statement_spans.add({ts_node_start_byte(body), ts_node_end_byte(body)});
 }
@@ -124,15 +192,13 @@ void collect_statement_body_spans(const TSNode node, SpanSet& statement_spans)
 {
     const std::string_view type = ts_node_type(node);
 
-    if (type == "if_statement")
+    if (type == IF_STATEMENT)
     {
-        add_statement_body(
-            ts_node_child_by_field_name(node, "consequence", 11), statement_spans);
+        add_statement_body(child_by_field_name(node, CONSEQUENCE_FIELD), statement_spans);
 
-        const TSNode alternative = ts_node_child_by_field_name(node, "alternative", 11);
+        const TSNode alternative = child_by_field_name(node, ALTERNATIVE_FIELD);
 
-        if (!ts_node_is_null(alternative)
-            && std::string_view(ts_node_type(alternative)) == "else_clause")
+        if (!ts_node_is_null(alternative) && std::string_view(ts_node_type(alternative)) == ELSE_CLAUSE)
         {
             const uint32_t named_count = ts_node_named_child_count(alternative);
             for (uint32_t i = 0; i < named_count; ++i)
@@ -145,18 +211,23 @@ void collect_statement_body_spans(const TSNode node, SpanSet& statement_spans)
             add_statement_body(alternative, statement_spans);
         }
     }
-    else if (type == "for_statement" || type == "while_statement"
-        || type == "do_statement" || type == "range_based_for_statement")
+    else if (type == FOR_STATEMENT
+          || type == WHILE_STATEMENT
+          || type == DO_STATEMENT
+          || type == RANGE_BASED_FOR_STATEMENT
+    )
     {
-        add_statement_body(ts_node_child_by_field_name(node, "body", 4), statement_spans);
+        add_statement_body(child_by_field_name(node, BODY_FIELD), statement_spans);
     }
 }
 
-void collect_spans(
-    const TSNode root,
-    SpanSet& block_spans,
-    SpanSet& statement_spans,
-    SpanSet& continuation_spans)
+void collect_spans
+(
+      const TSNode root
+    , SpanSet&     block_spans
+    , SpanSet&     statement_spans
+    , SpanSet&     continuation_spans
+)
 {
     // Явный стек вместо рекурсии: глубоко вложенный вход не должен ронять процесс
     // переполнением стека.
@@ -222,7 +293,11 @@ TSNode find_node_at(TSNode node, const uint32_t position)
             }
         }
 
-        if (ts_node_is_null(next)) { return node; }
+        if (ts_node_is_null(next))
+        {
+            return node;
+        }
+
         node = next;
     }
 
@@ -234,10 +309,11 @@ bool is_inside_multiline_token(const TSNode leaf, const uint32_t position)
     for (TSNode node = leaf; !ts_node_is_null(node); node = ts_node_parent(node))
     {
         const std::string_view type = ts_node_type(node);
-        const bool is_atomic = type == "comment"
-            || type == "string_literal"
-            || type == "raw_string_literal"
-            || type == "char_literal";
+        const bool is_atomic = type == COMMENT
+                            || type == STRING_LITERAL
+                            || type == RAW_STRING_LITERAL
+                            || type == CHAR_LITERAL
+                            ;
 
         if (is_atomic && ts_node_start_byte(node) < position && position < ts_node_end_byte(node))
         {
@@ -252,7 +328,7 @@ bool is_inside_preproc_arg(const TSNode leaf)
 {
     for (TSNode node = leaf; !ts_node_is_null(node); node = ts_node_parent(node))
     {
-        if (std::string_view(ts_node_type(node)) == "preproc_arg")
+        if (std::string_view(ts_node_type(node)) == PREPROC_ARG)
         {
             return true;
         }
@@ -264,20 +340,22 @@ bool is_inside_preproc_arg(const TSNode leaf)
 bool is_access_specifier(const TSNode leaf)
 {
     const std::string_view type = ts_node_type(leaf);
-    if (type == "access_specifier" || type == "public" || type == "private" || type == "protected")
+    if (type == ACCESS_SPECIFIER || type == PUBLIC || type == PRIVATE || type == PROTECTED)
     {
         return true;
     }
 
     const TSNode parent = ts_node_parent(leaf);
-    return !ts_node_is_null(parent) && std::string_view(ts_node_type(parent)) == "access_specifier";
+    return !ts_node_is_null(parent) && std::string_view(ts_node_type(parent)) == ACCESS_SPECIFIER;
 }
 
-int count_continuation(
-    const SpanSet& plain_continuation_spans,
-    const SpanSet& block_containing_continuation_spans,
-    const SpanSet& block_spans,
-    const uint32_t position)
+int count_continuation
+(
+      const SpanSet& plain_continuation_spans
+    , const SpanSet& block_containing_continuation_spans
+    , const SpanSet& block_spans
+    , const uint32_t position
+)
 {
     // Обычные continuation-диапазоны не содержат вложенных блоков и не могут быть
     // перекрыты ими: считаем их границы бинарным поиском.
@@ -287,16 +365,21 @@ int count_continuation(
     // в списке аргументов), нужна точная проверка по позиции.
     for (const ByteSpan& span : block_containing_continuation_spans.spans())
     {
-        if (!(span.start < position && position < span.end)) { continue; }
+        if (!(span.start < position && position < span.end))
+        {
+            continue;
+        }
 
-        const bool superseded_by_block = std::any_of(
-            block_spans.spans().begin(), block_spans.spans().end(),
-            [&span, position](const ByteSpan& block)
-            {
-                return span.start < block.start && block.start < position && position < block.end;
-            });
+        const bool superseded_by_block = std::any_of(block_spans.spans().begin(), block_spans.spans().end(),
+        [&span, position](const ByteSpan& block)
+        {
+            return span.start < block.start && block.start < position && position < block.end;
+        });
 
-        if (!superseded_by_block) { ++count; }
+        if (!superseded_by_block)
+        {
+            ++count;
+        }
     }
 
     return count;
@@ -320,20 +403,34 @@ std::string make_indent(const int level, const Settings& settings)
     return std::string(levels * settings.indent_width(), ' ');
 }
 
-std::string format_line(
-    const std::string_view line,
-    const std::size_t line_offset,
-    const TSNode root,
-    const SpanSet& block_spans,
-    const SpanSet& statement_spans,
-    const SpanSet& plain_continuation_spans,
-    const SpanSet& block_containing_continuation_spans,
-    const Settings& settings)
+/// Строка сохраняется как есть (без завершающего CR), с добавленным LF.
+std::string preserve_line(const std::string_view line)
 {
-    const std::size_t first = line.find_first_not_of(" \t\r");
+    std::string_view preserved = line;
+    if (!preserved.empty() && preserved.back() == '\r')
+    {
+        preserved.remove_suffix(1);
+    }
+
+    return std::string(preserved) + '\n';
+}
+
+std::string format_line
+(
+      const std::string_view line
+    , const std::size_t line_offset
+    , const TSNode root
+    , const SpanSet& block_spans
+    , const SpanSet& statement_spans
+    , const SpanSet& plain_continuation_spans
+    , const SpanSet& block_containing_continuation_spans
+    , const Settings& settings
+)
+{
+    const std::size_t first = line.find_first_not_of(LINE_LEADING_WHITESPACE);
     if (std::string_view::npos == first)
     {
-        return "\n";
+        return NEW_LINE;
     }
 
     std::string_view content = line.substr(first);
@@ -344,7 +441,7 @@ std::string format_line(
 
     if (content.empty())
     {
-        return "\n";
+        return NEW_LINE;
     }
 
     const uint32_t position = static_cast<uint32_t>(line_offset + first);
@@ -352,10 +449,7 @@ std::string format_line(
 
     if (is_inside_multiline_token(leaf, position))
     {
-        std::string_view preserved = line;
-        if (!preserved.empty() && preserved.back() == '\r') { preserved.remove_suffix(1); }
-
-        return std::string(preserved) + '\n';
+        return preserve_line(line);
     }
 
     // Preprocessor directives always start at column zero.
@@ -367,17 +461,12 @@ std::string format_line(
     // Continuation lines of a macro body keep their original whitespace.
     if (is_inside_preproc_arg(leaf))
     {
-        std::string_view preserved = line;
-        if (!preserved.empty() && preserved.back() == '\r') { preserved.remove_suffix(1); }
-
-        return std::string(preserved) + '\n';
+        return preserve_line(line);
     }
 
-    int depth = block_spans.count_containing(position)
-        + statement_spans.count_covering(position);
+    int depth = block_spans.count_containing(position) + statement_spans.count_covering(position);
 
-    int continuation = count_continuation(
-        plain_continuation_spans, block_containing_continuation_spans, block_spans, position);
+    int continuation = count_continuation(plain_continuation_spans, block_containing_continuation_spans, block_spans, position);
 
     const char first_char = content.front();
     if (first_char == ')' || first_char == ']' || first_char == '}')
@@ -391,8 +480,7 @@ std::string format_line(
     }
 
     // Строка только из закрывающих фигурных скобок: каждую печатаем на её уровне.
-    const bool only_closing_braces = std::all_of(
-        content.begin(), content.end(), [](const char ch) { return ch == '}'; });
+    const bool only_closing_braces = boost::algorithm::all_of(content, [](const char ch) { return ch == '}'; });
 
     if (only_closing_braces)
     {
@@ -406,7 +494,7 @@ std::string format_line(
                 --level;
             }
 
-            result += make_indent(clamp_to_zero(level), settings) + "}\n";
+            result += make_indent(clamp_to_zero(level), settings) + CLOSING_BRACE_LINE;
         }
 
         return result;
@@ -446,6 +534,7 @@ std::string format_cpp(const TSNode root, const std::string& source_code, const 
             plain_continuation_spans.add(span);
         }
     }
+
     plain_continuation_spans.finalize();
     block_containing_continuation_spans.finalize();
 
@@ -456,14 +545,28 @@ std::string format_cpp(const TSNode root, const std::string& source_code, const 
     while (line_start < source_code.size())
     {
         std::size_t line_end = source_code.find('\n', line_start);
-        if (std::string::npos == line_end) { line_end = source_code.size(); }
+        if (std::string::npos == line_end)
+        {
+            line_end = source_code.size();
+        }
 
         const std::string_view line(source_code.data() + line_start, line_end - line_start);
-        result += format_line(
-            line, line_start, root, block_spans, statement_spans,
-            plain_continuation_spans, block_containing_continuation_spans, settings);
+        result += format_line
+        (
+              line
+            , line_start
+            , root
+            , block_spans
+            , statement_spans
+            , plain_continuation_spans
+            , block_containing_continuation_spans
+            , settings
+        );
 
-        if (line_end == source_code.size()) { break; }
+        if (line_end == source_code.size())
+        {
+            break;
+        }
 
         line_start = line_end + 1;
     }
@@ -474,40 +577,38 @@ std::string format_cpp(const TSNode root, const std::string& source_code, const 
 }  // namespace
 
 std::string Formatter::format(const std::string& source_code)
+try
 {
-    try
+    if (std::string::npos == source_code.find_first_not_of(ALL_WHITESPACE))
     {
-        if (std::string::npos == source_code.find_first_not_of(" \t\r\n"))
-        {
-            return "";
-        }
-
-        if (source_code.size() > static_cast<std::size_t>(std::numeric_limits<uint32_t>::max()))
-        {
-            throw std::runtime_error("Source file is too large");
-        }
-
-        TS::TreePtr tree = TS::TreePtr(ts_parser_parse_string
-        (
-              m_parser.get()
-            , nullptr // old_tree
-            , source_code.c_str()
-            , static_cast<uint32_t>(source_code.length())
-        ));
-
-        if (nullptr == tree)
-        {
-            throw std::runtime_error("Source code parsing error");
-        }
-
-        const TSNode root = ts_tree_root_node(tree.get());
-
-        return format_cpp(root, source_code, m_settings);
+        return "";
     }
-    catch(...)
+
+    if (source_code.size() > static_cast<std::size_t>(std::numeric_limits<uint32_t>::max()))
     {
-        std::throw_with_nested(std::runtime_error("Format error"));
+        throw std::runtime_error("Source file is too large");
     }
+
+    TS::TreePtr tree = TS::TreePtr(ts_parser_parse_string
+    (
+          m_parser.get()
+        , nullptr // old_tree
+        , source_code.c_str()
+        , static_cast<uint32_t>(source_code.length())
+    ));
+
+    if (nullptr == tree)
+    {
+        throw std::runtime_error("Source code parsing error");
+    }
+
+    const TSNode root = ts_tree_root_node(tree.get());
+
+    return format_cpp(root, source_code, m_settings);
+}
+catch(...)
+{
+    std::throw_with_nested(std::runtime_error("Format error"));
 }
 
 const Settings& Formatter::settings() const noexcept
@@ -532,3 +633,4 @@ Formatter::Formatter(Settings settings)
 
     ts_parser_set_language(m_parser.get(), lang);
 }
+
