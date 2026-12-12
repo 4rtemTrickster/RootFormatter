@@ -136,6 +136,29 @@ braces:
             , BraceStyle::Allman
             , BraceStyle::Attach
         },
+        ValidSettingsCase{
+              "MaxIndentSizeAccepted"
+            , R"(indent:
+  size: 16
+)"
+            , IndentStyle::Spaces
+            , Settings::MAX_INDENT_SIZE
+        },
+        ValidSettingsCase{
+              "UnknownKeysAreIgnored"
+            , R"(indent:
+  banana: 1
+)"
+            , IndentStyle::Spaces
+            , Settings::DEFAULT_INDENT_SIZE
+        },
+        ValidSettingsCase{
+              "NullRootUsesDefaults"
+            , R"(~
+)"
+            , IndentStyle::Spaces
+            , Settings::DEFAULT_INDENT_SIZE
+        },
     };
 }
 
@@ -219,6 +242,17 @@ std::vector<InvalidSettingsCase> invalid_settings_cases()
             , R"(braces: 4
 )"
         },
+        InvalidSettingsCase{
+              "IndentSizeAboveMax"
+            , R"(indent:
+  size: 17
+)"
+        },
+        InvalidSettingsCase{
+              "MalformedYamlSyntax"
+            , R"(indent: [unclosed
+)"
+        },
     };
 }
 
@@ -264,7 +298,7 @@ class SettingsInvalidTest : public ::testing::TestWithParam<InvalidSettingsCase>
 
 TEST_P(SettingsInvalidTest, ThrowsOnInvalidDocument)
 {
-    EXPECT_THROW((void)Settings::FromString(GetParam().yaml), std::exception);
+    EXPECT_THROW((void)Settings::FromString(GetParam().yaml), std::runtime_error);
 }
 
 INSTANTIATE_TEST_SUITE_P(InvalidDocuments, SettingsInvalidTest, ::testing::ValuesIn(invalid_settings_cases()),
@@ -276,7 +310,7 @@ TEST_P(SettingsInvalidFileTest, ThrowsOnInvalidFile)
 {
     const TestUtils::TempFile file(GetParam().yaml, ".yaml");
 
-    EXPECT_THROW((void)Settings::FromFile(file.path()), std::exception);
+    EXPECT_THROW((void)Settings::FromFile(file.path()), std::runtime_error);
 }
 
 INSTANTIATE_TEST_SUITE_P(InvalidFiles, SettingsInvalidFileTest, ::testing::ValuesIn(invalid_settings_cases()),
@@ -287,5 +321,11 @@ INSTANTIATE_TEST_SUITE_P(InvalidFiles, SettingsInvalidFileTest, ::testing::Value
 TEST(SettingsMissingFileTest, ThrowsOnMissingFile)
 {
     EXPECT_THROW((void)Settings::FromFile("definitely_missing_settings_12345.yaml"), std::runtime_error);
+}
+
+TEST(SettingsConstructorTest, RejectsInvalidIndentSize)
+{
+    EXPECT_THROW(Settings(IndentStyle::Spaces, 0), std::invalid_argument);
+    EXPECT_THROW(Settings(IndentStyle::Spaces, Settings::MAX_INDENT_SIZE + 1), std::invalid_argument);
 }
 

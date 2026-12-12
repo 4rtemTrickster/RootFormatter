@@ -9,7 +9,7 @@ class FormatterCaseTest : public FormatterParamTest<FormatCase> {};
 TEST_P(FormatterCaseTest, FormatsAsExpected)
 {
     const auto& param = GetParam();
-    EXPECT_EQ(param.expected, format_source(param.input));
+    expect_formatting(param.input, param.expected);
 }
 
 INSTANTIATE_TEST_SUITE_P(Sources, FormatterCaseTest, ::testing::Values
@@ -385,6 +385,195 @@ bar();
         R"(int x = condition
     ? value
     : other;
+)"
+    },
+    FormatCase{
+        "WhitespaceOnlyLineInsideRawStringIsPreserved",
+        "int main() {\nconst char* s = R\"CPP(a\n   \nb)CPP\";\n}\n",
+        "int main() {\n    const char* s = R\"CPP(a\n   \nb)CPP\";\n}\n"
+    },
+    FormatCase{
+        "TrailingSpacesInsideRawStringOpeningLineArePreserved",
+        "int main() {\nconst char* s = R\"CPP(abc   \nxyz)CPP\";\n}\n",
+        "int main() {\n    const char* s = R\"CPP(abc   \nxyz)CPP\";\n}\n"
+    },
+    FormatCase{
+        "UnbracedRangeBasedForBodyIsIndented",
+        R"(void f() {
+for (auto& v : vs)
+qux(v);
+}
+)",
+        R"(void f() {
+    for (auto& v : vs)
+        qux(v);
+}
+)"
+    },
+    FormatCase{
+        "ElseIfChainKeepsSingleIndentLevel",
+        R"(void f() {
+if (a) {
+x();
+} else if (b) {
+y();
+} else {
+z();
+}
+}
+)",
+        R"(void f() {
+    if (a) {
+        x();
+    } else if (b) {
+        y();
+    } else {
+        z();
+    }
+}
+)"
+    },
+    FormatCase{
+        "SpaceSeparatedClosingBracesAreDedentedPerLevel",
+        R"(void f() {
+if (x) {
+y();
+} }
+)",
+        R"(void f() {
+    if (x) {
+        y();
+    }
+}
+)"
+    },
+    FormatCase{
+        "CaseBlockBodyAndClosingBraceLevels",
+        R"(void f() {
+switch (x) {
+case 1: {
+y();
+break;
+}
+}
+}
+)",
+        R"(void f() {
+    switch (x) {
+        case 1: {
+            y();
+            break;
+        }
+    }
+}
+)"
+    },
+    FormatCase{
+        "MacroContinuationStartingWithHashKeepsIndent",
+        "#define M(x) \\\n    #x\n",
+        "#define M(x) \\\n    #x\n"
+    },
+    FormatCase{
+        "ConstructorInitializerListIsIndented",
+        R"(C::C()
+: a(1)
+, b(2)
+{
+}
+)",
+        R"(C::C()
+    : a(1)
+    , b(2)
+{
+}
+)"
+    },
+    FormatCase{
+        "WrappedParameterList",
+        R"(void f(
+int a,
+int b) {
+}
+)",
+        R"(void f(
+    int a,
+    int b) {
+}
+)"
+    },
+    FormatCase{
+        "ClosingParenLineIsDedented",
+        R"(void f() {
+foo(
+a
+);
+}
+)",
+        R"(void f() {
+    foo(
+        a
+    );
+}
+)"
+    },
+    FormatCase{
+        "TrailingLineCommentKeepsCodeIndent",
+        R"(void f() {
+int x; // c
+}
+)",
+        R"(void f() {
+    int x; // c
+}
+)"
+    },
+    FormatCase{
+        "BalancedIfDefBranchesAreIndented",
+        R"(void f() {
+#if A
+if (x) {
+}
+#else
+if (y) {
+}
+#endif
+}
+)",
+        R"(void f() {
+#if A
+    if (x) {
+    }
+#else
+    if (y) {
+    }
+#endif
+}
+)"
+    },
+    FormatCase{
+        // Известное ограничение: при несбалансированных скобках в ветках
+        // #if/#else tree-sitter восстанавливается эвристически, и первая ветка
+        // остаётся без отступа. Поведение закреплено, чтобы изменения были видны.
+        "UnbalancedIfDefBranchesArePinned",
+        R"(void f() {
+#if A
+if (x) {
+#else
+if (y) {
+#endif
+z();
+}
+}
+)",
+        R"(void f() {
+#if A
+if (x) {
+#else
+    if (y) {
+#endif
+        z();
+    }
+}
 )"
     }
 ),

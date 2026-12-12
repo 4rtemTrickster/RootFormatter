@@ -8,14 +8,22 @@
 namespace BraceLayout
 {
 
+/// Результат перестройки скобок: новый текст и признак того, что хотя бы одна
+/// правка вставила перевод строки (нужен для детекции отступа в режиме keep).
+struct LayoutResult
+{
+    std::string source_code;
+    bool inserted_newline = false;
+};
+
 /// Перестраивает расположение скобок многострочных блоков под заданный стиль.
 /// Возвращает исходник без изменений, если перестраивать нечего.
 [[nodiscard]]
-std::string ApplyMultilineStyle(const std::string& source_code, TSNode root, BraceStyle style);
+LayoutResult ApplyMultilineStyle(const std::string& source_code, TSNode root, BraceStyle style);
 
 /// Перестраивает однострочные блоки вида header { ... } под заданный стиль.
 /// Возвращает исходник без изменений, если перестраивать нечего.
 [[nodiscard]]
-std::string ApplySingleLineStyle(const std::string& source_code, TSNode root, BraceStyle style);
+LayoutResult ApplySingleLineStyle(const std::string& source_code, TSNode root, BraceStyle style);
 
 }  // namespace BraceLayout

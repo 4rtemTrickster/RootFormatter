@@ -18,9 +18,8 @@
 namespace
 {
 
-/// База интеграционных тестов CLI: общие хелперы запуска RootFormatter.
-template <typename Param>
-class CliIntegrationTest : public ::testing::TestWithParam<Param>
+/// Общие хелперы запуска RootFormatter для интеграционных тестов.
+class CliRunner
 {
 protected:
     static std::string quote(const std::filesystem::path& path)
@@ -51,6 +50,16 @@ protected:
     }
 };
 
+template <typename Param>
+class CliIntegrationTest : public ::testing::TestWithParam<Param>, public CliRunner
+{
+};
+
+/// Непараметризованные сценарии: коды возврата и вывод в stdout.
+class CliIntegrationEdgeTest : public ::testing::Test, public CliRunner
+{
+};
+
 }  // namespace
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -60,7 +69,10 @@ struct FormatFileCase
     test_case_name name;
     std::string settings_yaml;
     std::string expected_output;
-    std::string input = "int main() {\nreturn 0;\n}\n";
+    std::string input = R"(int main() {
+return 0;
+}
+)";
 };
 
 DEFINE_TEST_PARAM_PRINT_OPERATOR(FormatFileCase)
@@ -159,6 +171,7 @@ struct CliFailureCase
 {
     test_case_name name;
     std::string arguments;
+    std::optional<std::string> settings_yaml;
     bool with_input_file = false;
 };
 
@@ -172,10 +185,18 @@ TEST_P(CliIntegrationFailureTest, ReturnsNonZeroExitCode)
 
     std::string arguments = test_case.arguments;
 
+    std::optional<TestUtils::TempFile> settings;
+    if (test_case.settings_yaml)
+    {
+        settings.emplace(*test_case.settings_yaml, ".yaml");
+        arguments += " -s " + quote(settings->path());
+    }
+
     std::optional<TestUtils::TempFile> input;
     if (test_case.with_input_file)
     {
-        input.emplace("int x;\n", ".cpp");
+        input.emplace(R"(int x;
+)", ".cpp");
         arguments += " " + quote(input->path());
     }
 
@@ -196,7 +217,54 @@ INSTANTIATE_TEST_SUITE_P(FailingInvocations, CliIntegrationFailureTest, ::testin
         .name = "MissingSettingsFile",
         .arguments = "-s definitely_missing_settings.yaml",
         .with_input_file = true
+    },
+    CliFailureCase{
+        .name = "InvalidSettingsContent",
+        .arguments = "",
+        .settings_yaml = "indent: [unclosed\n",
+        .with_input_file = true
     }
 ),
 ::testing::PrintToStringParamName());
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+TEST_F(CliIntegrationEdgeTest, HelpExitsZero)
+{
+    EXPECT_EQ(0, run_root_formatter("--help > nul 2>&1"));
+}
+
+TEST_F(CliIntegrationEdgeTest, VersionExitsZero)
+{
+    EXPECT_EQ(0, run_root_formatter("--version > nul 2>&1"));
+}
+
+TEST_F(CliIntegrationEdgeTest, WritesFormattedSourceToStdoutByDefault)
+{
+    const TestUtils::TempFile input(R"(int main() {
+return 0;
+}
+)", ".cpp");
+
+    const std::filesystem::path output = input.path().string() + ".stdout.txt";
+    std::error_code error;
+    std::filesystem::remove(output, error);
+
+    EXPECT_EQ(0, run_root_formatter(quote(input.path()) + " > " + quote(output)));
+    EXPECT_EQ(R"(int main() {
+    return 0;
+}
+)", read_all(output));
+
+    std::filesystem::remove(output, error);
+}
+
+TEST_F(CliIntegrationEdgeTest, UnwritableOutputFails)
+{
+    const TestUtils::TempFile input(R"(int x;
+)", ".cpp");
+    const std::filesystem::path directory = input.path().parent_path();
+
+    EXPECT_NE(0, run_root_formatter("-o " + quote(directory) + " " + quote(input.path()) + " > nul 2>&1"));
+}
 

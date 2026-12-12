@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <chrono>
+#include <cstddef>
 #include <string>
 
 #include "Formatter/FormatterTestSupport.h"
@@ -41,4 +43,26 @@ TEST_F(FormatterLargeInputTest, LargeInputFormatsInReasonableTime)
     const auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
 
     EXPECT_LT(elapsed_ms, TIME_BUDGET_MS);
+}
+
+TEST_F(FormatterLargeInputTest, ManySingleLineBlocksAreExpandedCorrectly)
+{
+    constexpr int FUNCTION_COUNT = 2000;
+
+    std::string input;
+    for (int i = 0; i < FUNCTION_COUNT; ++i)
+    {
+        const std::string index = std::to_string(i);
+        input += "int f" + index + "() { return " + index + "; }\n";
+    }
+
+    Formatter formatter(Settings(IndentStyle::Spaces, 4, BraceStyle::Attach, BraceStyle::Attach));
+    const std::string output = formatter.format(input);
+
+    // Каждый однострочный блок раскрыт ровно в три строки, без остатков " { ... } ".
+    EXPECT_EQ(std::string::npos, output.find("{ return "));
+    EXPECT_EQ(static_cast<std::size_t>(FUNCTION_COUNT) * 3,
+              static_cast<std::size_t>(std::count(output.begin(), output.end(), '\n')));
+
+    EXPECT_EQ(output, formatter.format(output));
 }

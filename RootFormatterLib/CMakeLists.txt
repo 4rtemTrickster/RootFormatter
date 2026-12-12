@@ -10,6 +10,7 @@ add_library(RootFormatterLib STATIC
     src/FileWriter/FileWriter.h
 
     src/TS/Types.h
+    src/TS/SpanSet.h
     src/TS/NodeUtils.h
     src/TS/NodeUtils.cpp
 

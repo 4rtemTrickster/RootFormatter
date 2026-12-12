@@ -11,8 +11,4 @@ namespace TS
 [[nodiscard]]
 TSNode find_node_at(TSNode node, uint32_t position);
 
-/// Находится ли узел (или кто-то из его предков) внутри аргумента препроцессора.
-[[nodiscard]]
-bool is_inside_preproc_arg(TSNode node);
-
 }  // namespace TS

@@ -1,14 +1,5 @@
 #include "NodeUtils.h"
 
-#include <string_view>
-
-namespace
-{
-
-constexpr const char* PREPROC_ARG = "preproc_arg";
-
-}  // namespace
-
 namespace TS
 {
 
@@ -52,19 +43,6 @@ TSNode find_node_at(TSNode node, const uint32_t position)
     }
 
     return node;
-}
-
-bool is_inside_preproc_arg(TSNode node)
-{
-    for (; !ts_node_is_null(node); node = ts_node_parent(node))
-    {
-        if (std::string_view(ts_node_type(node)) == PREPROC_ARG)
-        {
-            return true;
-        }
-    }
-
-    return false;
 }
 
 }  // namespace TS

@@ -2,10 +2,6 @@
 
 #include <algorithm>
 #include <boost/algorithm/cxx11/all_of.hpp>
-#include <boost/range/algorithm/binary_search.hpp>
-#include <boost/range/algorithm/lower_bound.hpp>
-#include <boost/range/algorithm/sort.hpp>
-#include <boost/range/algorithm/upper_bound.hpp>
 #include <cstdint>
 #include <exception>
 #include <limits>
@@ -20,12 +16,16 @@
 #include "BraceLayout.h"
 #include "IndentDetection.h"
 #include "TS/NodeUtils.h"
+#include "TS/SpanSet.h"
 #include "TS/Types.h"
 
 extern "C" TSLanguage* tree_sitter_cpp();
 
 namespace
 {
+
+using TS::ByteSpan;
+using TS::SpanSet;
 
 // Типы узлов tree-sitter.
 constexpr const char* COMPOUND_STATEMENT     = "compound_statement";
@@ -39,19 +39,21 @@ constexpr const char* PARAMETER_LIST           = "parameter_list";
 constexpr const char* PARENTHESIZED_EXPRESSION = "parenthesized_expression";
 constexpr const char* CONDITION_CLAUSE         = "condition_clause";
 constexpr const char* INITIALIZER_LIST         = "initializer_list";
+constexpr const char* FIELD_INITIALIZER_LIST   = "field_initializer_list";
 constexpr const char* CONDITIONAL_EXPRESSION   = "conditional_expression";
 
 constexpr const char* IF_STATEMENT              = "if_statement";
 constexpr const char* FOR_STATEMENT             = "for_statement";
 constexpr const char* WHILE_STATEMENT           = "while_statement";
 constexpr const char* DO_STATEMENT              = "do_statement";
-constexpr const char* RANGE_BASED_FOR_STATEMENT = "range_based_for_statement";
+constexpr const char* FOR_RANGE_LOOP           = "for_range_loop";
 constexpr const char* ELSE_CLAUSE               = "else_clause";
 
 constexpr const char* COMMENT            = "comment";
 constexpr const char* STRING_LITERAL     = "string_literal";
 constexpr const char* RAW_STRING_LITERAL = "raw_string_literal";
 constexpr const char* CHAR_LITERAL       = "char_literal";
+constexpr const char* PREPROC_ARG       = "preproc_arg";
 
 constexpr const char* ACCESS_SPECIFIER = "access_specifier";
 constexpr const char* PUBLIC           = "public";
@@ -68,86 +70,13 @@ constexpr const char* ALL_WHITESPACE          = " \t\r\n";
 constexpr const char* NEW_LINE                = "\n";
 constexpr const char* CLOSING_BRACE_LINE      = "}\n";
 
-struct ByteSpan
-{
-    uint32_t start = 0;
-    uint32_t end   = 0;
-};
-
-/// Набор байтовых диапазонов с отсортированными границами:
-/// подсчёт вложенности и проверка закрытия диапазона за O(log n).
-class SpanSet final
-{
-public:
-    void add(const ByteSpan span) { m_spans.push_back(span); }
-
-    void finalize()
-    {
-        m_starts.reserve(m_spans.size());
-        m_ends.reserve(m_spans.size());
-
-        for (const ByteSpan& span : m_spans)
-        {
-            m_starts.push_back(span.start);
-            m_ends.push_back(span.end);
-        }
-
-        boost::range::sort(m_starts);
-        boost::range::sort(m_ends);
-    }
-
-    [[nodiscard]]
-    int count_containing(const uint32_t position) const
-    {
-        // {start < position} минус {end <= position}: end > start всегда,
-        // поэтому второе множество вложено в первое.
-        const auto starts_before     = boost::range::lower_bound(m_starts, position);
-        const auto ends_before_or_at = boost::range::upper_bound(m_ends, position);
-
-        const auto count = std::distance(m_starts.begin(), starts_before) - std::distance(m_ends.begin(), ends_before_or_at);
-
-        return static_cast<int>(count);
-    }
-
-    [[nodiscard]]
-    bool ends_at(const uint32_t position) const
-    {
-        return boost::range::binary_search(m_ends, position);
-    }
-
-    /// Как count_containing, но учитывает диапазон, начинающийся ровно в position:
-    /// тело if/for без скобок начинается с первого токена своей строки.
-    [[nodiscard]]
-    int count_covering(const uint32_t position) const
-    {
-        const auto starts_not_after  = boost::range::upper_bound(m_starts, position);
-        const auto ends_before_or_at = boost::range::upper_bound(m_ends, position);
-
-        const auto count = std::distance(m_starts.begin(), starts_not_after) - std::distance(m_ends.begin(), ends_before_or_at);
-
-        return static_cast<int>(count);
-    }
-
-    /// Есть ли среди диапазонов начинающийся строго внутри (begin, end).
-    [[nodiscard]]
-    bool contains_start_in(const uint32_t begin, const uint32_t end) const
-    {
-        const auto it = boost::range::upper_bound(m_starts, begin);
-        return it != m_starts.end() && *it < end;
-    }
-
-    [[nodiscard]]
-    const std::vector<ByteSpan>& spans() const noexcept { return m_spans; }
-
-private:
-
-    std::vector<ByteSpan> m_spans;
-    std::vector<uint32_t> m_starts;
-    std::vector<uint32_t> m_ends;
-};
-
 TS::TreePtr parse_source(TSParser* const parser, const std::string& source_code)
 {
+    if (source_code.size() > static_cast<std::size_t>(std::numeric_limits<uint32_t>::max()))
+    {
+        throw std::runtime_error("Source file is too large");
+    }
+
     TS::TreePtr tree = TS::TreePtr(ts_parser_parse_string
     (
           parser
@@ -177,7 +106,16 @@ bool is_block_node(const std::string_view type)
         || type == FIELD_DECLARATION_LIST
         || type == DECLARATION_LIST
         || type == ENUMERATOR_LIST
-        || type == CASE_STATEMENT
+        ;
+}
+
+/// Токены, содержимое которых форматтер не имеет права менять.
+bool is_atomic_token(const std::string_view type)
+{
+    return type == COMMENT
+        || type == STRING_LITERAL
+        || type == RAW_STRING_LITERAL
+        || type == CHAR_LITERAL
         ;
 }
 
@@ -188,6 +126,7 @@ bool is_continuation_node(const std::string_view type)
         || type == PARENTHESIZED_EXPRESSION
         || type == CONDITION_CLAUSE
         || type == INITIALIZER_LIST
+        || type == FIELD_INITIALIZER_LIST
         || type == CONDITIONAL_EXPRESSION
         ;
 }
@@ -223,7 +162,16 @@ void collect_statement_body_spans(const TSNode node, SpanSet& statement_spans)
             const uint32_t named_count = ts_node_named_child_count(alternative);
             for (uint32_t i = 0; i < named_count; ++i)
             {
-                add_statement_body(ts_node_named_child(alternative, i), statement_spans);
+                const TSNode child = ts_node_named_child(alternative, i);
+
+                // else if: вложенный if обходится сам, его тело не должно
+                // получать лишний уровень от else_clause.
+                if (std::string_view(ts_node_type(child)) == IF_STATEMENT)
+                {
+                    continue;
+                }
+
+                add_statement_body(child, statement_spans);
             }
         }
         else
@@ -234,10 +182,44 @@ void collect_statement_body_spans(const TSNode node, SpanSet& statement_spans)
     else if (type == FOR_STATEMENT
           || type == WHILE_STATEMENT
           || type == DO_STATEMENT
-          || type == RANGE_BASED_FOR_STATEMENT
+          || type == FOR_RANGE_LOOP
     )
     {
         add_statement_body(child_by_field_name(node, BODY_FIELD), statement_spans);
+    }
+}
+
+/// case_statement как блок: метка case даёт один уровень тела, но вложенный
+/// compound_statement внутри case уже даёт свой. Чтобы не удваивать уровень,
+/// диапазон case разбивается вокруг compound: содержимое скобок получает
+/// ровно один уровень, закрывающая скобка и последующие операторы — верные.
+void add_case_spans(const TSNode node, const ByteSpan span, SpanSet& block_spans)
+{
+    uint32_t cursor = span.start;
+
+    const uint32_t child_count = ts_node_child_count(node);
+    for (uint32_t i = 0; i < child_count; ++i)
+    {
+        const TSNode child = ts_node_child(node, i);
+
+        if (std::string_view(ts_node_type(child)) != COMPOUND_STATEMENT)
+        {
+            continue;
+        }
+
+        const uint32_t child_start = ts_node_start_byte(child);
+
+        if (cursor < child_start)
+        {
+            block_spans.add({cursor, child_start});
+        }
+
+        cursor = ts_node_end_byte(child);
+    }
+
+    if (cursor < span.end)
+    {
+        block_spans.add({cursor, span.end});
     }
 }
 
@@ -247,6 +229,8 @@ void collect_spans
     , SpanSet&     block_spans
     , SpanSet&     statement_spans
     , SpanSet&     continuation_spans
+    , SpanSet&     atomic_token_spans
+    , SpanSet&     preproc_arg_spans
 )
 {
     // Явный стек вместо рекурсии: глубоко вложенный вход не должен ронять процесс
@@ -263,7 +247,21 @@ void collect_spans
         const std::string_view type = ts_node_type(node);
         const ByteSpan span{ts_node_start_byte(node), ts_node_end_byte(node)};
 
-        if (is_block_node(type))
+        if (is_atomic_token(type))
+        {
+            atomic_token_spans.add(span);
+        }
+
+        if (type == PREPROC_ARG)
+        {
+            preproc_arg_spans.add(span);
+        }
+
+        if (type == CASE_STATEMENT)
+        {
+            add_case_spans(node, span, block_spans);
+        }
+        else if (is_block_node(type))
         {
             block_spans.add(span);
         }
@@ -280,26 +278,6 @@ void collect_spans
             pending.push_back(ts_node_child(node, i));
         }
     }
-}
-
-bool is_inside_multiline_token(const TSNode leaf, const uint32_t position)
-{
-    for (TSNode node = leaf; !ts_node_is_null(node); node = ts_node_parent(node))
-    {
-        const std::string_view type = ts_node_type(node);
-        const bool is_atomic = type == COMMENT
-                            || type == STRING_LITERAL
-                            || type == RAW_STRING_LITERAL
-                            || type == CHAR_LITERAL
-                            ;
-
-        if (is_atomic && ts_node_start_byte(node) < position && position < ts_node_end_byte(node))
-        {
-            return true;
-        }
-    }
-
-    return false;
 }
 
 bool is_access_specifier(const TSNode leaf)
@@ -323,8 +301,10 @@ int count_continuation
 )
 {
     // Обычные continuation-диапазоны не содержат вложенных блоков и не могут быть
-    // перекрыты ими: считаем их границы бинарным поиском.
-    int count = plain_continuation_spans.count_containing(position);
+    // перекрыты ими: считаем их границы бинарным поиском. count_covering, а не
+    // count_containing: строка может начинаться ровно с первого символа
+    // конструкции (например, ':' списка инициализации конструктора).
+    int count = plain_continuation_spans.count_covering(position);
 
     // Для диапазонов, внутри которых начинается блок (например, тело лямбды
     // в списке аргументов), нужна точная проверка по позиции.
@@ -355,10 +335,10 @@ int clamp_to_zero(const int value)
     return std::max(0, value);
 }
 
-std::size_t count_newlines(const std::string& text)
-{
-    return static_cast<std::size_t>(std::count(text.begin(), text.end(), '\n'));
-}
+/// Предел уровня отступа: на патологически глубоко вложенном входе отступ
+/// растёт линейно с глубиной и делает вывод квадратичным. Ограничение
+/// сохраняет читаемость и линейный размер вывода.
+constexpr int MAX_INDENT_LEVELS = 100;
 
 /// Текст отступа для заданного числа уровней вложенности.
 /// indent_size задаёт число символов на уровень для обоих стилей:
@@ -367,7 +347,7 @@ std::string make_indent(const int levels, const Settings& settings)
 {
     if (levels <= 0) { return {}; }
 
-    const std::size_t indent_length = static_cast<std::size_t>(levels) * settings.indent_size();
+    const std::size_t indent_length = static_cast<std::size_t>(std::min(levels, MAX_INDENT_LEVELS)) * settings.indent_size();
     const char fill = settings.indent_style() == IndentStyle::Tabs ? '\t' : ' ';
 
     return std::string(indent_length, fill);
@@ -394,19 +374,57 @@ std::string format_line
     , const SpanSet& statement_spans
     , const SpanSet& plain_continuation_spans
     , const SpanSet& block_containing_continuation_spans
+    , const SpanSet& atomic_token_spans
+    , const SpanSet& preproc_arg_spans
     , const Settings& settings
 )
 {
     const std::size_t first = line.find_first_not_of(LINE_LEADING_WHITESPACE);
+    const std::size_t first_offset = (std::string_view::npos == first) ? 0 : first;
+    const uint32_t position = static_cast<uint32_t>(line_offset + first_offset);
+
+    // Начало строки внутри строкового литерала или комментария: содержимое
+    // токена (включая отступ) менять нельзя.
+    if (atomic_token_spans.count_containing(position) > 0)
+    {
+        return preserve_line(line);
+    }
+
     if (std::string_view::npos == first)
     {
         return NEW_LINE;
     }
 
     std::string_view content = line.substr(first);
-    while (!content.empty() && (content.back() == ' ' || content.back() == '\t' || content.back() == '\r'))
+
+    // Конец строки внутри токена: хвостовые пробелы являются его содержимым.
+    std::size_t last = line.size() - 1;
+    if (line[last] == '\r' && last > 0)
     {
-        content.remove_suffix(1);
+        --last;
+    }
+
+    const uint32_t last_position = static_cast<uint32_t>(line_offset + last);
+    const bool token_continues_after_line = atomic_token_spans.count_containing(last_position) > 0;
+
+    while (!content.empty())
+    {
+        const char back = content.back();
+
+        // CR нормализуется в LF всегда: это признак конца строки, а не содержимое.
+        if (back == '\r')
+        {
+            content.remove_suffix(1);
+            continue;
+        }
+
+        if (!token_continues_after_line && (back == ' ' || back == '\t'))
+        {
+            content.remove_suffix(1);
+            continue;
+        }
+
+        break;
     }
 
     if (content.empty())
@@ -414,20 +432,15 @@ std::string format_line
         return NEW_LINE;
     }
 
-    const uint32_t position = static_cast<uint32_t>(line_offset + first);
     const TSNode leaf = TS::find_node_at(root, position);
-
-    if (is_inside_multiline_token(leaf, position))
-    {
-        return preserve_line(line);
-    }
+    const bool inside_preproc_arg = preproc_arg_spans.count_covering(position) > 0;
 
     // Keep: отступы не пересчитываются, сохраняется исходный ведущий whitespace.
     // Продолжения макросов по-прежнему сохраняются целиком, хвостовые пробелы
     // обычных строк убираются.
     if (settings.indent_style() == IndentStyle::Keep)
     {
-        if (TS::is_inside_preproc_arg(leaf))
+        if (inside_preproc_arg)
         {
             return preserve_line(line);
         }
@@ -440,16 +453,17 @@ std::string format_line
         return result;
     }
 
+    // Continuation lines of a macro body keep their original whitespace,
+    // even when they start with '#' (stringization or a nested directive).
+    if (inside_preproc_arg)
+    {
+        return preserve_line(line);
+    }
+
     // Preprocessor directives always start at column zero.
     if (content.front() == '#')
     {
         return std::string(content) + '\n';
-    }
-
-    // Continuation lines of a macro body keep their original whitespace.
-    if (TS::is_inside_preproc_arg(leaf))
-    {
-        return preserve_line(line);
     }
 
     int depth = block_spans.count_containing(position) + statement_spans.count_covering(position);
@@ -467,8 +481,12 @@ std::string format_line
         --depth;
     }
 
-    // Строка только из закрывающих фигурных скобок: каждую печатаем на её уровне.
-    const bool only_closing_braces = boost::algorithm::all_of(content, [](const char ch) { return ch == '}'; });
+    // Строка только из закрывающих фигурных скобок (возможно, через пробелы):
+    // каждую печатаем на её уровне.
+    const bool only_closing_braces = boost::algorithm::all_of(content, [](const char ch)
+    {
+        return ch == '}' || ch == ' ' || ch == '\t';
+    });
 
     if (only_closing_braces)
     {
@@ -477,6 +495,11 @@ std::string format_line
 
         for (std::size_t i = 0; i < content.size(); ++i)
         {
+            if (content[i] != '}')
+            {
+                continue;
+            }
+
             if (block_spans.ends_at(position + static_cast<uint32_t>(i) + 1))
             {
                 --brace_level;
@@ -503,9 +526,13 @@ std::string format_cpp(const TSNode root, const std::string& source_code, const 
     SpanSet block_spans;
     SpanSet statement_spans;
     SpanSet continuation_spans;
-    collect_spans(root, block_spans, statement_spans, continuation_spans);
+    SpanSet atomic_token_spans;
+    SpanSet preproc_arg_spans;
+    collect_spans(root, block_spans, statement_spans, continuation_spans, atomic_token_spans, preproc_arg_spans);
     block_spans.finalize();
     statement_spans.finalize();
+    atomic_token_spans.finalize();
+    preproc_arg_spans.finalize();
 
     // Continuation-диапазоны без вложенных блоков можно считать бинарным поиском;
     // остальные (лямбда внутри списка аргументов) требуют проверки по позиции.
@@ -548,6 +575,8 @@ std::string format_cpp(const TSNode root, const std::string& source_code, const 
             , statement_spans
             , plain_continuation_spans
             , block_containing_continuation_spans
+            , atomic_token_spans
+            , preproc_arg_spans
             , settings
         );
 
@@ -594,22 +623,23 @@ try
         for (int pass = 0; pass < MAX_BRACE_PASSES; ++pass)
         {
             const std::string before = formatted;
-            const std::size_t newlines_before = count_newlines(before);
 
             TS::TreePtr tree = parse_source(m_parser.get(), formatted);
 
             if (m_settings.brace_style() != BraceStyle::Leave)
             {
-                std::string next = BraceLayout::ApplyMultilineStyle
+                BraceLayout::LayoutResult layout = BraceLayout::ApplyMultilineStyle
                 (
                       formatted
                     , ts_tree_root_node(tree.get())
                     , m_settings.brace_style()
                 );
 
-                if (next != formatted)
+                lines_inserted = lines_inserted || layout.inserted_newline;
+
+                if (layout.source_code != formatted)
                 {
-                    formatted = std::move(next);
+                    formatted = std::move(layout.source_code);
 
                     if (m_settings.single_line_brace_style() != BraceStyle::Leave)
                     {
@@ -620,17 +650,15 @@ try
 
             if (m_settings.single_line_brace_style() != BraceStyle::Leave)
             {
-                formatted = BraceLayout::ApplySingleLineStyle
+                BraceLayout::LayoutResult layout = BraceLayout::ApplySingleLineStyle
                 (
                       formatted
                     , ts_tree_root_node(tree.get())
                     , m_settings.single_line_brace_style()
                 );
-            }
 
-            if (count_newlines(formatted) > newlines_before)
-            {
-                lines_inserted = true;
+                lines_inserted = lines_inserted || layout.inserted_newline;
+                formatted = std::move(layout.source_code);
             }
 
             if (formatted == before)

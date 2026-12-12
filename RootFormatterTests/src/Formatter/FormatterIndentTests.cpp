@@ -8,9 +8,7 @@ class FormatterIndentSettingsTest : public FormatterParamTest<FormatSettingsCase
 
 TEST_P(FormatterIndentSettingsTest, FormatsWithSettings)
 {
-    Formatter formatter(GetParam().settings);
-
-    EXPECT_EQ(GetParam().expected, formatter.format(GetParam().input));
+    expect_formatting(GetParam().settings, GetParam().input, GetParam().expected);
 }
 
 INSTANTIATE_TEST_SUITE_P(IndentStyle, FormatterIndentSettingsTest, ::testing::Values
@@ -226,14 +224,36 @@ y();
     FormatSettingsCase{
         "KeepPlusAllmanUsesDetectedSpacesSize",
         Settings(IndentStyle::Keep, 4, BraceStyle::Allman),
-        "int main() {\n  if (x) {\n    y();\n  }\n}\n",
-        "int main()\n{\n  if (x)\n  {\n    y();\n  }\n}\n"
+        R"(int main() {
+  if (x) {
+    y();
+  }
+}
+)",
+        R"(int main()
+{
+  if (x)
+  {
+    y();
+  }
+}
+)"
     },
     FormatSettingsCase{
         "NormalizeUsesSpacesAndDetectedSize",
         Settings(IndentStyle::Normalize, 8),
-        "int main() {\n  if (x) {\n    return 0;\n  }\n}\n",
-        "int main() {\n  if (x) {\n    return 0;\n  }\n}\n"
+        R"(int main() {
+  if (x) {
+    return 0;
+  }
+}
+)",
+        R"(int main() {
+  if (x) {
+    return 0;
+  }
+}
+)"
     },
     FormatSettingsCase{
         "NormalizeUsesTabs",
@@ -262,7 +282,10 @@ y();
     FormatSettingsCase{
         "NormalizeFallsBackToConfiguredSizeWithoutIndent",
         Settings(IndentStyle::Normalize, 2),
-        "int main() {\nreturn 0;\n}\n",
+        R"(int main() {
+return 0;
+}
+)",
         R"(int main() {
   return 0;
 }
@@ -271,8 +294,16 @@ y();
     FormatSettingsCase{
         "NormalizeHandlesAlignedContinuation",
         Settings(IndentStyle::Normalize, 4),
-        "int main() {\n    foo(a,\n         b);\n}\n",
-        "int main() {\n    foo(a,\n        b);\n}\n"
+        R"(int main() {
+    foo(a,
+         b);
+}
+)",
+        R"(int main() {
+    foo(a,
+        b);
+}
+)"
     },
     FormatSettingsCase{
         "NormalizeClampsTooLargeSize",
@@ -295,14 +326,40 @@ y();
     FormatSettingsCase{
         "NormalizeIgnoresBlockCommentContinuation",
         Settings(IndentStyle::Normalize, 4),
-        "/**\n * doc\n */\nint main() {\n    if (x) {\n        y();\n    }\n}\n",
-        "/**\n * doc\n */\nint main() {\n    if (x) {\n        y();\n    }\n}\n"
+        R"(/**
+ * doc
+ */
+int main() {
+    if (x) {
+        y();
+    }
+}
+)",
+        R"(/**
+ * doc
+ */
+int main() {
+    if (x) {
+        y();
+    }
+}
+)"
     },
     FormatSettingsCase{
         "NormalizeIsOrderIndependent",
         Settings(IndentStyle::Normalize, 4),
-        "int main() {\n            if (x) {\n        y();\n    }\n}\n",
-        "int main() {\n    if (x) {\n        y();\n    }\n}\n"
+        R"(int main() {
+            if (x) {
+        y();
+    }
+}
+)",
+        R"(int main() {
+    if (x) {
+        y();
+    }
+}
+)"
     },
     FormatSettingsCase{
         "KeepPreservesMacroContinuation",
@@ -339,6 +396,65 @@ return 0;
 /* a
   b */
 return 0;
+}
+)"
+    },
+    FormatSettingsCase{
+        "KeepWithBracePassesReindentsInsertedLines",
+        Settings(IndentStyle::Keep, 4, BraceStyle::Attach, BraceStyle::Attach),
+        R"(int main() {
+  int a = 1;
+if (a)
+{
+}
+else
+{
+}
+void g() { x(); }
+}
+)",
+        R"(int main() {
+  int a = 1;
+  if (a) {
+  } else {
+  }
+  void g() {
+    x();
+  }
+}
+)"
+    },
+    FormatSettingsCase{
+        "NormalizeIgnoresMixedIndentation",
+        Settings(IndentStyle::Normalize, 4),
+        "int main() {\n \treturn 0;\n}\n",
+        "int main() {\n    return 0;\n}\n"
+    },
+    FormatSettingsCase{
+        "NormalizeStepTieBreakPrefersSmallerStep",
+        Settings(IndentStyle::Normalize, 4),
+        R"(int main() {
+  if (x) {
+      y();
+  }
+}
+)",
+        R"(int main() {
+  if (x) {
+    y();
+  }
+}
+)"
+    },
+    FormatSettingsCase{
+        "NormalizeSkipsPointerDereferenceLines",
+        Settings(IndentStyle::Normalize, 8),
+        R"(void f() {
+    *ptr = x;
+}
+)",
+        R"(void f() {
+        *ptr = x;
 }
 )"
     }

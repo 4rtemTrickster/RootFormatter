@@ -13,6 +13,7 @@
 #include "tree_sitter/api.h"
 
 #include "TS/NodeUtils.h"
+#include "TS/SpanSet.h"
 
 namespace
 {
@@ -26,6 +27,7 @@ constexpr const char* ENUMERATOR_LIST        = "enumerator_list";
 constexpr const char* DO_STATEMENT    = "do_statement";
 constexpr const char* WHILE_STATEMENT = "while_statement";
 constexpr const char* COMMENT        = "comment";
+constexpr const char* PREPROC_ARG   = "preproc_arg";
 
 constexpr const char* OPEN_BRACE  = "{";
 constexpr const char* CLOSE_BRACE = "}";
@@ -109,6 +111,13 @@ bool is_at_line_start(const std::string& source, const std::size_t position)
 bool is_at_line_end(const std::string& source, const std::size_t position)
 {
     const std::size_t line_end = line_end_of(source, position);
+
+    // Скобка на позиции перевода строки: после неё ничего нет.
+    if (line_end <= position)
+    {
+        return true;
+    }
+
     const std::string_view tail = trim_horizontal(std::string_view(source.data() + position + 1, line_end - position - 1));
 
     if (tail.empty())
@@ -121,7 +130,20 @@ bool is_at_line_end(const std::string& source, const std::size_t position)
         return true;
     }
 
-    return tail.starts_with(BLOCK_COMMENT_START) && tail.find(BLOCK_COMMENT_END, BLOCK_COMMENT_START.size()) != std::string_view::npos;
+    if (!tail.starts_with(BLOCK_COMMENT_START))
+    {
+        return false;
+    }
+
+    // После закрытия блочного комментария допустимы только пробелы:
+    // иначе на строке со скобкой остаётся код.
+    const std::size_t comment_end = tail.find(BLOCK_COMMENT_END, BLOCK_COMMENT_START.size());
+    if (comment_end == std::string_view::npos)
+    {
+        return false;
+    }
+
+    return trim_horizontal(tail.substr(comment_end + BLOCK_COMMENT_END.size())).empty();
 }
 
 struct PreviousLine
@@ -171,7 +193,13 @@ std::string_view line_content(const std::string& source, const PreviousLine& lin
 /// Можно ли приклеить открывающую скобку к предыдущей строке.
 /// Склейка запрещена, если предыдущая строка продолжается через '\',
 /// заканчивается комментарием или находится внутри макроса.
-bool can_join_opening(const std::string& source, const TSNode root, const PreviousLine& previous)
+bool can_join_opening
+(
+      const std::string& source
+    , const PreviousLine& previous
+    , const TS::SpanSet& comment_spans
+    , const TS::SpanSet& preproc_arg_spans
+)
 {
     const std::string_view content = trim_horizontal(line_content(source, previous));
 
@@ -188,22 +216,12 @@ bool can_join_opening(const std::string& source, const TSNode root, const Previo
 
     const uint32_t last_position = static_cast<uint32_t>(previous.content_end - 1);
 
-    for (TSNode node = TS::find_node_at(root, last_position); !ts_node_is_null(node); node = ts_node_parent(node))
+    if (comment_spans.count_covering(last_position) > 0)
     {
-        const std::string_view type = ts_node_type(node);
-
-        if (type == COMMENT)
-        {
-            return false;
-        }
-
-        if (TS::is_inside_preproc_arg(node))
-        {
-            return false;
-        }
+        return false;
     }
 
-    return true;
+    return preproc_arg_spans.count_covering(last_position) == 0;
 }
 
 struct BracePair
@@ -259,6 +277,50 @@ void collect_brace_pairs(const TSNode root, std::vector<BracePair>& pairs)
             pending.push_back(ts_node_child(node, i));
         }
     }
+}
+
+/// Собирает диапазоны комментариев и аргументов препроцессора одним обходом:
+/// проверки «внутри ли позиция» затем работают за O(log n) вместо подъёма
+/// по родителям (ts_node_parent переспускается от корня на каждый шаг).
+void collect_context_spans
+(
+      const TSNode root
+    , TS::SpanSet& comment_spans
+    , TS::SpanSet& preproc_arg_spans
+)
+{
+    std::vector<TSNode> pending{root};
+
+    while (!pending.empty())
+    {
+        const TSNode node = pending.back();
+        pending.pop_back();
+
+        if (ts_node_is_null(node))
+        {
+            continue;
+        }
+
+        const std::string_view type = ts_node_type(node);
+
+        if (type == COMMENT)
+        {
+            comment_spans.add({ts_node_start_byte(node), ts_node_end_byte(node)});
+        }
+        else if (type == PREPROC_ARG)
+        {
+            preproc_arg_spans.add({ts_node_start_byte(node), ts_node_end_byte(node)});
+        }
+
+        const uint32_t child_count = ts_node_child_count(node);
+        for (uint32_t i = 0; i < child_count; ++i)
+        {
+            pending.push_back(ts_node_child(node, i));
+        }
+    }
+
+    comment_spans.finalize();
+    preproc_arg_spans.finalize();
 }
 
 /// while относится к do-while, а не к обычному while-циклу.
@@ -327,25 +389,41 @@ struct Edit
     std::string text;
 };
 
-/// Применяет правки от конца к началу, чтобы позиции не сдвигались.
+/// Применяет правки за один прямой проход по исходнику.
 /// Правки должны быть непересекающимися — коллекторы строят их по
 /// неперекрывающимся диапазонам строк.
-std::string apply_edits(const std::string& source, std::vector<Edit> edits)
+BraceLayout::LayoutResult apply_edits(const std::string& source, std::vector<Edit> edits)
 {
     if (edits.empty())
     {
-        return source;
+        return {source, false};
     }
 
     boost::range::stable_sort(edits, [](const Edit& lhs, const Edit& rhs) { return lhs.start < rhs.start; });
 
-    std::string result = source;
-    for (auto it = edits.rbegin(); it != edits.rend(); ++it)
+    std::size_t inserted_bytes = 0;
+    bool inserted_newline = false;
+
+    for (const Edit& edit : edits)
     {
-        result.replace(it->start, it->end - it->start, it->text);
+        inserted_bytes += edit.text.size();
+        inserted_newline = inserted_newline || edit.text.find('\n') != NOT_FOUND;
     }
 
-    return result;
+    std::string result;
+    result.reserve(source.size() + inserted_bytes);
+
+    std::size_t cursor = 0;
+    for (const Edit& edit : edits)
+    {
+        result.append(source, cursor, edit.start - cursor);
+        result.append(edit.text);
+        cursor = edit.end;
+    }
+
+    result.append(source, cursor, std::string::npos);
+
+    return {std::move(result), inserted_newline};
 }
 
 bool is_multiline(const std::string& source, const BracePair& pair)
@@ -372,6 +450,7 @@ void add_chain_join_edit
 (
       const std::string& source
     , const TSNode root
+    , const TS::SpanSet& preproc_arg_spans
     , const std::size_t close
     , std::vector<Edit>& edits
 )
@@ -407,7 +486,7 @@ void add_chain_join_edit
             return;
         }
 
-        if (TS::is_inside_preproc_arg(TS::find_node_at(root, keyword_position)))
+        if (preproc_arg_spans.count_covering(keyword_position) > 0)
         {
             return;
         }
@@ -423,6 +502,8 @@ void collect_multiline_edits
     , const TSNode root
     , const std::vector<BracePair>& pairs
     , const BraceStyle style
+    , const TS::SpanSet& comment_spans
+    , const TS::SpanSet& preproc_arg_spans
     , std::vector<Edit>& edits
 )
 {
@@ -449,7 +530,7 @@ void collect_multiline_edits
         else if (open_at_start)
         {
             const auto previous = previous_line(source, line_start_of(source, pair.open));
-            if (previous && can_join_opening(source, root, *previous))
+            if (previous && can_join_opening(source, *previous, comment_spans, preproc_arg_spans))
             {
                 edits.push_back({previous->content_end, pair.open, " "});
             }
@@ -470,7 +551,7 @@ void collect_multiline_edits
         }
         else
         {
-            add_chain_join_edit(source, root, pair.close, edits);
+            add_chain_join_edit(source, root, preproc_arg_spans, pair.close, edits);
         }
     }
 }
@@ -481,6 +562,7 @@ void collect_single_line_edits
     , const TSNode root
     , const std::vector<BracePair>& pairs
     , const BraceStyle style
+    , const TS::SpanSet& preproc_arg_spans
     , std::vector<Edit>& edits
 )
 {
@@ -505,7 +587,7 @@ void collect_single_line_edits
         }
         else
         {
-            add_chain_join_edit(source, root, pair.close, edits);
+            add_chain_join_edit(source, root, preproc_arg_spans, pair.close, edits);
         }
 
         edits.push_back({pair.open + 1, pair.open + 1, "\n"});
@@ -518,24 +600,32 @@ void collect_single_line_edits
 namespace BraceLayout
 {
 
-std::string ApplyMultilineStyle(const std::string& source_code, const TSNode root, const BraceStyle style)
+LayoutResult ApplyMultilineStyle(const std::string& source_code, const TSNode root, const BraceStyle style)
 {
     std::vector<BracePair> pairs;
     collect_brace_pairs(root, pairs);
 
+    TS::SpanSet comment_spans;
+    TS::SpanSet preproc_arg_spans;
+    collect_context_spans(root, comment_spans, preproc_arg_spans);
+
     std::vector<Edit> edits;
-    collect_multiline_edits(source_code, root, pairs, style, edits);
+    collect_multiline_edits(source_code, root, pairs, style, comment_spans, preproc_arg_spans, edits);
 
     return apply_edits(source_code, std::move(edits));
 }
 
-std::string ApplySingleLineStyle(const std::string& source_code, const TSNode root, const BraceStyle style)
+LayoutResult ApplySingleLineStyle(const std::string& source_code, const TSNode root, const BraceStyle style)
 {
     std::vector<BracePair> pairs;
     collect_brace_pairs(root, pairs);
 
+    TS::SpanSet comment_spans;
+    TS::SpanSet preproc_arg_spans;
+    collect_context_spans(root, comment_spans, preproc_arg_spans);
+
     std::vector<Edit> edits;
-    collect_single_line_edits(source_code, root, pairs, style, edits);
+    collect_single_line_edits(source_code, root, pairs, style, preproc_arg_spans, edits);
 
     return apply_edits(source_code, std::move(edits));
 }

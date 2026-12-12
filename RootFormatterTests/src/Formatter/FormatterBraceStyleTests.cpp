@@ -6,9 +6,7 @@ class FormatterBraceStyleTest : public FormatterParamTest<FormatSettingsCase> {}
 
 TEST_P(FormatterBraceStyleTest, FormatsWithSettings)
 {
-    Formatter formatter(GetParam().settings);
-
-    EXPECT_EQ(GetParam().expected, formatter.format(GetParam().input));
+    expect_formatting(GetParam().settings, GetParam().input, GetParam().expected);
 }
 
 INSTANTIATE_TEST_SUITE_P(BraceStyle, FormatterBraceStyleTest, ::testing::Values
@@ -445,6 +443,116 @@ else
     x();
 } else {
     y();
+}
+)"
+    },
+    FormatSettingsCase{
+        "AllmanDoesNotMoveBraceBeforeCodeAfterBlockComment",
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
+        R"(void f() { /* c */ x();
+y();
+}
+)",
+        R"(void f() { /* c */ x();
+    y();
+}
+)"
+    },
+    FormatSettingsCase{
+        "AttachJoinsCatchKeyword",
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
+        R"(void f() {
+try {
+}
+catch (...) {
+}
+}
+)",
+        R"(void f() {
+    try {
+    } catch (...) {
+    }
+}
+)"
+    },
+    FormatSettingsCase{
+        "AllmanLambdaBody",
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
+        R"(auto f = []() {
+return 1;
+};
+)",
+        R"(auto f = []()
+{
+    return 1;
+};
+)"
+    },
+    FormatSettingsCase{
+        "AllmanExternCBlock",
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
+        R"(extern "C" {
+int f();
+}
+)",
+        R"(extern "C"
+{
+    int f();
+}
+)"
+    },
+    FormatSettingsCase{
+        "AllmanKeepsBraceAlreadyAtLineStart",
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
+        R"(void f()
+{
+int x;
+}
+)",
+        R"(void f()
+{
+    int x;
+}
+)"
+    },
+    FormatSettingsCase{
+        "SingleLineAllmanDoesNotExpandEmptyBlock",
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Allman),
+        R"(void f() {}
+)",
+        R"(void f() {}
+)"
+    },
+    FormatSettingsCase{
+        // Известное ограничение (L2): после строки с // склейка не выполняется.
+        "AttachDoesNotJoinAfterLineComment",
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
+        R"(void f() {
+if (x) // c
+{
+}
+}
+)",
+        R"(void f() {
+    if (x) // c
+    {
+    }
+}
+)"
+    },
+    FormatSettingsCase{
+        "AttachDoesNotJoinBlockAfterSemicolon",
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
+        R"(void f() {
+int x;
+{
+}
+}
+)",
+        R"(void f() {
+    int x;
+    {
+    }
 }
 )"
     }

@@ -6,6 +6,11 @@
 #include <string>
 #include <string_view>
 
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
+
 #include "Cli/CommandLine.h"
 #include "FileReader/FileReader.h"
 #include "FileWriter/FileWriter.h"
@@ -28,6 +33,11 @@ void write_output(const std::optional<std::filesystem::path>& output_path, const
 {
     if (!output_path)
     {
+#ifdef _WIN32
+        // Бинарный режим: перенаправленный stdout должен совпадать с выводом
+        // в файл (-o) байт в байт, без CRLF-трансляции CRT.
+        _setmode(_fileno(stdout), _O_BINARY);
+#endif
         std::cout << text;
 
         if (!std::cout)
