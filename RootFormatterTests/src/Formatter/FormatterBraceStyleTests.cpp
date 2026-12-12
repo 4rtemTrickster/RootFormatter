@@ -60,11 +60,11 @@ int x;
 )",
         R"(namespace ns
 {
-    class Foo
-    {
-    public:
-        int x;
-    };
+class Foo
+{
+public:
+int x;
+};
 }
 )"
     },

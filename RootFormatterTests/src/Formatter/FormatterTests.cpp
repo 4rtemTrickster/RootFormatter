@@ -113,7 +113,7 @@ int x;
 }
 )",
         R"(namespace ns {
-    int x;
+int x;
 }
 )"
     },

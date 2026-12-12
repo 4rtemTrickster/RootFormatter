@@ -478,6 +478,19 @@ std::string format_line
         return result;
     }
 
+    // Namespace Leave: не трогаем отступ в тексте, сохраняем исходный ведущий whitespace.
+    // Отступ внутри блока namespace не пересчитывается.
+    if (settings.namespace_style() == NamespaceStyle::Leave
+        && namespace_spans.count_containing(position) > 0)
+    {
+        std::string result;
+        result.reserve(line.size());
+        result.append(line.data(), first);
+        result.append(content);
+        result.push_back('\n');
+        return result;
+    }
+
     // Строки продолжения тела макроса сохраняют исходные пробелы, даже если
     // начинаются с '#' (stringization или вложенная директива).
     if (inside_preproc_arg)

@@ -31,9 +31,9 @@ enum class LineEndingStyle
 /// Поведение форматирования отступов внутри блоков namespace.
 enum class NamespaceStyle
 {
-    Leave,    // отступ внутри namespace присутствует (текущее поведение по умолчанию)
-    Indent,   // отступ внутри namespace явно включён (то же поведение, что Leave)
-    NoIndent, // отступа внутри namespace не добавляется
+    Leave,    // не трогать отступ в тексте (сохранить исходный как есть)
+    Indent,   // добавить отступ внутри блока namespace
+    NoIndent, // убрать отступ внутри блока namespace
 };
 
 /// Настройки форматирования.

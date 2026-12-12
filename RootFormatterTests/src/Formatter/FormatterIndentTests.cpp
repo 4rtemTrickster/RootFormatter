@@ -459,8 +459,32 @@ void g() { x(); }
 )"
     },
     FormatSettingsCase{
-        "NamespaceLeaveIndentsContent",
+        "NamespaceLeavePreservesOriginal",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::Leave),
+        R"(namespace ns {
+int x;
+}
+)",
+        R"(namespace ns {
+int x;
+}
+)"
+    },
+    FormatSettingsCase{
+        "NamespaceLeavePreservesExistingIndent",
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::Leave),
+        R"(namespace ns {
+    int x;
+}
+)",
+        R"(namespace ns {
+    int x;
+}
+)"
+    },
+    FormatSettingsCase{
+        "NamespaceIndentForcesContent",
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::Indent),
         R"(namespace ns {
 int x;
 }
