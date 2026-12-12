@@ -68,6 +68,14 @@ std::vector<ValidSettingsCase> valid_settings_cases()
             , Settings::DEFAULT_INDENT_SIZE
         },
         ValidSettingsCase{
+              "NormalizeStyle"
+            , R"(indent:
+  style: normalize
+)"
+            , IndentStyle::Normalize
+            , Settings::DEFAULT_INDENT_SIZE
+        },
+        ValidSettingsCase{
               "BraceStyleAttach"
             , R"(braces:
   style: attach

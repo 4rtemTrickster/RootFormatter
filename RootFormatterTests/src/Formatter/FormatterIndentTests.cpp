@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <string>
+
 #include "Formatter/FormatterTestSupport.h"
 
 class FormatterIndentSettingsTest : public FormatterParamTest<FormatSettingsCase> {};
@@ -213,14 +215,94 @@ y();
         "KeepPlusAllmanReindentsMixedSourceIndent",
         Settings(IndentStyle::Keep, 4, BraceStyle::Allman),
         "int main() {\n\t  if (x) {\n\t\ty();\n\t  }\n}\n",
-        R"(int main()
-{
-    if (x)
-    {
-        y();
-    }
+        "int main()\n{\n\t\tif (x)\n\t\t{\n\t\t\t\ty();\n\t\t}\n}\n"
+    },
+    FormatSettingsCase{
+        "KeepPlusAllmanUsesDetectedTabs",
+        Settings(IndentStyle::Keep, 4, BraceStyle::Allman),
+        "int main() {\n\tif (x) {\n\t\ty();\n\t}\n}\n",
+        "int main()\n{\n\tif (x)\n\t{\n\t\ty();\n\t}\n}\n"
+    },
+    FormatSettingsCase{
+        "KeepPlusAllmanUsesDetectedSpacesSize",
+        Settings(IndentStyle::Keep, 4, BraceStyle::Allman),
+        "int main() {\n  if (x) {\n    y();\n  }\n}\n",
+        "int main()\n{\n  if (x)\n  {\n    y();\n  }\n}\n"
+    },
+    FormatSettingsCase{
+        "NormalizeUsesSpacesAndDetectedSize",
+        Settings(IndentStyle::Normalize, 8),
+        "int main() {\n  if (x) {\n    return 0;\n  }\n}\n",
+        "int main() {\n  if (x) {\n    return 0;\n  }\n}\n"
+    },
+    FormatSettingsCase{
+        "NormalizeUsesTabs",
+        Settings(IndentStyle::Normalize, 4),
+        "int main() {\n\tif (x) {\n\t\treturn 0;\n\t}\n}\n",
+        "int main() {\n\tif (x) {\n\t\treturn 0;\n\t}\n}\n"
+    },
+    FormatSettingsCase{
+        "NormalizeUsesDetectedSizeForTabs",
+        Settings(IndentStyle::Normalize, 4),
+        "int main() {\n\t\tif (x) {\n\t\t\t\treturn 0;\n\t\t}\n}\n",
+        "int main() {\n\t\tif (x) {\n\t\t\t\treturn 0;\n\t\t}\n}\n"
+    },
+    FormatSettingsCase{
+        "NormalizeMajorityWinsOverTabs",
+        Settings(IndentStyle::Normalize, 8),
+        "int main() {\n\tif (a) {\n  b();\n  c();\n  }\n}\n",
+        R"(int main() {
+  if (a) {
+    b();
+    c();
+  }
 }
 )"
+    },
+    FormatSettingsCase{
+        "NormalizeFallsBackToConfiguredSizeWithoutIndent",
+        Settings(IndentStyle::Normalize, 2),
+        "int main() {\nreturn 0;\n}\n",
+        R"(int main() {
+  return 0;
+}
+)"
+    },
+    FormatSettingsCase{
+        "NormalizeHandlesAlignedContinuation",
+        Settings(IndentStyle::Normalize, 4),
+        "int main() {\n    foo(a,\n         b);\n}\n",
+        "int main() {\n    foo(a,\n        b);\n}\n"
+    },
+    FormatSettingsCase{
+        "NormalizeClampsTooLargeSize",
+        Settings(IndentStyle::Normalize, 4),
+        "int main() {\n" + std::string(20, ' ') + "return 0;\n}\n",
+        "int main() {\n" + std::string(16, ' ') + "return 0;\n}\n"
+    },
+    FormatSettingsCase{
+        "NormalizeTieFallsBackToConfigured",
+        Settings(IndentStyle::Normalize, 2),
+        "int main() {\n\tif (a) {\n  b();\n\t}\n  }\n",
+        "int main() {\n  if (a) {\n    b();\n  }\n}\n"
+    },
+    FormatSettingsCase{
+        "NormalizeWithCrlf",
+        Settings(IndentStyle::Normalize, 4),
+        "int main() {\r\n  return 0;\r\n}\r\n",
+        "int main() {\n  return 0;\n}\n"
+    },
+    FormatSettingsCase{
+        "NormalizeIgnoresBlockCommentContinuation",
+        Settings(IndentStyle::Normalize, 4),
+        "/**\n * doc\n */\nint main() {\n    if (x) {\n        y();\n    }\n}\n",
+        "/**\n * doc\n */\nint main() {\n    if (x) {\n        y();\n    }\n}\n"
+    },
+    FormatSettingsCase{
+        "NormalizeIsOrderIndependent",
+        Settings(IndentStyle::Normalize, 4),
+        "int main() {\n            if (x) {\n        y();\n    }\n}\n",
+        "int main() {\n    if (x) {\n        y();\n    }\n}\n"
     },
     FormatSettingsCase{
         "KeepPreservesMacroContinuation",

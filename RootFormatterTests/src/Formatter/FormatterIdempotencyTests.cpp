@@ -75,5 +75,12 @@ y();
 }
 }
 )", Settings(IndentStyle::Keep, 4, BraceStyle::Allman)}
+    , IdempotencyCase{"NormalizeIndent", R"(int main() {
+  if (x) {
+    y();
+  }
+}
+)", Settings(IndentStyle::Normalize, 4)}
+    , IdempotencyCase{"NormalizeTabsIndent", "int main() {\n\tif (x) {\n\t\ty();\n\t}\n}\n", Settings(IndentStyle::Normalize, 4)}
 ),
 ::testing::PrintToStringParamName());

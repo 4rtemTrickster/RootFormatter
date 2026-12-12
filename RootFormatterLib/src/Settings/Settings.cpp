@@ -17,18 +17,19 @@
 namespace
 {
 
-constexpr std::string_view INDENT_SECTION = "indent";
-constexpr std::string_view BRACES_SECTION = "braces";
-constexpr std::string_view STYLE_KEY      = "style";
-constexpr std::string_view SIZE_KEY       = "size";
+constexpr std::string_view INDENT_SECTION  = "indent";
+constexpr std::string_view BRACES_SECTION  = "braces";
+constexpr std::string_view STYLE_KEY       = "style";
+constexpr std::string_view SIZE_KEY        = "size";
 constexpr std::string_view SINGLE_LINE_KEY = "single_line";
 
 /// Старое имя SIZE_KEY: поддерживается только для явной ошибки миграции.
 constexpr std::string_view RENAMED_WIDTH_KEY = "width";
 
-constexpr std::string_view SPACES_STYLE = "spaces";
-constexpr std::string_view TABS_STYLE   = "tabs";
-constexpr std::string_view KEEP_STYLE   = "keep";
+constexpr std::string_view SPACES_STYLE    = "spaces";
+constexpr std::string_view TABS_STYLE      = "tabs";
+constexpr std::string_view KEEP_STYLE      = "keep";
+constexpr std::string_view NORMALIZE_STYLE = "normalize";
 
 constexpr std::string_view LEAVE_STYLE  = "leave";
 constexpr std::string_view ATTACH_STYLE = "attach";
@@ -169,6 +170,10 @@ try
             else if (std::string_view(value) == KEEP_STYLE)
             {
                 style = IndentStyle::Keep;
+            }
+            else if (std::string_view(value) == NORMALIZE_STYLE)
+            {
+                style = IndentStyle::Normalize;
             }
             else
             {

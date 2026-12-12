@@ -20,6 +20,8 @@ add_library(RootFormatterLib STATIC
     src/Formatter/Formatter.cpp
     src/Formatter/BraceLayout.h
     src/Formatter/BraceLayout.cpp
+    src/Formatter/IndentDetection.h
+    src/Formatter/IndentDetection.cpp
 
     src/Settings/Settings.h
     src/Settings/Settings.cpp

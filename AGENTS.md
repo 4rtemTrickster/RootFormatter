@@ -113,6 +113,23 @@ original.name = "New";  // мутация
 - `[[nodiscard]]` на функциях, возвращающих важные значения
 - Комментарии `TODO(4rtemTrickster):` — отмечают Known Issues
 
+### Алгоритмы: Boost вместо std
+Для обхода диапазонов и работы с контейнерами предпочитайте алгоритмы Boost
+(`boost::algorithm::*`, `boost::range::*`) их аналогам из `<algorithm>`:
+```cpp
+// ПРАВИЛЬНО
+boost::range::sort(values);
+boost::algorithm::all_of(values, predicate);
+boost::algorithm::any_of(values, predicate);
+
+// НЕПРАВИЛЬНО
+std::sort(values.begin(), values.end());
+std::all_of(values.begin(), values.end(), predicate);
+std::any_of(values.begin(), values.end(), predicate);
+```
+Исключение: числовые утилиты без подходящего аналога в подключённых
+Boost-модулях (`std::gcd`, `std::min`, `std::clamp` и т.п.) остаются из std.
+
 ## 7. Тестирование
 
 ### Текущее состояние

@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <exception>
 #include <limits>
+#include <optional>
 #include <stdexcept>
 #include <string_view>
 #include <utility>
@@ -17,6 +18,7 @@
 #include "tree_sitter/api.h"
 
 #include "BraceLayout.h"
+#include "IndentDetection.h"
 #include "TS/NodeUtils.h"
 #include "TS/Types.h"
 
@@ -638,18 +640,23 @@ try
         }
     }
 
-    // Временная реализация: Keep сохраняет отступы, но проходы, вставляющие
-    // переносы строк, создают строки без отступа. Если такие строки появились,
-    // весь файл переиндентируется дефолтным видом (пробелы) с заданным size;
-    // если переносов не было (например, attach только склеивает), Keep
-    // продолжает сохранять отступы как есть.
+    // Normalize и Keep с вставленными переносами берут вид отступа из текста:
+    // наиболее частый символ и размер по наиболее частому шагу роста (иначе
+    // НОД ширин). Если чистых отступов нет, используются пробелы с заданным
+    // size. Keep без переносов сохраняет отступы как есть.
     Settings effective_settings = m_settings;
-    if (m_settings.indent_style() == IndentStyle::Keep && lines_inserted)
+
+    const bool detect_indent = m_settings.indent_style() == IndentStyle::Normalize
+                            || (m_settings.indent_style() == IndentStyle::Keep && lines_inserted);
+
+    if (detect_indent)
     {
+        const std::optional<IndentDetection::DetectedIndent> detected = IndentDetection::Detect(source_code);
+
         effective_settings = Settings
         (
-              IndentStyle::Spaces
-            , m_settings.indent_size()
+              detected ? detected->style : IndentStyle::Spaces
+            , detected ? detected->size : m_settings.indent_size()
             , m_settings.brace_style()
             , m_settings.single_line_brace_style()
         );

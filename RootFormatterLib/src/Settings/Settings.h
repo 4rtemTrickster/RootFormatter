@@ -9,6 +9,7 @@ enum class IndentStyle
     Spaces,
     Tabs,
     Keep,
+    Normalize,
 };
 
 enum class BraceStyle

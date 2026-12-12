@@ -29,5 +29,6 @@ INSTANTIATE_TEST_SUITE_P(Values, FormatterSettingsAccessorTest, ::testing::Value
     , SettingsCase{"SpacesSizeEight",   Settings(IndentStyle::Spaces, 8)}
     , SettingsCase{"KeepIndent",        Settings(IndentStyle::Keep, 4)}
     , SettingsCase{"KeepSizeTwo",       Settings(IndentStyle::Keep, 2)}
+    , SettingsCase{"NormalizeIndent",   Settings(IndentStyle::Normalize, 4)}
 ),
 ::testing::PrintToStringParamName());

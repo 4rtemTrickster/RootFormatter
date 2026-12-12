@@ -1,7 +1,7 @@
 # Пример конфигурации форматирования RootFormatter.
 # Запуск: RootFormatter --settings config/format.example.yaml input.cpp
 indent:
-  style: spaces   # spaces | tabs | keep
+  style: spaces   # spaces | tabs | keep | normalize
   size: 4
 braces:
   style: attach        # leave | attach | allman

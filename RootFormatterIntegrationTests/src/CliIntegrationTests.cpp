@@ -141,6 +141,14 @@ INSTANTIATE_TEST_SUITE_P(Formats, CliIntegrationFormatTest, ::testing::Values
 )",
         "int main()\n{\n    return 0;\n}\n",
         "int main() { return 0; }\n"
+    },
+    FormatFileCase{
+        "NormalizeIndent",
+        R"(indent:
+  style: normalize
+)",
+        "int main() {\n  return 0;\n}\n",
+        "int main() {\n  return 0;\n}\n"
     }
 ),
 ::testing::PrintToStringParamName());
