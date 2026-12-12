@@ -42,7 +42,7 @@ INSTANTIATE_TEST_SUITE_P(Spacing, FormatterSpacingTest, ::testing::Values
     // around_operators: true
     //////////////////////////////////////////////////////////////////////////
     FormatSettingsCase{
-        "OperatorsAroundBinary",
+        test_case_name("OperatorsAroundBinary"),
         spacing_settings(true),
         R"(int x=1+2*3;
 )",
@@ -50,7 +50,7 @@ INSTANTIATE_TEST_SUITE_P(Spacing, FormatterSpacingTest, ::testing::Values
 )"
     },
     FormatSettingsCase{
-        "OperatorsAroundComparison",
+        test_case_name("OperatorsAroundComparison"),
         spacing_settings(true),
         R"(bool r=a<b&&c>=d;
 )",
@@ -58,7 +58,7 @@ INSTANTIATE_TEST_SUITE_P(Spacing, FormatterSpacingTest, ::testing::Values
 )"
     },
     FormatSettingsCase{
-        "OperatorsAroundAssignment",
+        test_case_name("OperatorsAroundAssignment"),
         spacing_settings(true),
         R"(void f() {
 x+=1;
@@ -72,7 +72,7 @@ y<<=2;
 )"
     },
     FormatSettingsCase{
-        "OperatorsAroundTernary",
+        test_case_name("OperatorsAroundTernary"),
         spacing_settings(true),
         R"(int y=x?1:2;
 )",
@@ -80,7 +80,7 @@ y<<=2;
 )"
     },
     FormatSettingsCase{
-        "OperatorsAroundDefaultArgument",
+        test_case_name("OperatorsAroundDefaultArgument"),
         spacing_settings(true),
         R"(void f(int x=0);
 )",
@@ -88,7 +88,7 @@ y<<=2;
 )"
     },
     FormatSettingsCase{
-        "OperatorsAttachUnary",
+        test_case_name("OperatorsAttachUnary"),
         spacing_settings(true),
         R"(int a=-x;
 bool b=!x;
@@ -106,7 +106,7 @@ i--;
 )"
     },
     FormatSettingsCase{
-        "OperatorsAttachMemberAccess",
+        test_case_name("OperatorsAttachMemberAccess"),
         spacing_settings(true),
         R"(int v=A::b;
 p -> x = 1;
@@ -116,7 +116,7 @@ p->x = 1;
 )"
     },
     FormatSettingsCase{
-        "OperatorsAlreadyCanonical",
+        test_case_name("OperatorsAlreadyCanonical"),
         spacing_settings(true),
         R"(int x = 1 + 2;
 )",
@@ -124,7 +124,7 @@ p->x = 1;
 )"
     },
     FormatSettingsCase{
-        "OperatorsDoNotJoinLines",
+        test_case_name("OperatorsDoNotJoinLines"),
         spacing_settings(true),
         R"(int x = a +
 b;
@@ -134,7 +134,7 @@ b;
 )"
     },
     FormatSettingsCase{
-        "OperatorsDoNotTouchOperatorName",
+        test_case_name("OperatorsDoNotTouchOperatorName"),
         spacing_settings(true),
         R"(std::ostream& operator<<(std::ostream& os, int x);
 )",
@@ -146,7 +146,7 @@ b;
     // around_operators: false
     //////////////////////////////////////////////////////////////////////////
     FormatSettingsCase{
-        "CompactBinary",
+        test_case_name("CompactBinary"),
         spacing_settings(false),
         R"(int x = 1 + 2 * 3;
 )",
@@ -154,7 +154,7 @@ b;
 )"
     },
     FormatSettingsCase{
-        "CompactKeepsTokenBoundaries",
+        test_case_name("CompactKeepsTokenBoundaries"),
         spacing_settings(false),
         R"(int y = a - -b;
 )",
@@ -162,7 +162,7 @@ b;
 )"
     },
     FormatSettingsCase{
-        "CompactKeepsSpacesAroundAngles",
+        test_case_name("CompactKeepsSpacesAroundAngles"),
         spacing_settings(false),
         R"(bool r = a < b;
 )",
@@ -170,7 +170,7 @@ b;
 )"
     },
     FormatSettingsCase{
-        "CompactTernary",
+        test_case_name("CompactTernary"),
         spacing_settings(false),
         R"(int y = x ? 1 : 2;
 )",
@@ -182,7 +182,7 @@ b;
     // after_comma
     //////////////////////////////////////////////////////////////////////////
     FormatSettingsCase{
-        "CommaAfterArguments",
+        test_case_name("CommaAfterArguments"),
         spacing_settings(std::nullopt, true),
         R"(void f() {
 g(a,b);
@@ -196,7 +196,7 @@ h(a , b);
 )"
     },
     FormatSettingsCase{
-        "CommaAfterTemplateArguments",
+        test_case_name("CommaAfterTemplateArguments"),
         spacing_settings(std::nullopt, true),
         R"(std::map<int,int> m;
 )",
@@ -204,7 +204,7 @@ h(a , b);
 )"
     },
     FormatSettingsCase{
-        "CommaAfterInitializerList",
+        test_case_name("CommaAfterInitializerList"),
         spacing_settings(std::nullopt, true),
         R"(int a[]={1,2};
 )",
@@ -212,7 +212,7 @@ h(a , b);
 )"
     },
     FormatSettingsCase{
-        "CommaKeepsTrailingComma",
+        test_case_name("CommaKeepsTrailingComma"),
         spacing_settings(std::nullopt, true),
         R"(int a[]={1, 2,};
 )",
@@ -220,7 +220,7 @@ h(a , b);
 )"
     },
     FormatSettingsCase{
-        "CommaRemovedWhenFalse",
+        test_case_name("CommaRemovedWhenFalse"),
         spacing_settings(std::nullopt, false),
         R"(void f() {
 g(a, b);
@@ -232,7 +232,7 @@ g(a, b);
 )"
     },
     FormatSettingsCase{
-        "CommaDoesNotTouchMacroParameters",
+        test_case_name("CommaDoesNotTouchMacroParameters"),
         spacing_settings(std::nullopt, true),
         R"(#define M(a,b) g(a,b)
 )",
@@ -240,7 +240,7 @@ g(a, b);
 )"
     },
     FormatSettingsCase{
-        "CommaDoesNotTouchOperatorName",
+        test_case_name("CommaDoesNotTouchOperatorName"),
         spacing_settings(std::nullopt, true),
         R"(void operator,(int x);
 )",
@@ -248,7 +248,7 @@ g(a, b);
 )"
     },
     FormatSettingsCase{
-        "ForSemicolonsSpaced",
+        test_case_name("ForSemicolonsSpaced"),
         spacing_settings(std::nullopt, true),
         R"(void f() {
 for(int i=0;i<n;++i) g(i);
@@ -260,7 +260,7 @@ for(int i=0;i<n;++i) g(i);
 )"
     },
     FormatSettingsCase{
-        "ForSemicolonsCompact",
+        test_case_name("ForSemicolonsCompact"),
         spacing_settings(std::nullopt, false),
         R"(void f() {
 for(int i = 0; i < n; ++i) g(i);
@@ -272,7 +272,7 @@ for(int i = 0; i < n; ++i) g(i);
 )"
     },
     FormatSettingsCase{
-        "ForEmptyHeaderKeepsCompact",
+        test_case_name("ForEmptyHeaderKeepsCompact"),
         spacing_settings(std::nullopt, true),
         R"(void f() {
 for(;;) g();
@@ -288,7 +288,7 @@ for(;;) g();
     // before_keyword_parens
     //////////////////////////////////////////////////////////////////////////
     FormatSettingsCase{
-        "KeywordParensSpaced",
+        test_case_name("KeywordParensSpaced"),
         spacing_settings(std::nullopt, std::nullopt, true),
         R"(void f() {
 if(x) g();
@@ -304,7 +304,7 @@ switch(z) {}
 )"
     },
     FormatSettingsCase{
-        "KeywordParensSpacedFor",
+        test_case_name("KeywordParensSpacedFor"),
         spacing_settings(std::nullopt, std::nullopt, true),
         R"(void f() {
 for(int i=0;i<n;++i) g(i);
@@ -316,7 +316,7 @@ for(int i=0;i<n;++i) g(i);
 )"
     },
     FormatSettingsCase{
-        "KeywordParensSpacedCatch",
+        test_case_name("KeywordParensSpacedCatch"),
         spacing_settings(std::nullopt, std::nullopt, true),
         R"(void f() {
 try { g(); } catch(...) {}
@@ -328,7 +328,7 @@ try { g(); } catch(...) {}
 )"
     },
     FormatSettingsCase{
-        "KeywordParensSpacedIfConstexpr",
+        test_case_name("KeywordParensSpacedIfConstexpr"),
         spacing_settings(std::nullopt, std::nullopt, true),
         R"(void f() {
 if constexpr(x) g();
@@ -340,7 +340,7 @@ if constexpr(x) g();
 )"
     },
     FormatSettingsCase{
-        "KeywordParensSpacedDoWhile",
+        test_case_name("KeywordParensSpacedDoWhile"),
         spacing_settings(std::nullopt, std::nullopt, true),
         R"(void f() {
 do { g(); } while(x);
@@ -352,7 +352,7 @@ do { g(); } while(x);
 )"
     },
     FormatSettingsCase{
-        "KeywordParensRemovedWhenFalse",
+        test_case_name("KeywordParensRemovedWhenFalse"),
         spacing_settings(std::nullopt, std::nullopt, false),
         R"(void f() {
 if (x) g();
@@ -364,7 +364,7 @@ if (x) g();
 )"
     },
     FormatSettingsCase{
-        "KeywordParensDoNotTouchCalls",
+        test_case_name("KeywordParensDoNotTouchCalls"),
         spacing_settings(std::nullopt, std::nullopt, true),
         R"(void f() {
 foo (x);
@@ -376,7 +376,7 @@ foo (x);
 )"
     },
     FormatSettingsCase{
-        "KeywordParensDoNotTouchMacroDirectives",
+        test_case_name("KeywordParensDoNotTouchMacroDirectives"),
         spacing_settings(std::nullopt, std::nullopt, true),
         R"(#if (X)
 #endif
@@ -387,7 +387,7 @@ foo (x);
     },
 
     FormatSettingsCase{
-        "SpacingDoesNotTouchStringAndComment",
+        test_case_name("SpacingDoesNotTouchStringAndComment"),
         spacing_settings(true),
         R"(const char*s="a+b";//x+y
 )",
@@ -395,7 +395,7 @@ foo (x);
 )"
     },
     FormatSettingsCase{
-        "SpacingDoesNotTouchRawString",
+        test_case_name("SpacingDoesNotTouchRawString"),
         spacing_settings(true),
         R"CPP(const char* r=R"(a  +  b)";
 )CPP",
@@ -403,7 +403,7 @@ foo (x);
 )CPP"
     },
     FormatSettingsCase{
-        "SpacingDoesNotTouchPreprocessor",
+        test_case_name("SpacingDoesNotTouchPreprocessor"),
         spacing_settings(true, true, true),
         R"(#include <map>
 #define M(x,y) g(x,y)
@@ -417,7 +417,7 @@ foo (x);
 )"
     },
     FormatSettingsCase{
-        "SpacingDoesNotTouchTemplates",
+        test_case_name("SpacingDoesNotTouchTemplates"),
         spacing_settings(true),
         R"(std::vector<int> v;
 foo<bar>(x);
@@ -427,7 +427,7 @@ foo<bar>(x);
 )"
     },
     FormatSettingsCase{
-        "SpacingFormatsLambdaBody",
+        test_case_name("SpacingFormatsLambdaBody"),
         spacing_settings(true),
         R"(auto f=[=](int x){return x+1;};
 )",
@@ -435,7 +435,7 @@ foo<bar>(x);
 )"
     },
     FormatSettingsCase{
-        "SpacingAllFlagsCanonicalInput",
+        test_case_name("SpacingAllFlagsCanonicalInput"),
         spacing_settings(true, true, true),
         R"(void f() {
 if (x) g(a, b + c);
@@ -447,14 +447,14 @@ if (x) g(a, b + c);
 )"
     },
     FormatSettingsCase{
-        "SpacingCrlfPreserved",
+        test_case_name("SpacingCrlfPreserved"),
         spacing_settings(true),
         "int x=1+2;\r\n",
         "int x = 1 + 2;\r\n"
     },
 
     FormatSettingsCase{
-        "WordOperatorsKeepSpaces",
+        test_case_name("WordOperatorsKeepSpaces"),
         spacing_settings(true),
         R"(void f() {
 if (not x) g();
@@ -476,7 +476,7 @@ bool i = a not_eq b;
 )"
     },
     FormatSettingsCase{
-        "CompactWordOperatorsKeepSpaces",
+        test_case_name("CompactWordOperatorsKeepSpaces"),
         spacing_settings(false),
         R"(bool d = a and b;
 bool e = a or b;
@@ -486,7 +486,7 @@ bool e=a or b;
 )"
     },
     FormatSettingsCase{
-        "CompactKeepsPointerToMember",
+        test_case_name("CompactKeepsPointerToMember"),
         spacing_settings(false),
         R"(auto x = p -> * q;
 )",
@@ -494,7 +494,7 @@ bool e=a or b;
 )"
     },
     FormatSettingsCase{
-        "CompactKeepsNumberMemberAccess",
+        test_case_name("CompactKeepsNumberMemberAccess"),
         spacing_settings(false),
         R"(auto y = 1 . foo();
 )",
@@ -502,7 +502,7 @@ bool e=a or b;
 )"
     },
     FormatSettingsCase{
-        "ForHeaderLambdaBodyIsNotTouched",
+        test_case_name("ForHeaderLambdaBodyIsNotTouched"),
         spacing_settings(std::nullopt, true),
         R"(void f() {
 for (auto g = []{ int a; return a; }(); g(); ) {}
@@ -518,7 +518,7 @@ for (auto g = []{ int a; return a; }(); g(); ) {}
     // Ключи не заданы: keep
     //////////////////////////////////////////////////////////////////////////
     FormatSettingsCase{
-        "OperatorsKeepWhenUnset",
+        test_case_name("OperatorsKeepWhenUnset"),
         spacing_settings(std::nullopt),
         R"(int x=1+2;
 )",

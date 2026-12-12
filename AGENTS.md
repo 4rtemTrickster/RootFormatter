@@ -312,6 +312,38 @@ cd out/build/Debug\RootFormatterIntegrationTests
 RootFormatterIntegrationTests.exe
 ```
 
+### Конвенции параметризованных тестов Gtest
+
+Все параметризованные тесты пишутся на механизмах Google Test:
+
+- Если набор тестов можно параметризовать (одинаковая логика, разные входные данные), он должен быть параметризован через `TEST_P`/`INSTANTIATE_TEST_SUITE_P` — не дублировать почти идентичные `TEST_F`/`TEST`.
+- Параметризация — через `TEST_P` и `INSTANTIATE_TEST_SUITE_P` (не через ручные циклы или макросы вне gtest).
+- Общий функционал для группы тестов — через Gtest-фикстуру (базовый класс, наследуемый от `::testing::Test` или от `FormatterTestSupport<::testing::TestWithParam<Param>>`).
+- Параметризованные тесты выводят **имя тестового кейса**, а не его порядковый номер — через `::testing::PrintToStringParamName()` в `INSTANTIATE_TEST_SUITE_P`.
+- Имя кейса задаётся через алиас `using test_case_name = std::string;` (определён в `TestSupport/TestPrint.h`), а не через `std::string` напрямую.
+- При указании имени теста в описании тестового кейса используется алиас `test_case_name("...")`, а не сырая строка `"..."`.
+
+Пример (уже используется в репозитории):
+
+```cpp
+class FormatterBraceStyleTest : public FormatterParamTest<FormatSettingsCase> {};
+
+TEST_P(FormatterBraceStyleTest, FormatsWithSettings)
+{
+    expect_formatting(GetParam().settings, GetParam().input, GetParam().expected);
+}
+
+INSTANTIATE_TEST_SUITE_P(BraceStyle, FormatterBraceStyleTest, ::testing::Values
+(
+    FormatSettingsCase{
+        test_case_name("AllmanFunctionBody"),
+        ...
+    },
+    ...
+),
+::testing::PrintToStringParamName());
+```
+
 ## 9. Workflow разработки
 
 Разработка ведётся через TDD-планы в `docs/plans/` (по одному на срез функциональности):

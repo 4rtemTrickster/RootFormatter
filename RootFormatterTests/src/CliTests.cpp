@@ -61,40 +61,40 @@ TEST_P(CommandLineParseTest, ParsesArgcArgv)
 INSTANTIATE_TEST_SUITE_P(Arguments, CommandLineParseTest, ::testing::Values
 (
     CommandLineCase{
-        .name = "LongSettings",
+        .name = test_case_name("LongSettings"),
         .args = {"--settings", "config.yaml", "input.cpp"},
         .expected_settings = "config.yaml",
         .expected_input = "input.cpp"
     },
     CommandLineCase{
-        .name = "ShortSettings",
+        .name = test_case_name("ShortSettings"),
         .args = {"-s", "config.yaml", "input.cpp"},
         .expected_settings = "config.yaml",
         .expected_input = "input.cpp"
     },
     CommandLineCase{
-        .name = "Output",
+        .name = test_case_name("Output"),
         .args = {"-o", "out.cpp", "input.cpp"},
         .expected_input = "input.cpp",
         .expected_output = "out.cpp"
     },
     CommandLineCase{
-        .name = "LongHelp",
+        .name = test_case_name("LongHelp"),
         .args = {"--help"},
         .expected_help = true
     },
     CommandLineCase{
-        .name = "ShortHelp",
+        .name = test_case_name("ShortHelp"),
         .args = {"-h"},
         .expected_help = true
     },
     CommandLineCase{
-        .name = "LongVersion",
+        .name = test_case_name("LongVersion"),
         .args = {"--version"},
         .expected_version = true
     },
     CommandLineCase{
-        .name = "ShortVersion",
+        .name = test_case_name("ShortVersion"),
         .args = {"-v"},
         .expected_version = true
     }
@@ -120,8 +120,8 @@ TEST_P(CommandLineInvalidTest, Throws)
 
 INSTANTIATE_TEST_SUITE_P(InvalidArguments, CommandLineInvalidTest, ::testing::Values
 (
-      InvalidCommandLineCase{.name = "MissingSettingsValue", .args = {"--settings"}}
-    , InvalidCommandLineCase{.name = "UnknownOption", .args = {"--nonsense"}}
+      InvalidCommandLineCase{.name = test_case_name("MissingSettingsValue"), .args = {"--settings"}}
+    , InvalidCommandLineCase{.name = test_case_name("UnknownOption"), .args = {"--nonsense"}}
 ),
 ::testing::PrintToStringParamName());
 
@@ -144,11 +144,11 @@ TEST_P(CommandLineHelpTextTest, MentionsOption)
 
 INSTANTIATE_TEST_SUITE_P(Options, CommandLineHelpTextTest, ::testing::Values
 (
-      HelpOptionCase{"Settings", "--settings"}
-    , HelpOptionCase{"Output",   "--output"}
-    , HelpOptionCase{"Help",     "--help"}
-    , HelpOptionCase{"Version",  "--version"}
-    , HelpOptionCase{"Input",    "--input"}
+      HelpOptionCase{test_case_name("Settings"), "--settings"}
+    , HelpOptionCase{test_case_name("Output"),   "--output"}
+    , HelpOptionCase{test_case_name("Help"),     "--help"}
+    , HelpOptionCase{test_case_name("Version"),  "--version"}
+    , HelpOptionCase{test_case_name("Input"),    "--input"}
 ),
 ::testing::PrintToStringParamName());
 

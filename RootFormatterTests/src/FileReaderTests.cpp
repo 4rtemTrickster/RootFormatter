@@ -34,10 +34,10 @@ TEST_P(FileReaderContentTest, ReadsExactContent)
 
 INSTANTIATE_TEST_SUITE_P(FileContents, FileReaderContentTest, ::testing::Values
 (
-    FileContentCase{"PlainText",    "int main() {}"},
-    FileContentCase{"Crlf",         "line1\r\nline2\r\n"},
-    FileContentCase{"Empty",        ""},
-    FileContentCase{"EmbeddedNull", std::string("a\0b", 3)}
+    FileContentCase{test_case_name("PlainText"),    "int main() {}"},
+    FileContentCase{test_case_name("Crlf"),         "line1\r\nline2\r\n"},
+    FileContentCase{test_case_name("Empty"),        ""},
+    FileContentCase{test_case_name("EmbeddedNull"), std::string("a\0b", 3)}
 ),
 ::testing::PrintToStringParamName());
 

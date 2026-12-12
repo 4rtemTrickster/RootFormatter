@@ -12,7 +12,7 @@ TEST_P(FormatterBraceStyleTest, FormatsWithSettings)
 INSTANTIATE_TEST_SUITE_P(BraceStyle, FormatterBraceStyleTest, ::testing::Values
 (
     FormatSettingsCase{
-        "AllmanFunctionBody",
+        test_case_name("AllmanFunctionBody"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
         R"(int main() {
 return 0;
@@ -25,7 +25,7 @@ return 0;
 )"
     },
     FormatSettingsCase{
-        "AllmanIfElse",
+        test_case_name("AllmanIfElse"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
         R"(void f() {
 if (a) {
@@ -49,7 +49,7 @@ y();
 )"
     },
     FormatSettingsCase{
-        "AllmanClassInNamespace",
+        test_case_name("AllmanClassInNamespace"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
         R"(namespace ns {
 class Foo {
@@ -69,7 +69,7 @@ int x;
 )"
     },
     FormatSettingsCase{
-        "AllmanDoWhile",
+        test_case_name("AllmanDoWhile"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
         R"(void f() {
 do {
@@ -88,7 +88,7 @@ x();
 )"
     },
     FormatSettingsCase{
-        "AllmanTryCatch",
+        test_case_name("AllmanTryCatch"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
         R"(void f() {
 try {
@@ -112,7 +112,7 @@ y();
 )"
     },
     FormatSettingsCase{
-        "AttachFromAllman",
+        test_case_name("AttachFromAllman"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
         R"(int main()
 {
@@ -125,7 +125,7 @@ return 0;
 )"
     },
     FormatSettingsCase{
-        "AttachIfElse",
+        test_case_name("AttachIfElse"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
         R"(void f()
 {
@@ -149,7 +149,7 @@ return 0;
 )"
     },
     FormatSettingsCase{
-        "AttachDoWhile",
+        test_case_name("AttachDoWhile"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
         R"(do
 {
@@ -163,7 +163,7 @@ while (x);
 )"
     },
     FormatSettingsCase{
-        "AttachDoesNotJoinPlainWhileLoop",
+        test_case_name("AttachDoesNotJoinPlainWhileLoop"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
         R"(if (x)
 {
@@ -179,7 +179,7 @@ while (y) {
 )"
     },
     FormatSettingsCase{
-        "LeaveKeepsBraceLayout",
+        test_case_name("LeaveKeepsBraceLayout"),
         Settings{},
         R"(int main()
 {
@@ -193,7 +193,7 @@ while (y) {
 )"
     },
     FormatSettingsCase{
-        "SingleLineAttachFunction",
+        test_case_name("SingleLineAttachFunction"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Attach),
         R"(int main() { return 0; }
 )",
@@ -203,7 +203,7 @@ while (y) {
 )"
     },
     FormatSettingsCase{
-        "SingleLineAllmanFunction",
+        test_case_name("SingleLineAllmanFunction"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Allman),
         R"(int main() { return 0; }
 )",
@@ -214,7 +214,7 @@ while (y) {
 )"
     },
     FormatSettingsCase{
-        "SingleLineAttachIfElse",
+        test_case_name("SingleLineAttachIfElse"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Attach),
         R"(void f() { if (a) { x(); } else { y(); } }
 )",
@@ -228,7 +228,7 @@ while (y) {
 )"
     },
     FormatSettingsCase{
-        "SingleLineAllmanIfElse",
+        test_case_name("SingleLineAllmanIfElse"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Allman),
         R"(void f() { if (a) { x(); } else { y(); } }
 )",
@@ -246,7 +246,7 @@ while (y) {
 )"
     },
     FormatSettingsCase{
-        "SingleLineAttachJoinsElseFromNextLine",
+        test_case_name("SingleLineAttachJoinsElseFromNextLine"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Attach),
         R"(if (x) { y(); }
 else { z(); }
@@ -259,7 +259,7 @@ else { z(); }
 )"
     },
     FormatSettingsCase{
-        "AllmanDoesNotTouchInitializerList",
+        test_case_name("AllmanDoesNotTouchInitializerList"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
         R"(void f() {
 std::vector<int> v = {1, 2};
@@ -272,7 +272,7 @@ std::vector<int> v = {1, 2};
 )"
     },
     FormatSettingsCase{
-        "AllmanDoesNotTouchStringAndCommentBraces",
+        test_case_name("AllmanDoesNotTouchStringAndCommentBraces"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
         R"(void f() {
 const char* s = "if (x) {";
@@ -287,7 +287,7 @@ const char* s = "if (x) {";
 )"
     },
     FormatSettingsCase{
-        "AllmanDoesNotTouchMacroBraces",
+        test_case_name("AllmanDoesNotTouchMacroBraces"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
         R"(#define MACRO(x) { x; }
 void f() {
@@ -300,7 +300,7 @@ void f()
 )"
     },
     FormatSettingsCase{
-        "SingleLineAttachDoesNotExpandEmptyBlock",
+        test_case_name("SingleLineAttachDoesNotExpandEmptyBlock"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Attach),
         R"(void f() {}
 )",
@@ -308,19 +308,19 @@ void f()
 )"
     },
     FormatSettingsCase{
-        "AllmanCrlfInput",
+        test_case_name("AllmanCrlfInput"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
         "int main() {\r\nreturn 0;\r\n}\r\n",
         "int main()\r\n{\r\n    return 0;\r\n}\r\n"
     },
     FormatSettingsCase{
-        "AttachCrlfInput",
+        test_case_name("AttachCrlfInput"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
         "int main()\r\n{\r\nreturn 0;\r\n}\r\n",
         "int main() {\r\n    return 0;\r\n}\r\n"
     },
     FormatSettingsCase{
-        "AttachDoesNotJoinBraceIntoMacroContinuation",
+        test_case_name("AttachDoesNotJoinBraceIntoMacroContinuation"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
         R"(#define M(x) \
     foo(x)
@@ -334,7 +334,7 @@ void f()
 )"
     },
     FormatSettingsCase{
-        "AttachDoesNotJoinAfterLineSplice",
+        test_case_name("AttachDoesNotJoinAfterLineSplice"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
         R"(void f() \
 {
@@ -346,7 +346,7 @@ void f()
 )"
     },
     FormatSettingsCase{
-        "AttachDoesNotJoinAfterMultilineBlockComment",
+        test_case_name("AttachDoesNotJoinAfterMultilineBlockComment"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
         R"(void f() /* multi
    middle */
@@ -360,7 +360,7 @@ void f()
 )"
     },
     FormatSettingsCase{
-        "AttachJoinsHeaderEndingWithStringContainingSlashes",
+        test_case_name("AttachJoinsHeaderEndingWithStringContainingSlashes"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
         R"(void f(const char* s = "http://x")
 {
@@ -371,7 +371,7 @@ void f()
 )"
     },
     FormatSettingsCase{
-        "SingleLineAttachEnum",
+        test_case_name("SingleLineAttachEnum"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Attach),
         R"(enum E { A, B };
 )",
@@ -381,7 +381,7 @@ void f()
 )"
     },
     FormatSettingsCase{
-        "SingleLineAttachStruct",
+        test_case_name("SingleLineAttachStruct"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Attach),
         R"(struct S { int x; };
 )",
@@ -391,7 +391,7 @@ void f()
 )"
     },
     FormatSettingsCase{
-        "SingleLineAttachDoWhile",
+        test_case_name("SingleLineAttachDoWhile"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Attach),
         R"(do { x(); } while (y);
 )",
@@ -401,7 +401,7 @@ void f()
 )"
     },
     FormatSettingsCase{
-        "SingleLineAllmanDoWhile",
+        test_case_name("SingleLineAllmanDoWhile"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Allman),
         R"(do { x(); } while (y);
 )",
@@ -413,7 +413,7 @@ while (y);
 )"
     },
     FormatSettingsCase{
-        "BothBraceParametersConvergeToAllman",
+        test_case_name("BothBraceParametersConvergeToAllman"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman, BraceStyle::Attach),
         R"(if (a) { x(); } else { y(); }
 )",
@@ -428,7 +428,7 @@ else
 )"
     },
     FormatSettingsCase{
-        "BothBraceParametersConvergeToAttach",
+        test_case_name("BothBraceParametersConvergeToAttach"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach, BraceStyle::Allman),
         R"(if (a) { x(); } else { y(); }
 )",
@@ -440,7 +440,7 @@ else
 )"
     },
     FormatSettingsCase{
-        "AllmanDoesNotMoveBraceBeforeCodeAfterBlockComment",
+        test_case_name("AllmanDoesNotMoveBraceBeforeCodeAfterBlockComment"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
         R"(void f() { /* c */ x();
 y();
@@ -452,7 +452,7 @@ y();
 )"
     },
     FormatSettingsCase{
-        "AttachJoinsCatchKeyword",
+        test_case_name("AttachJoinsCatchKeyword"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
         R"(void f() {
 try {
@@ -469,7 +469,7 @@ catch (...) {
 )"
     },
     FormatSettingsCase{
-        "AllmanLambdaBody",
+        test_case_name("AllmanLambdaBody"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
         R"(auto f = []() {
 return 1;
@@ -482,7 +482,7 @@ return 1;
 )"
     },
     FormatSettingsCase{
-        "AllmanExternCBlock",
+        test_case_name("AllmanExternCBlock"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
         R"(extern "C" {
 int f();
@@ -495,7 +495,7 @@ int f();
 )"
     },
     FormatSettingsCase{
-        "AllmanKeepsBraceAlreadyAtLineStart",
+        test_case_name("AllmanKeepsBraceAlreadyAtLineStart"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
         R"(void f()
 {
@@ -509,7 +509,7 @@ int x;
 )"
     },
     FormatSettingsCase{
-        "SingleLineAllmanDoesNotExpandEmptyBlock",
+        test_case_name("SingleLineAllmanDoesNotExpandEmptyBlock"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Allman),
         R"(void f() {}
 )",
@@ -517,7 +517,7 @@ int x;
 )"
     },
     FormatSettingsCase{
-        "SingleLineAttachJoinsOpenBraceOnOwnLine",
+        test_case_name("SingleLineAttachJoinsOpenBraceOnOwnLine"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Attach),
         R"(if (a)
 { x(); }
@@ -545,7 +545,7 @@ if (x) // c
 )"
     },
     FormatSettingsCase{
-        "AttachDoesNotJoinBlockAfterSemicolon",
+        test_case_name("AttachDoesNotJoinBlockAfterSemicolon"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
         R"(void f() {
 int x;

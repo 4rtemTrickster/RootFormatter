@@ -105,7 +105,7 @@ TEST_P(CliIntegrationFormatTest, FormatsInputFileWithSettingsIntoOutputFile)
 INSTANTIATE_TEST_SUITE_P(Formats, CliIntegrationFormatTest, ::testing::Values
 (
     FormatFileCase{
-        "SpacesSizeTwo",
+        test_case_name("SpacesSizeTwo"),
         R"(indent:
   style: spaces
   size: 2
@@ -116,7 +116,7 @@ INSTANTIATE_TEST_SUITE_P(Formats, CliIntegrationFormatTest, ::testing::Values
 )"
     },
     FormatFileCase{
-        "TabsSizeFour",
+        test_case_name("TabsSizeFour"),
         R"(indent:
   style: tabs
   size: 4
@@ -124,7 +124,7 @@ INSTANTIATE_TEST_SUITE_P(Formats, CliIntegrationFormatTest, ::testing::Values
         "int main() {\n\t\t\t\treturn 0;\n}\n"
     },
     FormatFileCase{
-        "KeepIndent",
+        test_case_name("KeepIndent"),
         R"(indent:
   style: keep
 )",
@@ -132,14 +132,14 @@ INSTANTIATE_TEST_SUITE_P(Formats, CliIntegrationFormatTest, ::testing::Values
         "int main() {\n\t  return 0;\n}\n"
     },
     FormatFileCase{
-        "AllmanBraces",
+        test_case_name("AllmanBraces"),
         R"(braces:
   style: allman
 )",
         "int main()\n{\n    return 0;\n}\n"
     },
     FormatFileCase{
-        "SingleLineAttach",
+        test_case_name("SingleLineAttach"),
         R"(braces:
   single_line: attach
 )",
@@ -147,7 +147,7 @@ INSTANTIATE_TEST_SUITE_P(Formats, CliIntegrationFormatTest, ::testing::Values
         "int main() { return 0; }\n"
     },
     FormatFileCase{
-        "SingleLineAllman",
+        test_case_name("SingleLineAllman"),
         R"(braces:
   single_line: allman
 )",
@@ -155,7 +155,7 @@ INSTANTIATE_TEST_SUITE_P(Formats, CliIntegrationFormatTest, ::testing::Values
         "int main() { return 0; }\n"
     },
     FormatFileCase{
-        "NormalizeIndent",
+        test_case_name("NormalizeIndent"),
         R"(indent:
   style: normalize
 )",
@@ -163,14 +163,14 @@ INSTANTIATE_TEST_SUITE_P(Formats, CliIntegrationFormatTest, ::testing::Values
         "int main() {\n  return 0;\n}\n"
     },
     FormatFileCase{
-        "CrlfLineEndings",
+        test_case_name("CrlfLineEndings"),
         R"(line_endings:
   style: crlf
 )",
         "int main() {\r\n    return 0;\r\n}\r\n"
     },
     FormatFileCase{
-        "KeepLineEndings",
+        test_case_name("KeepLineEndings"),
         R"(line_endings:
   style: keep
 )",
@@ -221,20 +221,20 @@ TEST_P(CliIntegrationFailureTest, ReturnsNonZeroExitCode)
 INSTANTIATE_TEST_SUITE_P(FailingInvocations, CliIntegrationFailureTest, ::testing::Values
 (
     CliFailureCase{
-        .name = "UnknownOption",
+        .name = test_case_name("UnknownOption"),
         .arguments = "--definitely-not-an-option"
     },
     CliFailureCase{
-        .name = "MissingInputFile",
+        .name = test_case_name("MissingInputFile"),
         .arguments = "definitely_missing_input.cpp"
     },
     CliFailureCase{
-        .name = "MissingSettingsFile",
+        .name = test_case_name("MissingSettingsFile"),
         .arguments = "-s definitely_missing_settings.yaml",
         .with_input_file = true
     },
     CliFailureCase{
-        .name = "InvalidSettingsContent",
+        .name = test_case_name("InvalidSettingsContent"),
         .arguments = "",
         .settings_yaml = "indent: [unclosed\n",
         .with_input_file = true

@@ -27,26 +27,26 @@ TEST_P(FormatterIdempotencyTest, SecondPassIsUnchanged)
 
 INSTANTIATE_TEST_SUITE_P(Inputs, FormatterIdempotencyTest, ::testing::Values
 (
-      IdempotencyCase{"NestedIfBlocks", R"(int main() {
+      IdempotencyCase{test_case_name("NestedIfBlocks"), R"(int main() {
   if (x) {
 return 1;
 }
 }
 )"}
-    , IdempotencyCase{"SwitchCase", R"(void f() {
+    , IdempotencyCase{test_case_name("SwitchCase"), R"(void f() {
 switch (x) {
 case 1:
 foo();
 }
 }
 )"}
-    , IdempotencyCase{"BraceStyleAllman", R"(int main() {
+    , IdempotencyCase{test_case_name("BraceStyleAllman"), R"(int main() {
 if (x) {
 y();
 }
 }
 )", Settings(IndentStyle::Spaces, 4, BraceStyle::Allman)}
-    , IdempotencyCase{"BraceStyleAttach", R"(int main()
+    , IdempotencyCase{test_case_name("BraceStyleAttach"), R"(int main()
 {
     if (x)
     {
@@ -54,33 +54,33 @@ y();
     }
 }
 )", Settings(IndentStyle::Spaces, 4, BraceStyle::Attach)}
-    , IdempotencyCase{"SingleLineAttach", R"(int main() { return 0; }
+    , IdempotencyCase{test_case_name("SingleLineAttach"), R"(int main() { return 0; }
 )", Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Attach)}
-    , IdempotencyCase{"SingleLineAllman", R"(int main() { return 0; }
+    , IdempotencyCase{test_case_name("SingleLineAllman"), R"(int main() { return 0; }
 )", Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Allman)}
-    , IdempotencyCase{"BothParametersAllmanAttach", R"(if (a) { x(); } else { y(); }
+    , IdempotencyCase{test_case_name("BothParametersAllmanAttach"), R"(if (a) { x(); } else { y(); }
 )", Settings(IndentStyle::Spaces, 4, BraceStyle::Allman, BraceStyle::Attach)}
-    , IdempotencyCase{"BothParametersAttachAllman", R"(if (a) { x(); } else { y(); }
+    , IdempotencyCase{test_case_name("BothParametersAttachAllman"), R"(if (a) { x(); } else { y(); }
 )", Settings(IndentStyle::Spaces, 4, BraceStyle::Attach, BraceStyle::Allman)}
-    , IdempotencyCase{"TabsIndent", R"(int main() {
+    , IdempotencyCase{test_case_name("TabsIndent"), R"(int main() {
 if (x) {
 y();
 }
 }
 )", Settings(IndentStyle::Tabs, 2)}
-    , IdempotencyCase{"KeepIndent", "int main() {\n\t  if (x) {\n \t y();\n  }\n}\n", Settings(IndentStyle::Keep, 4)}
-    , IdempotencyCase{"KeepWithAllman", R"(int main() {
+    , IdempotencyCase{test_case_name("KeepIndent"), "int main() {\n\t  if (x) {\n \t y();\n  }\n}\n", Settings(IndentStyle::Keep, 4)}
+    , IdempotencyCase{test_case_name("KeepWithAllman"), R"(int main() {
 if (x) {
 y();
 }
 }
 )", Settings(IndentStyle::Keep, 4, BraceStyle::Allman)}
-    , IdempotencyCase{"NormalizeIndent", R"(int main() {
+    , IdempotencyCase{test_case_name("NormalizeIndent"), R"(int main() {
   if (x) {
     y();
   }
 }
 )", Settings(IndentStyle::Normalize, 4)}
-    , IdempotencyCase{"NormalizeTabsIndent", "int main() {\n\tif (x) {\n\t\ty();\n\t}\n}\n", Settings(IndentStyle::Normalize, 4)}
+    , IdempotencyCase{test_case_name("NormalizeTabsIndent"), "int main() {\n\tif (x) {\n\t\ty();\n\t}\n}\n", Settings(IndentStyle::Normalize, 4)}
 ),
 ::testing::PrintToStringParamName());

@@ -14,10 +14,10 @@ TEST_P(FormatterCaseTest, FormatsAsExpected)
 
 INSTANTIATE_TEST_SUITE_P(Sources, FormatterCaseTest, ::testing::Values
 (
-    FormatCase{"EmptyInput", "", ""},
-    FormatCase{"WhitespaceOnly", "   \n\t\n  ", ""},
+    FormatCase{test_case_name("EmptyInput"), "", ""},
+    FormatCase{test_case_name("WhitespaceOnly"), "   \n\t\n  ", ""},
     FormatCase{
-        "AlreadyFormatted",
+        test_case_name("AlreadyFormatted"),
         R"(#include <iostream>
 
 int main() {
@@ -34,7 +34,7 @@ int main() {
 )"
     },
     FormatCase{
-        "UnderIndentedFunctionBody",
+        test_case_name("UnderIndentedFunctionBody"),
         R"(int main() {
 return 0;
 }
@@ -45,7 +45,7 @@ return 0;
 )"
     },
     FormatCase{
-        "OverIndentedFunctionBody",
+        test_case_name("OverIndentedFunctionBody"),
         R"(int main() {
         return 0;
         }
@@ -56,7 +56,7 @@ return 0;
 )"
     },
     FormatCase{
-        "NestedBlocks",
+        test_case_name("NestedBlocks"),
         R"(void f() {
 if (x) {
 y();
@@ -71,7 +71,7 @@ y();
 )"
     },
     FormatCase{
-        "ElseBlockStaysOnClosingBraceLine",
+        test_case_name("ElseBlockStaysOnClosingBraceLine"),
         R"(void f() {
 if (a) {
 x();
@@ -90,7 +90,7 @@ y();
 )"
     },
     FormatCase{
-        "ClassMembersAndAccessSpecifiers",
+        test_case_name("ClassMembersAndAccessSpecifiers"),
         R"(class Foo {
 public:
 int x;
@@ -107,7 +107,7 @@ private:
 )"
     },
     FormatCase{
-        "NamespaceBody",
+        test_case_name("NamespaceBody"),
         R"(namespace ns {
 int x;
 }
@@ -118,7 +118,7 @@ int x;
 )"
     },
     FormatCase{
-        "PreprocessorDirectivesStayAtColumnZero",
+        test_case_name("PreprocessorDirectivesStayAtColumnZero"),
         R"(int main() {
   #ifdef _WIN32
 return 0;
@@ -133,7 +133,7 @@ return 0;
 )"
     },
     FormatCase{
-        "CommentLinesAreIndentedAtCodeDepth",
+        test_case_name("CommentLinesAreIndentedAtCodeDepth"),
         R"(int main() {
 // comment
 return 0;
@@ -146,7 +146,7 @@ return 0;
 )"
     },
     FormatCase{
-        "MultilineBlockCommentContentIsPreserved",
+        test_case_name("MultilineBlockCommentContentIsPreserved"),
         R"(int main() {
 /* a
   b */
@@ -161,7 +161,7 @@ return 0;
 )"
     },
     FormatCase{
-        "MultilineRawStringContentIsPreserved",
+        test_case_name("MultilineRawStringContentIsPreserved"),
         R"CPP(int main() {
 const char* s = R"(hello
   world
@@ -178,7 +178,7 @@ return 0;
 )CPP"
     },
     FormatCase{
-        "TabIndentationIsNormalizedToSpaces",
+        test_case_name("TabIndentationIsNormalizedToSpaces"),
         "int main() {\n\treturn 0;\n}\n",
         R"(int main() {
     return 0;
@@ -186,14 +186,14 @@ return 0;
 )"
     },
     FormatCase{
-        "TrailingWhitespaceIsRemoved",
+        test_case_name("TrailingWhitespaceIsRemoved"),
         "int main() {   \n    return 0;   \n}   \n",
         R"(int main() {
     return 0;
 }
 )"},
     FormatCase{
-        "BlankLinesStayEmpty",
+        test_case_name("BlankLinesStayEmpty"),
         R"(int main() {
 
 return 0;
@@ -207,15 +207,15 @@ return 0;
 }
 )"
     },
-    FormatCase{"MissingFinalNewlineIsAdded", "int x = 1;", R"(int x = 1;
+    FormatCase{test_case_name("MissingFinalNewlineIsAdded"), "int x = 1;", R"(int x = 1;
 )"},
     FormatCase{
-        "CrlfLineEndingsAreKeptByDefault",
+        test_case_name("CrlfLineEndingsAreKeptByDefault"),
         "int main() {\r\nreturn 0;\r\n}\r\n",
         "int main() {\r\n    return 0;\r\n}\r\n"
     },
     FormatCase{
-        "WrappedCallArgumentsGetContinuationIndent",
+        test_case_name("WrappedCallArgumentsGetContinuationIndent"),
         R"(void f() {
 foo(
 a,
@@ -230,7 +230,7 @@ b);
 )"
     },
     FormatCase{
-        "MultilineInitializerListIsIndentedAndClosesAtStatementLevel",
+        test_case_name("MultilineInitializerListIsIndentedAndClosesAtStatementLevel"),
         R"(void f() {
 std::vector<int> v = {
 1,
@@ -247,7 +247,7 @@ std::vector<int> v = {
 )"
     },
     FormatCase{
-        "LambdaBodyAndClosingLineAreIndented",
+        test_case_name("LambdaBodyAndClosingLineAreIndented"),
         R"(void f() {
 foo([] {
 bar();
@@ -261,11 +261,11 @@ bar();
 }
 )"
     },
-    FormatCase{"StrayClosingBraceAtTopLevelDoesNotGoNegative", R"(}
+    FormatCase{test_case_name("StrayClosingBraceAtTopLevelDoesNotGoNegative"), R"(}
 )", R"(}
 )"},
     FormatCase{
-        "StrayAccessSpecifierAtTopLevelStaysAtColumnZero",
+        test_case_name("StrayAccessSpecifierAtTopLevelStaysAtColumnZero"),
         R"(public:
 int x;
 )",
@@ -273,7 +273,7 @@ int x;
 int x;
 )"},
     FormatCase{
-        "Utf8TextIsPreserved",
+        test_case_name("Utf8TextIsPreserved"),
         R"(int main() {
 // комментарий
 return 0;
@@ -286,17 +286,17 @@ return 0;
 )"
     },
     FormatCase{
-          "CrlfBlankLineBecomesEmpty"
+          test_case_name("CrlfBlankLineBecomesEmpty")
         , "int a;\r\n\r\nint b;\r\n"
         , "int a;\r\n\r\nint b;\r\n"
     },
     FormatCase{
-        "CrlfMultilineStringContentIsPreserved",
+        test_case_name("CrlfMultilineStringContentIsPreserved"),
         "int main() {\r\nconst char* s = R\"(a\r\n b\r\n)\";\r\nreturn 0;\r\n}\r\n",
         "int main() {\r\n    const char* s = R\"(a\r\n b\r\n)\";\r\n    return 0;\r\n}\r\n"
     },
     FormatCase{
-        "MultipleClosingBracesOnOneLineAreDedentedPerLevel",
+        test_case_name("MultipleClosingBracesOnOneLineAreDedentedPerLevel"),
         R"(void f() {
 if (x) {
 y();
@@ -310,7 +310,7 @@ y();
 )"
     },
     FormatCase{
-        "MacroContinuationLinesArePreserved",
+        test_case_name("MacroContinuationLinesArePreserved"),
         R"(#define A(x) \
     x + 1
 int main() {
@@ -325,7 +325,7 @@ int main() {
 )"
     },
     FormatCase{
-        "SwitchCaseLabelsAndBodiesAreIndented",
+        test_case_name("SwitchCaseLabelsAndBodiesAreIndented"),
         R"(void f() {
 switch (x) {
 case 1:
@@ -348,7 +348,7 @@ bar();
 )"
     },
     FormatCase{
-        "UnbracedIfElseBodiesAreIndented",
+        test_case_name("UnbracedIfElseBodiesAreIndented"),
         R"(void f() {
 if (x)
 foo();
@@ -365,7 +365,7 @@ bar();
 )"
     },
     FormatCase{
-        "TernaryContinuationLinesAreIndented",
+        test_case_name("TernaryContinuationLinesAreIndented"),
         R"(int x = condition
 ? value
 : other;
@@ -376,17 +376,17 @@ bar();
 )"
     },
     FormatCase{
-        "WhitespaceOnlyLineInsideRawStringIsPreserved",
+        test_case_name("WhitespaceOnlyLineInsideRawStringIsPreserved"),
         "int main() {\nconst char* s = R\"CPP(a\n   \nb)CPP\";\n}\n",
         "int main() {\n    const char* s = R\"CPP(a\n   \nb)CPP\";\n}\n"
     },
     FormatCase{
-        "TrailingSpacesInsideRawStringOpeningLineArePreserved",
+        test_case_name("TrailingSpacesInsideRawStringOpeningLineArePreserved"),
         "int main() {\nconst char* s = R\"CPP(abc   \nxyz)CPP\";\n}\n",
         "int main() {\n    const char* s = R\"CPP(abc   \nxyz)CPP\";\n}\n"
     },
     FormatCase{
-        "UnbracedRangeBasedForBodyIsIndented",
+        test_case_name("UnbracedRangeBasedForBodyIsIndented"),
         R"(void f() {
 for (auto& v : vs)
 qux(v);
@@ -399,7 +399,7 @@ qux(v);
 )"
     },
     FormatCase{
-        "ElseIfChainKeepsSingleIndentLevel",
+        test_case_name("ElseIfChainKeepsSingleIndentLevel"),
         R"(void f() {
 if (a) {
 x();
@@ -422,7 +422,7 @@ z();
 )"
     },
     FormatCase{
-        "SpaceSeparatedClosingBracesAreDedentedPerLevel",
+        test_case_name("SpaceSeparatedClosingBracesAreDedentedPerLevel"),
         R"(void f() {
 if (x) {
 y();
@@ -436,7 +436,7 @@ y();
 )"
     },
     FormatCase{
-        "CaseBlockBodyAndClosingBraceLevels",
+        test_case_name("CaseBlockBodyAndClosingBraceLevels"),
         R"(void f() {
 switch (x) {
 case 1: {
@@ -457,12 +457,12 @@ break;
 )"
     },
     FormatCase{
-        "MacroContinuationStartingWithHashKeepsIndent",
+        test_case_name("MacroContinuationStartingWithHashKeepsIndent"),
         "#define M(x) \\\n    #x\n",
         "#define M(x) \\\n    #x\n"
     },
     FormatCase{
-        "ConstructorInitializerListIsIndented",
+        test_case_name("ConstructorInitializerListIsIndented"),
         R"(C::C()
 : a(1)
 , b(2)
@@ -477,7 +477,7 @@ break;
 )"
     },
     FormatCase{
-        "WrappedParameterList",
+        test_case_name("WrappedParameterList"),
         R"(void f(
 int a,
 int b) {
@@ -490,7 +490,7 @@ int b) {
 )"
     },
     FormatCase{
-        "ClosingParenLineIsDedented",
+        test_case_name("ClosingParenLineIsDedented"),
         R"(void f() {
 foo(
 a
@@ -505,7 +505,7 @@ a
 )"
     },
     FormatCase{
-        "TrailingLineCommentKeepsCodeIndent",
+        test_case_name("TrailingLineCommentKeepsCodeIndent"),
         R"(void f() {
 int x; // c
 }
@@ -516,7 +516,7 @@ int x; // c
 )"
     },
     FormatCase{
-        "BalancedIfDefBranchesAreIndented",
+        test_case_name("BalancedIfDefBranchesAreIndented"),
         R"(void f() {
 #if A
 if (x) {
