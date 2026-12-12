@@ -82,7 +82,10 @@ return 0;
         "MixedLeadingWhitespaceIsNormalizedToSpaces",
         Settings(IndentStyle::Spaces, 2),
         "int main() {\n \t return 0;\n}\n",
-        "int main() {\n  return 0;\n}\n"
+        R"(int main() {
+  return 0;
+}
+)"
     },
     FormatSettingsCase{
         "MixedLeadingWhitespaceIsNormalizedToTabs",
@@ -112,31 +115,69 @@ return 0;
         "KeepBlankLinesStayEmpty",
         Settings(IndentStyle::Keep, 4),
         "int main() {\n\t\nreturn 0;\n}\n",
-        "int main() {\n\nreturn 0;\n}\n"
+        R"(int main() {
+
+return 0;
+}
+)"
     },
     FormatSettingsCase{
         "KeepPreprocessorKeepsOriginalIndent",
         Settings(IndentStyle::Keep, 4),
-        "int main() {\n  #ifdef _WIN32\nreturn 0;\n  #endif\n}\n",
-        "int main() {\n  #ifdef _WIN32\nreturn 0;\n  #endif\n}\n"
+        R"(int main() {
+  #ifdef _WIN32
+return 0;
+  #endif
+}
+)",
+        R"(int main() {
+  #ifdef _WIN32
+return 0;
+  #endif
+}
+)"
     },
     FormatSettingsCase{
         "KeepDoesNotSplitClosingBraces",
         Settings(IndentStyle::Keep, 4),
-        "void f() {\nif (x) {\ny();\n}}\n",
-        "void f() {\nif (x) {\ny();\n}}\n"
+        R"(void f() {
+if (x) {
+y();
+}}
+)",
+        R"(void f() {
+if (x) {
+y();
+}}
+)"
     },
     FormatSettingsCase{
         "KeepPlusAllmanUsesDefaultIndentAfterBraceMove",
         Settings(IndentStyle::Keep, 4, BraceStyle::Allman),
-        "int main() {\nif (x) {\ny();\n}\n}\n",
-        "int main()\n{\n    if (x)\n    {\n        y();\n    }\n}\n"
+        R"(int main() {
+if (x) {
+y();
+}
+}
+)",
+        R"(int main()
+{
+    if (x)
+    {
+        y();
+    }
+}
+)"
     },
     FormatSettingsCase{
         "KeepPlusSingleLineAttachUsesDefaultIndentAfterExpansion",
         Settings(IndentStyle::Keep, 4, BraceStyle::Leave, BraceStyle::Attach),
-        "int main() { return 0; }\n",
-        "int main() {\n    return 0;\n}\n"
+        R"(int main() { return 0; }
+)",
+        R"(int main() {
+    return 0;
+}
+)"
     },
     FormatSettingsCase{
         "KeepPlusAllmanKeepsIndentWhenNoBraceMove",
@@ -147,8 +188,20 @@ return 0;
     FormatSettingsCase{
         "KeepPlusAllmanUsesUserIndentSize",
         Settings(IndentStyle::Keep, 2, BraceStyle::Allman),
-        "int main() {\nif (x) {\ny();\n}\n}\n",
-        "int main()\n{\n  if (x)\n  {\n    y();\n  }\n}\n"
+        R"(int main() {
+if (x) {
+y();
+}
+}
+)",
+        R"(int main()
+{
+  if (x)
+  {
+    y();
+  }
+}
+)"
     },
     FormatSettingsCase{
         "KeepPlusAttachJoinKeepsIndentation",
@@ -160,13 +213,24 @@ return 0;
         "KeepPlusAllmanReindentsMixedSourceIndent",
         Settings(IndentStyle::Keep, 4, BraceStyle::Allman),
         "int main() {\n\t  if (x) {\n\t\ty();\n\t  }\n}\n",
-        "int main()\n{\n    if (x)\n    {\n        y();\n    }\n}\n"
+        R"(int main()
+{
+    if (x)
+    {
+        y();
+    }
+}
+)"
     },
     FormatSettingsCase{
         "KeepPreservesMacroContinuation",
         Settings(IndentStyle::Keep, 4),
-        "#define A(x) \\\n    x + 1\n",
-        "#define A(x) \\\n    x + 1\n"
+        R"(#define A(x) \
+    x + 1
+)",
+        R"(#define A(x) \
+    x + 1
+)"
     },
     FormatSettingsCase{
         "KeepPreservesRawStringContent",
@@ -183,8 +247,18 @@ return 0;
     FormatSettingsCase{
         "KeepWithMultilineCommentPreservesContent",
         Settings(IndentStyle::Keep, 4),
-        "int main() {\n/* a\n  b */\nreturn 0;\n}\n",
-        "int main() {\n/* a\n  b */\nreturn 0;\n}\n"
+        R"(int main() {
+/* a
+  b */
+return 0;
+}
+)",
+        R"(int main() {
+/* a
+  b */
+return 0;
+}
+)"
     }
 ),
 ::testing::PrintToStringParamName());

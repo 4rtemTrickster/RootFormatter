@@ -16,8 +16,15 @@ INSTANTIATE_TEST_SUITE_P(BraceStyle, FormatterBraceStyleTest, ::testing::Values
     FormatSettingsCase{
         "AllmanFunctionBody",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
-        "int main() {\nreturn 0;\n}\n",
-        "int main()\n{\n    return 0;\n}\n"
+        R"(int main() {
+return 0;
+}
+)",
+        R"(int main()
+{
+    return 0;
+}
+)"
     },
     FormatSettingsCase{
         "AllmanIfElse",
@@ -109,8 +116,15 @@ y();
     FormatSettingsCase{
         "AttachFromAllman",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
-        "int main()\n{\nreturn 0;\n}\n",
-        "int main() {\n    return 0;\n}\n"
+        R"(int main()
+{
+return 0;
+}
+)",
+        R"(int main() {
+    return 0;
+}
+)"
     },
     FormatSettingsCase{
         "AttachIfElse",
@@ -139,37 +153,73 @@ y();
     FormatSettingsCase{
         "AttachDoWhile",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
-        "do\n{\nx();\n}\nwhile (x);\n",
-        "do {\n    x();\n} while (x);\n"
+        R"(do
+{
+x();
+}
+while (x);
+)",
+        R"(do {
+    x();
+} while (x);
+)"
     },
     FormatSettingsCase{
         "AttachDoesNotJoinPlainWhileLoop",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
-        "if (x)\n{\n}\nwhile (y)\n{\n}\n",
-        "if (x) {\n}\nwhile (y) {\n}\n"
+        R"(if (x)
+{
+}
+while (y)
+{
+}
+)",
+        R"(if (x) {
+}
+while (y) {
+}
+)"
     },
     FormatSettingsCase{
         "LeaveKeepsBraceLayout",
         Settings{},
-        "int main()\n{\n    return 0;\n}\n",
-        "int main()\n{\n    return 0;\n}\n"
+        R"(int main()
+{
+    return 0;
+}
+)",
+        R"(int main()
+{
+    return 0;
+}
+)"
     },
     FormatSettingsCase{
         "SingleLineAttachFunction",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Attach),
-        "int main() { return 0; }\n",
-        "int main() {\n    return 0;\n}\n"
+        R"(int main() { return 0; }
+)",
+        R"(int main() {
+    return 0;
+}
+)"
     },
     FormatSettingsCase{
         "SingleLineAllmanFunction",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Allman),
-        "int main() { return 0; }\n",
-        "int main()\n{\n    return 0;\n}\n"
+        R"(int main() { return 0; }
+)",
+        R"(int main()
+{
+    return 0;
+}
+)"
     },
     FormatSettingsCase{
         "SingleLineAttachIfElse",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Attach),
-        "void f() { if (a) { x(); } else { y(); } }\n",
+        R"(void f() { if (a) { x(); } else { y(); } }
+)",
         R"(void f() {
     if (a) {
         x();
@@ -182,7 +232,8 @@ y();
     FormatSettingsCase{
         "SingleLineAllmanIfElse",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Allman),
-        "void f() { if (a) { x(); } else { y(); } }\n",
+        R"(void f() { if (a) { x(); } else { y(); } }
+)",
         R"(void f()
 {
     if (a)
@@ -199,104 +250,203 @@ y();
     FormatSettingsCase{
         "SingleLineAttachJoinsElseFromNextLine",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Attach),
-        "if (x) { y(); }\nelse { z(); }\n",
-        "if (x) {\n    y();\n} else {\n    z();\n}\n"
+        R"(if (x) { y(); }
+else { z(); }
+)",
+        R"(if (x) {
+    y();
+} else {
+    z();
+}
+)"
     },
     FormatSettingsCase{
         "AllmanDoesNotTouchInitializerList",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
-        "void f() {\nstd::vector<int> v = {1, 2};\n}\n",
-        "void f()\n{\n    std::vector<int> v = {1, 2};\n}\n"
+        R"(void f() {
+std::vector<int> v = {1, 2};
+}
+)",
+        R"(void f()
+{
+    std::vector<int> v = {1, 2};
+}
+)"
     },
     FormatSettingsCase{
         "AllmanDoesNotTouchStringAndCommentBraces",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
-        "void f() {\nconst char* s = \"if (x) {\";\n// if (x) {\n}\n",
-        "void f()\n{\n    const char* s = \"if (x) {\";\n    // if (x) {\n}\n"
+        R"(void f() {
+const char* s = "if (x) {";
+// if (x) {
+}
+)",
+        R"(void f()
+{
+    const char* s = "if (x) {";
+    // if (x) {
+}
+)"
     },
     FormatSettingsCase{
         "AllmanDoesNotTouchMacroBraces",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
-        "#define MACRO(x) { x; }\nvoid f() {\n}\n",
-        "#define MACRO(x) { x; }\nvoid f()\n{\n}\n"
+        R"(#define MACRO(x) { x; }
+void f() {
+}
+)",
+        R"(#define MACRO(x) { x; }
+void f()
+{
+}
+)"
     },
     FormatSettingsCase{
         "SingleLineAttachDoesNotExpandEmptyBlock",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Attach),
-        "void f() {}\n",
-        "void f() {}\n"
+        R"(void f() {}
+)",
+        R"(void f() {}
+)"
     },
     FormatSettingsCase{
         "AllmanCrlfInput",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
         "int main() {\r\nreturn 0;\r\n}\r\n",
-        "int main()\n{\n    return 0;\n}\n"
+        R"(int main()
+{
+    return 0;
+}
+)"
     },
     FormatSettingsCase{
         "AttachCrlfInput",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
         "int main()\r\n{\r\nreturn 0;\r\n}\r\n",
-        "int main() {\n    return 0;\n}\n"
+        R"(int main() {
+    return 0;
+}
+)"
     },
     FormatSettingsCase{
         "AttachDoesNotJoinBraceIntoMacroContinuation",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
-        "#define M(x) \\\n    foo(x)\n{\n}\n",
-        "#define M(x) \\\n    foo(x)\n{\n}\n"
+        R"(#define M(x) \
+    foo(x)
+{
+}
+)",
+        R"(#define M(x) \
+    foo(x)
+{
+}
+)"
     },
     FormatSettingsCase{
         "AttachDoesNotJoinAfterLineSplice",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
-        "void f() \\\n{\n}\n",
-        "void f() \\\n{\n}\n"
+        R"(void f() \
+{
+}
+)",
+        R"(void f() \
+{
+}
+)"
     },
     FormatSettingsCase{
         "AttachDoesNotJoinAfterMultilineBlockComment",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
-        "void f() /* multi\n   middle */\n{\n}\n",
-        "void f() /* multi\n   middle */\n{\n}\n"
+        R"(void f() /* multi
+   middle */
+{
+}
+)",
+        R"(void f() /* multi
+   middle */
+{
+}
+)"
     },
     FormatSettingsCase{
         "AttachJoinsHeaderEndingWithStringContainingSlashes",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
-        "void f(const char* s = \"http://x\")\n{\n}\n",
-        "void f(const char* s = \"http://x\") {\n}\n"
+        R"(void f(const char* s = "http://x")
+{
+}
+)",
+        R"(void f(const char* s = "http://x") {
+}
+)"
     },
     FormatSettingsCase{
         "SingleLineAttachEnum",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Attach),
-        "enum E { A, B };\n",
-        "enum E {\n    A, B\n};\n"
+        R"(enum E { A, B };
+)",
+        R"(enum E {
+    A, B
+};
+)"
     },
     FormatSettingsCase{
         "SingleLineAttachStruct",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Attach),
-        "struct S { int x; };\n",
-        "struct S {\n    int x;\n};\n"
+        R"(struct S { int x; };
+)",
+        R"(struct S {
+    int x;
+};
+)"
     },
     FormatSettingsCase{
         "SingleLineAttachDoWhile",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Attach),
-        "do { x(); } while (y);\n",
-        "do {\n    x();\n} while (y);\n"
+        R"(do { x(); } while (y);
+)",
+        R"(do {
+    x();
+} while (y);
+)"
     },
     FormatSettingsCase{
         "SingleLineAllmanDoWhile",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Allman),
-        "do { x(); } while (y);\n",
-        "do\n{\n    x();\n}\nwhile (y);\n"
+        R"(do { x(); } while (y);
+)",
+        R"(do
+{
+    x();
+}
+while (y);
+)"
     },
     FormatSettingsCase{
         "BothBraceParametersConvergeToAllman",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman, BraceStyle::Attach),
-        "if (a) { x(); } else { y(); }\n",
-        "if (a)\n{\n    x();\n}\nelse\n{\n    y();\n}\n"
+        R"(if (a) { x(); } else { y(); }
+)",
+        R"(if (a)
+{
+    x();
+}
+else
+{
+    y();
+}
+)"
     },
     FormatSettingsCase{
         "BothBraceParametersConvergeToAttach",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach, BraceStyle::Allman),
-        "if (a) { x(); } else { y(); }\n",
-        "if (a) {\n    x();\n} else {\n    y();\n}\n"
+        R"(if (a) { x(); } else { y(); }
+)",
+        R"(if (a) {
+    x();
+} else {
+    y();
+}
+)"
     }
 ),
 ::testing::PrintToStringParamName());

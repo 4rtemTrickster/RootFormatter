@@ -207,7 +207,8 @@ return 0;
 }
 )"
     },
-    FormatCase{"MissingFinalNewlineIsAdded", "int x = 1;", "int x = 1;\n"},
+    FormatCase{"MissingFinalNewlineIsAdded", "int x = 1;", R"(int x = 1;
+)"},
     FormatCase{
         "CrlfLineEndingsAreNormalized",
         "int main() {\r\nreturn 0;\r\n}\r\n",
@@ -263,11 +264,17 @@ bar();
 }
 )"
     },
-    FormatCase{"StrayClosingBraceAtTopLevelDoesNotGoNegative", "}\n", "}\n"},
+    FormatCase{"StrayClosingBraceAtTopLevelDoesNotGoNegative", R"(}
+)", R"(}
+)"},
     FormatCase{
         "StrayAccessSpecifierAtTopLevelStaysAtColumnZero",
-        "public:\nint x;\n",
-        "public:\nint x;\n"},
+        R"(public:
+int x;
+)",
+        R"(public:
+int x;
+)"},
     FormatCase{
         "Utf8TextIsPreserved",
         R"(int main() {

@@ -25,7 +25,8 @@ INSTANTIATE_TEST_SUITE_P(Malformed, FormatterMalformedInputTest, ::testing::Valu
       MalformedInputCase{"MissingClosingBrace", R"(int main() {
 return 0;
 )"}
-    , MalformedInputCase{"MissingInitializer", "int x = ;\n"}
+    , MalformedInputCase{"MissingInitializer", R"(int x = ;
+)"}
 ),
 ::testing::PrintToStringParamName());
 
