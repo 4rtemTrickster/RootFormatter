@@ -1,16 +1,14 @@
 # Пример конфигурации форматирования RootFormatter.
 # Запуск: RootFormatter --settings config/format.example.yaml input.cpp
-indent:
-  style: spaces   # spaces | tabs | keep | normalize
-  size: 4
-braces:
-  style: attach        # leave | attach | allman
-  single_line: leave   # leave | attach | allman
-line_endings:
-  style: keep          # lf | crlf | keep | normalize
-spacing:
-  around_operators: true      # true | false | отсутствует (keep)
-  after_comma: true           # true | false | отсутствует (keep)
-  before_keyword_parens: true # true | false | отсутствует (keep)
-namespace:
-  style: leave    # leave | indent | no-indent — отступы внутри блоков namespace
+Indent:
+  Style: Spaces        # Spaces | Tabs | Keep | Normalize
+  Size: 4
+  NamespaceIndent: Leave   # Leave | Indent | NoIndent — отступы внутри блоков namespace
+Braces:
+  Style: Attach        # Leave | Attach | Allman
+  SingleLine: Leave    # Leave | Attach | Allman
+LineEndings: Keep      # Lf | Crlf | Keep | Normalize
+Spacing:
+  AroundOperators: true      # true | false | отсутствует (keep)
+  AfterComma: true           # true | false | отсутствует (keep)
+  BeforeKeywordParens: true  # true | false | отсутствует (keep)

@@ -42,49 +42,49 @@ std::vector<ValidSettingsCase> valid_settings_cases()
         },
         ValidSettingsCase{
               "DefaultsWithoutIndentSection"
-            , R"(other: value
+            , R"(Other: Value
 )"
             , IndentStyle::Spaces
             , Settings::DEFAULT_INDENT_SIZE
         },
         ValidSettingsCase{
               "SpacesStyle"
-            , R"(indent:
-  style: spaces
-  size: 2
+            , R"(Indent:
+  Style: Spaces
+  Size: 2
 )"
             , IndentStyle::Spaces
             , 2
         },
         ValidSettingsCase{
               "TabsStyle"
-            , R"(indent:
-  style: tabs
-  size: 8
+            , R"(Indent:
+  Style: Tabs
+  Size: 8
 )"
             , IndentStyle::Tabs
             , 8
         },
         ValidSettingsCase{
               "KeepStyle"
-            , R"(indent:
-  style: keep
+            , R"(Indent:
+  Style: Keep
 )"
             , IndentStyle::Keep
             , Settings::DEFAULT_INDENT_SIZE
         },
         ValidSettingsCase{
               "NormalizeStyle"
-            , R"(indent:
-  style: normalize
+            , R"(Indent:
+  Style: Normalize
 )"
             , IndentStyle::Normalize
             , Settings::DEFAULT_INDENT_SIZE
         },
         ValidSettingsCase{
               "BraceStyleAttach"
-            , R"(braces:
-  style: attach
+            , R"(Braces:
+  Style: Attach
 )"
             , IndentStyle::Spaces
             , Settings::DEFAULT_INDENT_SIZE
@@ -92,8 +92,8 @@ std::vector<ValidSettingsCase> valid_settings_cases()
         },
         ValidSettingsCase{
               "BraceStyleAllman"
-            , R"(braces:
-  style: allman
+            , R"(Braces:
+  Style: Allman
 )"
             , IndentStyle::Spaces
             , Settings::DEFAULT_INDENT_SIZE
@@ -101,8 +101,8 @@ std::vector<ValidSettingsCase> valid_settings_cases()
         },
         ValidSettingsCase{
               "BraceStyleLeaveExplicit"
-            , R"(braces:
-  style: leave
+            , R"(Braces:
+  Style: Leave
 )"
             , IndentStyle::Spaces
             , Settings::DEFAULT_INDENT_SIZE
@@ -110,8 +110,8 @@ std::vector<ValidSettingsCase> valid_settings_cases()
         },
         ValidSettingsCase{
               "SingleLineBraceStyleAttach"
-            , R"(braces:
-  single_line: attach
+            , R"(Braces:
+  SingleLine: Attach
 )"
             , IndentStyle::Spaces
             , Settings::DEFAULT_INDENT_SIZE
@@ -120,8 +120,8 @@ std::vector<ValidSettingsCase> valid_settings_cases()
         },
         ValidSettingsCase{
               "SingleLineBraceStyleAllman"
-            , R"(braces:
-  single_line: allman
+            , R"(Braces:
+  SingleLine: Allman
 )"
             , IndentStyle::Spaces
             , Settings::DEFAULT_INDENT_SIZE
@@ -130,18 +130,17 @@ std::vector<ValidSettingsCase> valid_settings_cases()
         },
         ValidSettingsCase{
               "AllOptionsTogether"
-            , R"(indent:
-  style: tabs
-  size: 2
-braces:
-  style: allman
-  single_line: attach
-line_endings:
-  style: crlf
-spacing:
-  around_operators: true
-  after_comma: false
-  before_keyword_parens: true
+            , R"(Indent:
+  Style: Tabs
+  Size: 2
+Braces:
+  Style: Allman
+  SingleLine: Attach
+LineEndings: Crlf
+Spacing:
+  AroundOperators: true
+  AfterComma: false
+  BeforeKeywordParens: true
 )"
             , IndentStyle::Tabs
             , 2
@@ -154,16 +153,16 @@ spacing:
         },
         ValidSettingsCase{
               "MaxIndentSizeAccepted"
-            , R"(indent:
-  size: 16
+            , R"(Indent:
+  Size: 16
 )"
             , IndentStyle::Spaces
             , Settings::MAX_INDENT_SIZE
         },
         ValidSettingsCase{
               "UnknownKeysAreIgnored"
-            , R"(indent:
-  banana: 1
+            , R"(Indent:
+  Banana: 1
 )"
             , IndentStyle::Spaces
             , Settings::DEFAULT_INDENT_SIZE
@@ -177,8 +176,7 @@ spacing:
         },
         ValidSettingsCase{
               "LineEndingsLf"
-            , R"(line_endings:
-  style: lf
+            , R"(LineEndings: Lf
 )"
             , IndentStyle::Spaces
             , Settings::DEFAULT_INDENT_SIZE
@@ -188,8 +186,7 @@ spacing:
         },
         ValidSettingsCase{
               "LineEndingsCrlf"
-            , R"(line_endings:
-  style: crlf
+            , R"(LineEndings: Crlf
 )"
             , IndentStyle::Spaces
             , Settings::DEFAULT_INDENT_SIZE
@@ -199,8 +196,7 @@ spacing:
         },
         ValidSettingsCase{
               "LineEndingsKeep"
-            , R"(line_endings:
-  style: keep
+            , R"(LineEndings: Keep
 )"
             , IndentStyle::Spaces
             , Settings::DEFAULT_INDENT_SIZE
@@ -210,8 +206,7 @@ spacing:
         },
         ValidSettingsCase{
               "LineEndingsNormalize"
-            , R"(line_endings:
-  style: normalize
+            , R"(LineEndings: Normalize
 )"
             , IndentStyle::Spaces
             , Settings::DEFAULT_INDENT_SIZE
@@ -220,9 +215,9 @@ spacing:
             , LineEndingStyle::Normalize
         },
         ValidSettingsCase{
-              "NamespaceLeaveStyle"
-            , R"(namespace:
-  style: leave
+              "NamespaceIndentLeaveStyle"
+            , R"(Indent:
+  NamespaceIndent: Leave
 )"
             , IndentStyle::Spaces
             , Settings::DEFAULT_INDENT_SIZE
@@ -235,9 +230,9 @@ spacing:
             , NamespaceStyle::Leave
         },
         ValidSettingsCase{
-              "NamespaceIndentStyle"
-            , R"(namespace:
-  style: indent
+              "NamespaceIndentIndentStyle"
+            , R"(Indent:
+  NamespaceIndent: Indent
 )"
             , IndentStyle::Spaces
             , Settings::DEFAULT_INDENT_SIZE
@@ -250,9 +245,9 @@ spacing:
             , NamespaceStyle::Indent
         },
         ValidSettingsCase{
-              "NamespaceNoIndentStyle"
-            , R"(namespace:
-  style: no-indent
+              "NamespaceIndentNoIndentStyle"
+            , R"(Indent:
+  NamespaceIndent: NoIndent
 )"
             , IndentStyle::Spaces
             , Settings::DEFAULT_INDENT_SIZE
@@ -265,9 +260,10 @@ spacing:
             , NamespaceStyle::NoIndent
         },
         ValidSettingsCase{
-              "NamespaceUnknownKeyIgnored"
-            , R"(namespace:
-  banana: 1
+              "NamespaceIndentUnknownKeyIgnored"
+            , R"(Indent:
+  NamespaceIndent: Leave
+  Banana: 1
 )"
             , IndentStyle::Spaces
             , Settings::DEFAULT_INDENT_SIZE
@@ -296,14 +292,14 @@ std::vector<InvalidSettingsCase> invalid_settings_cases()
     {
         InvalidSettingsCase{
               "UnknownIndentStyle"
-            , R"(indent:
-  style: bananas
+            , R"(Indent:
+  Style: Bananas
 )"
         },
         InvalidSettingsCase{
               "RenamedIndentWidthKey"
-            , R"(indent:
-  width: 2
+            , R"(Indent:
+  Width: 2
 )"
         },
         InvalidSettingsCase{
@@ -314,108 +310,93 @@ std::vector<InvalidSettingsCase> invalid_settings_cases()
         },
         InvalidSettingsCase{
               "NonMappingIndentSection"
-            , R"(indent: 4
-)"},
+            , R"(Indent: 4
+)"
+        },
         InvalidSettingsCase{
               "ZeroIndentSize"
-            , R"(indent:
-  size: 0
+            , R"(Indent:
+  Size: 0
 )"
         },
         InvalidSettingsCase{
               "ZeroIndentSizeWithKeep"
-            , R"(indent:
-  style: keep
-  size: 0
+            , R"(Indent:
+  Style: Keep
+  Size: 0
 )"
         },
         InvalidSettingsCase{
               "NegativeIndentSize"
-            , R"(indent:
-  size: -1
+            , R"(Indent:
+  Size: -1
 )"
         },
         InvalidSettingsCase{
               "NonNumericIndentSize"
-            , R"(indent:
-  size: abc
-)"},
+            , R"(Indent:
+  Size: abc
+)"
+        },
         InvalidSettingsCase{
               "IndentSizeTooLarge"
-            , R"(indent:
-  size: 100
-)"},
-        InvalidSettingsCase{
-              "UnknownBraceStyle"
-            , R"(braces:
-  style: bananas
-)"
-        },
-        InvalidSettingsCase{
-              "UnknownSingleLineBraceStyle"
-            , R"(braces:
-  single_line: bananas
-)"
-        },
-        InvalidSettingsCase{
-              "NonMappingBracesSection"
-            , R"(braces: 4
-)"
-        },
-        InvalidSettingsCase{
-              "IndentSizeAboveMax"
-            , R"(indent:
-  size: 17
+            , R"(Indent:
+  Size: 17
 )"
         },
         InvalidSettingsCase{
               "MalformedYamlSyntax"
-            , R"(indent: [unclosed
+            , R"(Indent: [unclosed
+)"
+        },
+        InvalidSettingsCase{
+              "UnknownBraceStyle"
+            , R"(Braces:
+  Style: Bananas
+)"
+        },
+        InvalidSettingsCase{
+              "UnknownSingleLineBraceStyle"
+            , R"(Braces:
+  SingleLine: Bananas
+)"
+        },
+        InvalidSettingsCase{
+              "NonMappingBracesSection"
+            , R"(Braces: 4
 )"
         },
         InvalidSettingsCase{
               "UnknownLineEndingStyle"
-            , R"(line_endings:
-  style: bananas
+            , R"(LineEndings: Bananas
 )"
         },
         InvalidSettingsCase{
-              "NonMappingLineEndingsSection"
-            , R"(line_endings: 4
-)"
-        },
-        InvalidSettingsCase{
-              "NonScalarLineEndingStyle"
-            , R"(line_endings:
-  style: [1]
+              "NonStringLineEndingStyle"
+            , R"(LineEndings: 4
 )"
         },
         InvalidSettingsCase{
               "NonMappingSpacingSection"
-            , R"(spacing: 4
+            , R"(Spacing: 4
 )"
         },
         InvalidSettingsCase{
               "NonBoolSpacingValue"
-            , R"(spacing:
-  around_operators: banana
-)"
-        },
-        InvalidSettingsCase{
-              "NonMappingNamespaceSection"
-            , R"(namespace: 4
+            , R"(Spacing:
+  AroundOperators: Banana
 )"
         },
         InvalidSettingsCase{
               "UnknownNamespaceStyle"
-            , R"(namespace:
-  style: bananas
+            , R"(Indent:
+  NamespaceIndent: Bananas
 )"
         },
         InvalidSettingsCase{
               "NonScalarNamespaceStyle"
-            , R"(namespace:
-  style: [1]
+            , R"(Indent:
+  NamespaceIndent: [1]
 )"
         },
     };
@@ -512,8 +493,7 @@ TEST(SettingsLineEndingTest, DefaultIsKeep)
 
 TEST(SettingsLineEndingTest, UnknownKeyIsIgnored)
 {
-    EXPECT_NO_THROW((void)Settings::FromString(R"(line_endings:
-  banana: 1
+    EXPECT_NO_THROW((void)Settings::FromString(R"(Banana: 1
 )"));
 }
 
@@ -533,10 +513,10 @@ TEST(SettingsSpacingTest, DefaultsAreKeep)
 
 TEST(SettingsSpacingTest, ParsesExplicitTrueAndFalse)
 {
-    const Settings settings = Settings::FromString(R"(spacing:
-  around_operators: true
-  after_comma: false
-  before_keyword_parens: true
+    const Settings settings = Settings::FromString(R"(Spacing:
+  AroundOperators: true
+  AfterComma: false
+  BeforeKeywordParens: true
 )");
 
     EXPECT_EQ(settings.around_operators(), std::optional<bool>(true));
@@ -546,8 +526,8 @@ TEST(SettingsSpacingTest, ParsesExplicitTrueAndFalse)
 
 TEST(SettingsSpacingTest, ExplicitNullValueIsKeep)
 {
-    const Settings settings = Settings::FromString(R"(spacing:
-  around_operators:
+    const Settings settings = Settings::FromString(R"(Spacing:
+  AroundOperators:
 )");
 
     EXPECT_EQ(settings.around_operators(), std::nullopt);
@@ -555,8 +535,7 @@ TEST(SettingsSpacingTest, ExplicitNullValueIsKeep)
 
 TEST(SettingsSpacingTest, UnknownKeyIsIgnored)
 {
-    EXPECT_NO_THROW((void)Settings::FromString(R"(spacing:
-  banana: 1
+    EXPECT_NO_THROW((void)Settings::FromString(R"(Spacing:
+  Banana: 1
 )"));
 }
-

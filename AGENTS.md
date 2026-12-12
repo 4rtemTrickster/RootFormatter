@@ -184,26 +184,27 @@ RootFormatter --settings config/format.example.yaml -o out.cpp input.cpp
 Пример конфигурации: `config/format.example.yaml`.
 
 ```yaml
-indent:
-  style: spaces   # spaces | tabs | keep | normalize
-  size: 4
-braces:
-  style: attach        # leave | attach | allman
-  single_line: leave   # leave | attach | allman
-line_endings:
-  style: keep          # lf | crlf | keep | normalize
-spacing:
-  around_operators: true      # true | false | отсутствует (keep)
-  after_comma: true           # true | false | отсутствует (keep)
-  before_keyword_parens: true # true | false | отсутствует (keep)
+Indent:
+  Style: Spaces        # Spaces | Tabs | Keep | Normalize
+  Size: 4
+  NamespaceIndent: Leave   # Leave | Indent | NoIndent — отступы внутри блоков namespace
+Braces:
+  Style: Attach        # Leave | Attach | Allman
+  SingleLine: Leave    # Leave | Attach | Allman
+LineEndings: Keep      # Lf | Crlf | Keep | Normalize
+Spacing:
+  AroundOperators: true      # true | false | отсутствует (keep)
+  AfterComma: true           # true | false | отсутствует (keep)
+  BeforeKeywordParens: true  # true | false | отсутствует (keep)
 ```
 
-- `indent.style` — символ отступа: пробелы, табуляции, оставить как есть, или нормализовать по тексту файла.
-- `indent.size` — число символов на один уровень отступа (1–16; дефолт 4). При `tabs` — `size` табов на уровень.
-- `braces.style` — расположение скобок многострочных блоков: `leave` (не трогать), `attach` (скобка на строке заголовка), `allman` (скобка на отдельной строке).
-- `braces.single_line` — однострочные блоки вида `header { ... }`: `leave`, `attach` (разбить, скобки на строке заголовка), `allman` (разбить, `{` с переносом).
-- `line_endings.style` — `lf`, `crlf`, `keep` (сохранить исходное), `normalize` (привести к наиболее частому в файле).
-- Ключи `spacing` — три состояния: отсутствует (keep), `true` (канонический вид), `false` (обратное действие — сжатие). Меняются только горизонтальные пробелы между токенами на одной строке; содержимое строковых литералов, комментариев и препроцессорных директив не трогается.
+- `Indent.Style` — символ отступа: пробелы, табуляции, оставить как есть, или нормализовать по тексту файла.
+- `Indent.Size` — число символов на один уровень отступа (1–16; дефолт 4). При `Tabs` — `Size` табов на уровень.
+- `Indent.NamespaceIndent` — поведение отступов внутри блоков namespace: `Leave` (не трогать), `Indent` (добавить отступ), `NoIndent` (убрать отступ).
+- `Braces.Style` — расположение скобок многострочных блоков: `Leave` (не трогать), `Attach` (скобка на строке заголовка), `Allman` (скобка на отдельной строке).
+- `Braces.SingleLine` — однострочные блоки вида `header { ... }`: `Leave`, `Attach` (разбить, скобки на строке заголовка), `Allman` (разбить, `{` с переносом).
+- `LineEndings` — `Lf`, `Crlf`, `Keep` (сохранить исходное), `Normalize` (привести к наиболее частому в файле).
+- Ключи `Spacing` — три состояния: отсутствует (keep), `true` (канонический вид), `false` (обратное действие — сжатие). Меняются только горизонтальные пробелы между токенами на одной строке; содержимое строковых литералов, комментариев и препроцессорных директив не трогается.
 
 Содержимое многострочных токенов (raw string, блочные комментарии) не конвертируется: переводы строк внутри них сохраняются как в исходнике.
 

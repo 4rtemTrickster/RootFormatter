@@ -17,36 +17,37 @@
 namespace
 {
 
-constexpr std::string_view INDENT_SECTION       = "indent";
-constexpr std::string_view BRACES_SECTION       = "braces";
-constexpr std::string_view LINE_ENDINGS_SECTION = "line_endings";
-constexpr std::string_view SPACING_SECTION      = "spacing";
-constexpr std::string_view NAMESPACE_SECTION    = "namespace";
-constexpr std::string_view STYLE_KEY            = "style";
-constexpr std::string_view SIZE_KEY             = "size";
-constexpr std::string_view SINGLE_LINE_KEY      = "single_line";
-constexpr std::string_view AROUND_OPERATORS_KEY = "around_operators";
-constexpr std::string_view AFTER_COMMA_KEY      = "after_comma";
-constexpr std::string_view KEYWORD_PARENS_KEY   = "before_keyword_parens";
+constexpr std::string_view INDENT_SECTION       = "Indent";
+constexpr std::string_view BRACES_SECTION       = "Braces";
+constexpr std::string_view LINE_ENDINGS_SECTION = "LineEndings";
+constexpr std::string_view SPACING_SECTION      = "Spacing";
+constexpr std::string_view STYLE_KEY            = "Style";
+constexpr std::string_view SIZE_KEY             = "Size";
+constexpr std::string_view SINGLE_LINE_KEY      = "SingleLine";
+constexpr std::string_view AROUND_OPERATORS_KEY = "AroundOperators";
+constexpr std::string_view AFTER_COMMA_KEY      = "AfterComma";
+constexpr std::string_view KEYWORD_PARENS_KEY   = "BeforeKeywordParens";
 
 /// Старое имя SIZE_KEY: поддерживается только для явной ошибки миграции.
-constexpr std::string_view RENAMED_WIDTH_KEY = "width";
+constexpr std::string_view RENAMED_WIDTH_KEY = "Width";
 
-constexpr std::string_view SPACES_STYLE    = "spaces";
-constexpr std::string_view TABS_STYLE      = "tabs";
-constexpr std::string_view KEEP_STYLE      = "keep";
-constexpr std::string_view NORMALIZE_STYLE = "normalize";
+constexpr std::string_view SPACES_STYLE    = "Spaces";
+constexpr std::string_view TABS_STYLE      = "Tabs";
+constexpr std::string_view KEEP_STYLE      = "Keep";
+constexpr std::string_view NORMALIZE_STYLE = "Normalize";
 
-constexpr std::string_view LEAVE_STYLE  = "leave";
-constexpr std::string_view ATTACH_STYLE = "attach";
-constexpr std::string_view ALLMAN_STYLE = "allman";
+constexpr std::string_view LEAVE_STYLE  = "Leave";
+constexpr std::string_view ATTACH_STYLE = "Attach";
+constexpr std::string_view ALLMAN_STYLE = "Allman";
 
-constexpr std::string_view NAMESPACE_LEAVE_STYLE   = "leave";
-constexpr std::string_view NAMESPACE_INDENT_STYLE  = "indent";
-constexpr std::string_view NAMESPACE_NO_INDENT_STYLE = "no-indent";
+/// Ключ настройки отступов внутри блоков namespace, теперь внутри секции Indent.
+constexpr std::string_view NAMESPACE_INDENT_KEY             = "NamespaceIndent";
+constexpr std::string_view NAMESPACE_INDENT_LEAVE_STYLE     = "Leave";
+constexpr std::string_view NAMESPACE_INDENT_INDENT_STYLE    = "Indent";
+constexpr std::string_view NAMESPACE_INDENT_NO_INDENT_STYLE = "NoIndent";
 
-constexpr std::string_view LF_STYLE   = "lf";
-constexpr std::string_view CRLF_STYLE = "crlf";
+constexpr std::string_view LF_STYLE   = "Lf";
+constexpr std::string_view CRLF_STYLE = "Crlf";
 
 BraceStyle parse_brace_style(const std::string& value, const std::string_view style_name)
 {
@@ -95,17 +96,17 @@ LineEndingStyle parse_line_ending_style(const std::string& value)
 
 NamespaceStyle parse_namespace_style(const std::string& value)
 {
-    if (std::string_view(value) == NAMESPACE_LEAVE_STYLE)
+    if (std::string_view(value) == NAMESPACE_INDENT_LEAVE_STYLE)
     {
         return NamespaceStyle::Leave;
     }
 
-    if (std::string_view(value) == NAMESPACE_INDENT_STYLE)
+    if (std::string_view(value) == NAMESPACE_INDENT_INDENT_STYLE)
     {
         return NamespaceStyle::Indent;
     }
 
-    if (std::string_view(value) == NAMESPACE_NO_INDENT_STYLE)
+    if (std::string_view(value) == NAMESPACE_INDENT_NO_INDENT_STYLE)
     {
         return NamespaceStyle::NoIndent;
     }
@@ -238,34 +239,14 @@ try
         warn_unknown_keys(spacing, std::string(SPACING_SECTION), {AROUND_OPERATORS_KEY, AFTER_COMMA_KEY, KEYWORD_PARENS_KEY});
     }
 
-    if (const YAML::Node namespace_node = root[std::string(NAMESPACE_SECTION)])
+    if (const YAML::Node line_endings_node = root[std::string(LINE_ENDINGS_SECTION)])
     {
-        if (!namespace_node.IsMap())
+        if (!line_endings_node.IsScalar())
         {
-            throw std::runtime_error("'namespace' must be a YAML mapping");
+            throw std::runtime_error("'line_endings' must be a scalar");
         }
 
-        if (const YAML::Node style_node = namespace_node[std::string(STYLE_KEY)])
-        {
-            namespace_style = parse_namespace_style(style_node.as<std::string>());
-        }
-
-        warn_unknown_keys(namespace_node, std::string(NAMESPACE_SECTION), {STYLE_KEY});
-    }
-
-    if (const YAML::Node line_endings = root[std::string(LINE_ENDINGS_SECTION)])
-    {
-        if (!line_endings.IsMap())
-        {
-            throw std::runtime_error("'line_endings' must be a YAML mapping");
-        }
-
-        if (const YAML::Node style_node = line_endings[std::string(STYLE_KEY)])
-        {
-            line_ending = parse_line_ending_style(style_node.as<std::string>());
-        }
-
-        warn_unknown_keys(line_endings, std::string(LINE_ENDINGS_SECTION), {STYLE_KEY});
+        line_ending = parse_line_ending_style(line_endings_node.as<std::string>());
     }
 
     if (const YAML::Node braces = root[std::string(BRACES_SECTION)])
@@ -346,13 +327,18 @@ try
         // игнорирование, чтобы пользователь старых конфигов увидел сообщение.
         if (const YAML::Node width_node = indent[std::string(RENAMED_WIDTH_KEY)])
         {
-            throw std::runtime_error("Settings key 'indent.width' was renamed to 'indent.size'");
+            throw std::runtime_error("Settings key 'Indent.Width' was renamed to 'Indent.Size'");
         }
 
-        warn_unknown_keys(indent, std::string(INDENT_SECTION), {STYLE_KEY, SIZE_KEY});
+        if (const YAML::Node namespace_indent_node = indent[std::string(NAMESPACE_INDENT_KEY)])
+        {
+            namespace_style = parse_namespace_style(namespace_indent_node.as<std::string>());
+        }
+
+        warn_unknown_keys(indent, std::string(INDENT_SECTION), {STYLE_KEY, SIZE_KEY, NAMESPACE_INDENT_KEY});
     }
 
-    warn_unknown_keys(root, std::string{}, {INDENT_SECTION, BRACES_SECTION, LINE_ENDINGS_SECTION, SPACING_SECTION, NAMESPACE_SECTION});
+    warn_unknown_keys(root, std::string{}, {INDENT_SECTION, BRACES_SECTION, LINE_ENDINGS_SECTION, SPACING_SECTION});
 
     return Settings(style, size, brace_style, single_line_brace_style, line_ending, around_operators, after_comma, before_keyword_parens, namespace_style);
 }
