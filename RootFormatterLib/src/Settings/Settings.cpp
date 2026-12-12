@@ -21,6 +21,7 @@ constexpr std::string_view INDENT_SECTION       = "indent";
 constexpr std::string_view BRACES_SECTION       = "braces";
 constexpr std::string_view LINE_ENDINGS_SECTION = "line_endings";
 constexpr std::string_view SPACING_SECTION      = "spacing";
+constexpr std::string_view NAMESPACE_SECTION    = "namespace";
 constexpr std::string_view STYLE_KEY            = "style";
 constexpr std::string_view SIZE_KEY             = "size";
 constexpr std::string_view SINGLE_LINE_KEY      = "single_line";
@@ -39,6 +40,10 @@ constexpr std::string_view NORMALIZE_STYLE = "normalize";
 constexpr std::string_view LEAVE_STYLE  = "leave";
 constexpr std::string_view ATTACH_STYLE = "attach";
 constexpr std::string_view ALLMAN_STYLE = "allman";
+
+constexpr std::string_view NAMESPACE_LEAVE_STYLE   = "leave";
+constexpr std::string_view NAMESPACE_INDENT_STYLE  = "indent";
+constexpr std::string_view NAMESPACE_NO_INDENT_STYLE = "no-indent";
 
 constexpr std::string_view LF_STYLE   = "lf";
 constexpr std::string_view CRLF_STYLE = "crlf";
@@ -86,6 +91,26 @@ LineEndingStyle parse_line_ending_style(const std::string& value)
     }
 
     throw std::runtime_error("Unknown line endings style: " + value);
+}
+
+NamespaceStyle parse_namespace_style(const std::string& value)
+{
+    if (std::string_view(value) == NAMESPACE_LEAVE_STYLE)
+    {
+        return NamespaceStyle::Leave;
+    }
+
+    if (std::string_view(value) == NAMESPACE_INDENT_STYLE)
+    {
+        return NamespaceStyle::Indent;
+    }
+
+    if (std::string_view(value) == NAMESPACE_NO_INDENT_STYLE)
+    {
+        return NamespaceStyle::NoIndent;
+    }
+
+    throw std::runtime_error("Unknown namespace style: " + value);
 }
 
 /// Значение spacing-ключа: отсутствие или явный null означают keep (nullopt).
@@ -151,6 +176,7 @@ Settings::Settings
     , std::optional<bool> around_operators
     , std::optional<bool> after_comma
     , std::optional<bool> before_keyword_parens
+    , NamespaceStyle namespace_style
 )
     : m_indent_style(indent_style)
     , m_indent_size(indent_size)
@@ -160,6 +186,7 @@ Settings::Settings
     , m_around_operators(around_operators)
     , m_after_comma(after_comma)
     , m_before_keyword_parens(before_keyword_parens)
+    , m_namespace_style(namespace_style)
 {
     if (0 == m_indent_size)
     {
@@ -195,6 +222,7 @@ try
     std::optional<bool> around_operators;
     std::optional<bool> after_comma;
     std::optional<bool> before_keyword_parens;
+    NamespaceStyle namespace_style     = NamespaceStyle::Leave;
 
     if (const YAML::Node spacing = root[std::string(SPACING_SECTION)])
     {
@@ -208,6 +236,21 @@ try
         before_keyword_parens = parse_optional_bool(spacing[std::string(KEYWORD_PARENS_KEY)], KEYWORD_PARENS_KEY);
 
         warn_unknown_keys(spacing, std::string(SPACING_SECTION), {AROUND_OPERATORS_KEY, AFTER_COMMA_KEY, KEYWORD_PARENS_KEY});
+    }
+
+    if (const YAML::Node namespace_node = root[std::string(NAMESPACE_SECTION)])
+    {
+        if (!namespace_node.IsMap())
+        {
+            throw std::runtime_error("'namespace' must be a YAML mapping");
+        }
+
+        if (const YAML::Node style_node = namespace_node[std::string(STYLE_KEY)])
+        {
+            namespace_style = parse_namespace_style(style_node.as<std::string>());
+        }
+
+        warn_unknown_keys(namespace_node, std::string(NAMESPACE_SECTION), {STYLE_KEY});
     }
 
     if (const YAML::Node line_endings = root[std::string(LINE_ENDINGS_SECTION)])
@@ -309,9 +352,9 @@ try
         warn_unknown_keys(indent, std::string(INDENT_SECTION), {STYLE_KEY, SIZE_KEY});
     }
 
-    warn_unknown_keys(root, std::string{}, {INDENT_SECTION, BRACES_SECTION, LINE_ENDINGS_SECTION, SPACING_SECTION});
+    warn_unknown_keys(root, std::string{}, {INDENT_SECTION, BRACES_SECTION, LINE_ENDINGS_SECTION, SPACING_SECTION, NAMESPACE_SECTION});
 
-    return Settings(style, size, brace_style, single_line_brace_style, line_ending, around_operators, after_comma, before_keyword_parens);
+    return Settings(style, size, brace_style, single_line_brace_style, line_ending, around_operators, after_comma, before_keyword_parens, namespace_style);
 }
 catch (...)
 {

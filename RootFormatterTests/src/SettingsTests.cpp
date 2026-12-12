@@ -25,6 +25,7 @@ struct ValidSettingsCase
     std::optional<bool> expected_around_operators = std::nullopt;
     std::optional<bool> expected_after_comma = std::nullopt;
     std::optional<bool> expected_before_keyword_parens = std::nullopt;
+    NamespaceStyle expected_namespace_style = NamespaceStyle::Leave;
 };
 
 DEFINE_TEST_PARAM_PRINT_OPERATOR(ValidSettingsCase)
@@ -218,6 +219,66 @@ spacing:
             , BraceStyle::Leave
             , LineEndingStyle::Normalize
         },
+        ValidSettingsCase{
+              "NamespaceLeaveStyle"
+            , R"(namespace:
+  style: leave
+)"
+            , IndentStyle::Spaces
+            , Settings::DEFAULT_INDENT_SIZE
+            , BraceStyle::Leave
+            , BraceStyle::Leave
+            , LineEndingStyle::Keep
+            , std::nullopt
+            , std::nullopt
+            , std::nullopt
+            , NamespaceStyle::Leave
+        },
+        ValidSettingsCase{
+              "NamespaceIndentStyle"
+            , R"(namespace:
+  style: indent
+)"
+            , IndentStyle::Spaces
+            , Settings::DEFAULT_INDENT_SIZE
+            , BraceStyle::Leave
+            , BraceStyle::Leave
+            , LineEndingStyle::Keep
+            , std::nullopt
+            , std::nullopt
+            , std::nullopt
+            , NamespaceStyle::Indent
+        },
+        ValidSettingsCase{
+              "NamespaceNoIndentStyle"
+            , R"(namespace:
+  style: no-indent
+)"
+            , IndentStyle::Spaces
+            , Settings::DEFAULT_INDENT_SIZE
+            , BraceStyle::Leave
+            , BraceStyle::Leave
+            , LineEndingStyle::Keep
+            , std::nullopt
+            , std::nullopt
+            , std::nullopt
+            , NamespaceStyle::NoIndent
+        },
+        ValidSettingsCase{
+              "NamespaceUnknownKeyIgnored"
+            , R"(namespace:
+  banana: 1
+)"
+            , IndentStyle::Spaces
+            , Settings::DEFAULT_INDENT_SIZE
+            , BraceStyle::Leave
+            , BraceStyle::Leave
+            , LineEndingStyle::Keep
+            , std::nullopt
+            , std::nullopt
+            , std::nullopt
+            , NamespaceStyle::Leave
+        },
     };
 }
 
@@ -340,6 +401,23 @@ std::vector<InvalidSettingsCase> invalid_settings_cases()
   around_operators: banana
 )"
         },
+        InvalidSettingsCase{
+              "NonMappingNamespaceSection"
+            , R"(namespace: 4
+)"
+        },
+        InvalidSettingsCase{
+              "UnknownNamespaceStyle"
+            , R"(namespace:
+  style: bananas
+)"
+        },
+        InvalidSettingsCase{
+              "NonScalarNamespaceStyle"
+            , R"(namespace:
+  style: [1]
+)"
+        },
     };
 }
 
@@ -360,6 +438,7 @@ TEST_P(SettingsParseTest, ParsesDocument)
     EXPECT_EQ(settings.around_operators(), test_case.expected_around_operators);
     EXPECT_EQ(settings.after_comma(), test_case.expected_after_comma);
     EXPECT_EQ(settings.before_keyword_parens(), test_case.expected_before_keyword_parens);
+    EXPECT_EQ(settings.namespace_style(), test_case.expected_namespace_style);
 }
 
 INSTANTIATE_TEST_SUITE_P(ValidDocuments, SettingsParseTest, ::testing::ValuesIn(valid_settings_cases()),
@@ -382,6 +461,7 @@ TEST_P(SettingsFileTest, ReadsAndParsesFile)
     EXPECT_EQ(settings.around_operators(), test_case.expected_around_operators);
     EXPECT_EQ(settings.after_comma(), test_case.expected_after_comma);
     EXPECT_EQ(settings.before_keyword_parens(), test_case.expected_before_keyword_parens);
+    EXPECT_EQ(settings.namespace_style(), test_case.expected_namespace_style);
 }
 
 INSTANTIATE_TEST_SUITE_P(ValidFiles, SettingsFileTest, ::testing::ValuesIn(valid_settings_cases()),

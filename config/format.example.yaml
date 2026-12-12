@@ -12,3 +12,5 @@ spacing:
   around_operators: true      # true | false | отсутствует (keep)
   after_comma: true           # true | false | отсутствует (keep)
   before_keyword_parens: true # true | false | отсутствует (keep)
+namespace:
+  style: leave    # leave | indent | no-indent — отступы внутри блоков namespace

@@ -457,6 +457,76 @@ void g() { x(); }
         *ptr = x;
 }
 )"
+    },
+    FormatSettingsCase{
+        "NamespaceLeaveIndentsContent",
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::Leave),
+        R"(namespace ns {
+int x;
+}
+)",
+        R"(namespace ns {
+    int x;
+}
+)"
+    },
+    FormatSettingsCase{
+        "NamespaceNoIndentDoesNotIndentContent",
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::NoIndent),
+        R"(namespace ns {
+int x;
+}
+)",
+        R"(namespace ns {
+int x;
+}
+)"
+    },
+    FormatSettingsCase{
+        "NamespaceNoIndentNestedNamespaces",
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::NoIndent),
+        R"(namespace a {
+namespace b {
+int x;
+}
+}
+)",
+        R"(namespace a {
+namespace b {
+int x;
+}
+}
+)"
+    },
+    FormatSettingsCase{
+        "NamespaceNoIndentWithFunctionBodyStillIndented",
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::NoIndent),
+        R"(namespace ns {
+void f() {
+int x;
+}
+}
+)",
+        R"(namespace ns {
+void f() {
+    int x;
+}
+}
+)"
+    },
+    FormatSettingsCase{
+        "NamespaceNoIndentWithAllman",
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Allman, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::NoIndent),
+        R"(namespace ns
+{
+int x;
+}
+)",
+        R"(namespace ns
+{
+int x;
+}
+)"
     }
 ),
 ::testing::PrintToStringParamName());

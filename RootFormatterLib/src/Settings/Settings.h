@@ -28,6 +28,14 @@ enum class LineEndingStyle
     Normalize,
 };
 
+/// Поведение форматирования отступов внутри блоков namespace.
+enum class NamespaceStyle
+{
+    Leave,    // отступ внутри namespace присутствует (текущее поведение по умолчанию)
+    Indent,   // отступ внутри namespace явно включён (то же поведение, что Leave)
+    NoIndent, // отступа внутри namespace не добавляется
+};
+
 /// Настройки форматирования.
 /// Неизменяемый объект: настройки создаются фабриками и затем только читаются.
 class Settings final
@@ -48,6 +56,7 @@ public:
         , std::optional<bool> around_operators = std::nullopt
         , std::optional<bool> after_comma = std::nullopt
         , std::optional<bool> before_keyword_parens = std::nullopt
+        , NamespaceStyle namespace_style = NamespaceStyle::Leave
     );
 
     [[nodiscard]]
@@ -79,6 +88,10 @@ public:
     [[nodiscard]]
     std::optional<bool> before_keyword_parens() const noexcept { return m_before_keyword_parens; }
 
+    /// Поведение отступов внутри блоков namespace.
+    [[nodiscard]]
+    NamespaceStyle namespace_style() const noexcept { return m_namespace_style; }
+
     bool operator == (const Settings&) const = default;
 
 private:
@@ -91,4 +104,5 @@ private:
     std::optional<bool> m_around_operators;
     std::optional<bool> m_after_comma;
     std::optional<bool> m_before_keyword_parens;
+    NamespaceStyle m_namespace_style = NamespaceStyle::Leave;
 };

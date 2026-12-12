@@ -65,6 +65,8 @@ constexpr const char* PUBLIC           = "public";
 constexpr const char* PRIVATE          = "private";
 constexpr const char* PROTECTED        = "protected";
 
+constexpr const char* NAMESPACE_DEFINITION = "namespace_definition";
+
 // Имена полей tree-sitter.
 constexpr const char* CONSEQUENCE_FIELD = "consequence";
 constexpr const char* ALTERNATIVE_FIELD = "alternative";
@@ -240,6 +242,7 @@ void collect_spans
     , SpanSet&     continuation_spans
     , SpanSet&     atomic_token_spans
     , SpanSet&     preproc_arg_spans
+    , SpanSet&     namespace_spans
 )
 {
     // Явный стек вместо рекурсии: глубоко вложенный вход не должен ронять процесс
@@ -277,6 +280,11 @@ void collect_spans
         else if (is_continuation_node(type))
         {
             continuation_spans.add(span);
+        }
+
+        if (type == NAMESPACE_DEFINITION)
+        {
+            namespace_spans.add(span);
         }
 
         collect_statement_body_spans(node, statement_spans);
@@ -392,6 +400,7 @@ std::string format_line
     , const SpanSet& block_containing_continuation_spans
     , const SpanSet& atomic_token_spans
     , const SpanSet& preproc_arg_spans
+    , const SpanSet& namespace_spans
     , const Settings& settings
 )
 {
@@ -484,6 +493,13 @@ std::string format_line
 
     int depth = block_spans.count_containing(position) + statement_spans.count_covering(position);
 
+    // Отступы внутри namespace отключаются: не считаем блоки, которые находятся
+    // внутри определения namespace.
+    if (settings.namespace_style() == NamespaceStyle::NoIndent)
+    {
+        depth -= namespace_spans.count_containing(position);
+    }
+
     int continuation = count_continuation(plain_continuation_spans, block_containing_continuation_spans, block_spans, position);
 
     const char first_char = content.front();
@@ -550,11 +566,13 @@ std::string format_cpp
     SpanSet continuation_spans;
     SpanSet atomic_token_spans;
     SpanSet preproc_arg_spans;
-    collect_spans(root, block_spans, statement_spans, continuation_spans, atomic_token_spans, preproc_arg_spans);
+    SpanSet namespace_spans;
+    collect_spans(root, block_spans, statement_spans, continuation_spans, atomic_token_spans, preproc_arg_spans, namespace_spans);
     block_spans.finalize();
     statement_spans.finalize();
     atomic_token_spans.finalize();
     preproc_arg_spans.finalize();
+    namespace_spans.finalize();
 
     // Continuation-диапазоны без вложенных блоков можно считать бинарным поиском;
     // остальные (лямбда внутри списка аргументов) требуют проверки по позиции.
@@ -611,6 +629,7 @@ std::string format_cpp
             , block_containing_continuation_spans
             , atomic_token_spans
             , preproc_arg_spans
+            , namespace_spans
             , settings
         );
 
