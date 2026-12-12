@@ -517,6 +517,17 @@ int x;
 )"
     },
     FormatSettingsCase{
+        "SingleLineAttachJoinsOpenBraceOnOwnLine",
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Attach),
+        R"(if (a)
+{ x(); }
+)",
+        R"(if (a) {
+    x();
+}
+)"
+    },
+    FormatSettingsCase{
         // Известное ограничение (L2): после строки с // склейка не выполняется.
         "AttachDoesNotJoinAfterLineComment",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),

@@ -8,3 +8,7 @@ braces:
   single_line: leave   # leave | attach | allman
 line_endings:
   style: keep          # lf | crlf | keep | normalize
+spacing:
+  around_operators: true      # true | false | отсутствует (keep)
+  after_comma: true           # true | false | отсутствует (keep)
+  before_keyword_parens: true # true | false | отсутствует (keep)

@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <filesystem>
+#include <optional>
 #include <string_view>
 
 enum class IndentStyle
@@ -44,6 +45,9 @@ public:
         , BraceStyle brace_style = BraceStyle::Leave
         , BraceStyle single_line_brace_style = BraceStyle::Leave
         , LineEndingStyle line_ending = LineEndingStyle::Keep
+        , std::optional<bool> around_operators = std::nullopt
+        , std::optional<bool> after_comma = std::nullopt
+        , std::optional<bool> before_keyword_parens = std::nullopt
     );
 
     [[nodiscard]]
@@ -63,6 +67,18 @@ public:
     [[nodiscard]]
     LineEndingStyle line_ending() const noexcept { return m_line_ending; }
 
+    /// Пробелы вокруг операторов; nullopt — не менять (keep).
+    [[nodiscard]]
+    std::optional<bool> around_operators() const noexcept { return m_around_operators; }
+
+    /// Пробел после запятой; nullopt — не менять (keep).
+    [[nodiscard]]
+    std::optional<bool> after_comma() const noexcept { return m_after_comma; }
+
+    /// Пробел перед скобкой ключевого слова; nullopt — не менять (keep).
+    [[nodiscard]]
+    std::optional<bool> before_keyword_parens() const noexcept { return m_before_keyword_parens; }
+
     bool operator == (const Settings&) const = default;
 
 private:
@@ -72,4 +88,7 @@ private:
     BraceStyle m_brace_style = BraceStyle::Leave;
     BraceStyle m_single_line_brace_style = BraceStyle::Leave;
     LineEndingStyle m_line_ending = LineEndingStyle::Keep;
+    std::optional<bool> m_around_operators;
+    std::optional<bool> m_after_comma;
+    std::optional<bool> m_before_keyword_parens;
 };

@@ -21,6 +21,10 @@ add_library(RootFormatterLib STATIC
     src/Formatter/Formatter.cpp
     src/Formatter/BraceLayout.h
     src/Formatter/BraceLayout.cpp
+    src/Formatter/TextEdits.h
+    src/Formatter/TextEdits.cpp
+    src/Formatter/Spacing.h
+    src/Formatter/Spacing.cpp
     src/Formatter/IndentDetection.h
     src/Formatter/IndentDetection.cpp
     src/Formatter/LineEndings.h

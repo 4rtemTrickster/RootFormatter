@@ -20,13 +20,27 @@ struct ByteSpan
 
 /// Набор байтовых диапазонов с отсортированными границами:
 /// подсчёт вложенности и проверка закрытия диапазона за O(log n).
+/// Запросы count_containing/count_covering/ends_at требуют finalize();
+/// contains_start_in до finalize() работает линейным поиском.
 class SpanSet final
 {
 public:
-    void add(const ByteSpan span) { m_spans.push_back(span); }
+    /// Пустые диапазоны не добавляются: они не несут позиций и ломают подсчёт.
+    void add(const ByteSpan span)
+    {
+        if (span.start >= span.end)
+        {
+            return;
+        }
 
+        m_spans.push_back(span);
+    }
+
+    /// Идемпотентен: повторный вызов не дублирует границы.
     void finalize()
     {
+        m_starts.clear();
+        m_ends.clear();
         m_starts.reserve(m_spans.size());
         m_ends.reserve(m_spans.size());
 
@@ -73,9 +87,23 @@ public:
     }
 
     /// Есть ли среди диапазонов начинающийся строго внутри (begin, end).
+    /// До finalize() границы не отсортированы: используется линейный поиск.
     [[nodiscard]]
     bool contains_start_in(const uint32_t begin, const uint32_t end) const
     {
+        if (m_starts.empty())
+        {
+            for (const ByteSpan& span : m_spans)
+            {
+                if (span.start > begin && span.start < end)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         const auto it = boost::range::upper_bound(m_starts, begin);
         return it != m_starts.end() && *it < end;
     }

@@ -39,6 +39,19 @@ return 0;
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+class FormatterUnterminatedLiteralTest : public FormatterTestBase {};
+
+TEST_F(FormatterUnterminatedLiteralTest, UnterminatedRawStringIsNotCompleted)
+{
+    const std::string input = "const char* s = R\"(abc";
+    const std::string formatted = format_source(input);
+
+    // Перевод строки не дописывается внутрь незакрытого литерала.
+    EXPECT_EQ(formatted.find("abc\n"), std::string::npos);
+    ASSERT_FALSE(formatted.empty());
+    EXPECT_EQ(formatted.back(), 'c');
+}
+
 class FormatterDeepNestingTest : public FormatterTestBase {};
 
 TEST_F(FormatterDeepNestingTest, DeeplyNestedInputDoesNotOverflowStack)

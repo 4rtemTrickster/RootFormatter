@@ -20,9 +20,13 @@ namespace
 constexpr std::string_view INDENT_SECTION       = "indent";
 constexpr std::string_view BRACES_SECTION       = "braces";
 constexpr std::string_view LINE_ENDINGS_SECTION = "line_endings";
+constexpr std::string_view SPACING_SECTION      = "spacing";
 constexpr std::string_view STYLE_KEY            = "style";
 constexpr std::string_view SIZE_KEY             = "size";
 constexpr std::string_view SINGLE_LINE_KEY      = "single_line";
+constexpr std::string_view AROUND_OPERATORS_KEY = "around_operators";
+constexpr std::string_view AFTER_COMMA_KEY      = "after_comma";
+constexpr std::string_view KEYWORD_PARENS_KEY   = "before_keyword_parens";
 
 /// Старое имя SIZE_KEY: поддерживается только для явной ошибки миграции.
 constexpr std::string_view RENAMED_WIDTH_KEY = "width";
@@ -84,6 +88,29 @@ LineEndingStyle parse_line_ending_style(const std::string& value)
     throw std::runtime_error("Unknown line endings style: " + value);
 }
 
+/// Значение spacing-ключа: отсутствие или явный null означают keep (nullopt).
+std::optional<bool> parse_optional_bool(const YAML::Node& node, const std::string_view key_name)
+{
+    if (!node || node.IsNull())
+    {
+        return std::nullopt;
+    }
+
+    if (!node.IsScalar())
+    {
+        throw std::runtime_error("spacing." + std::string(key_name) + " must be a boolean");
+    }
+
+    try
+    {
+        return node.as<bool>();
+    }
+    catch (const YAML::Exception&)
+    {
+        throw std::runtime_error("spacing." + std::string(key_name) + " must be a boolean");
+    }
+}
+
 void warn_unknown_keys
 (
       const YAML::Node& node
@@ -121,12 +148,18 @@ Settings::Settings
     , BraceStyle brace_style
     , BraceStyle single_line_brace_style
     , LineEndingStyle line_ending
+    , std::optional<bool> around_operators
+    , std::optional<bool> after_comma
+    , std::optional<bool> before_keyword_parens
 )
     : m_indent_style(indent_style)
     , m_indent_size(indent_size)
     , m_brace_style(brace_style)
     , m_single_line_brace_style(single_line_brace_style)
     , m_line_ending(line_ending)
+    , m_around_operators(around_operators)
+    , m_after_comma(after_comma)
+    , m_before_keyword_parens(before_keyword_parens)
 {
     if (0 == m_indent_size)
     {
@@ -159,6 +192,23 @@ try
     BraceStyle brace_style             = BraceStyle::Leave;
     BraceStyle single_line_brace_style = BraceStyle::Leave;
     LineEndingStyle line_ending        = LineEndingStyle::Keep;
+    std::optional<bool> around_operators;
+    std::optional<bool> after_comma;
+    std::optional<bool> before_keyword_parens;
+
+    if (const YAML::Node spacing = root[std::string(SPACING_SECTION)])
+    {
+        if (!spacing.IsMap())
+        {
+            throw std::runtime_error("'spacing' must be a YAML mapping");
+        }
+
+        around_operators      = parse_optional_bool(spacing[std::string(AROUND_OPERATORS_KEY)], AROUND_OPERATORS_KEY);
+        after_comma           = parse_optional_bool(spacing[std::string(AFTER_COMMA_KEY)], AFTER_COMMA_KEY);
+        before_keyword_parens = parse_optional_bool(spacing[std::string(KEYWORD_PARENS_KEY)], KEYWORD_PARENS_KEY);
+
+        warn_unknown_keys(spacing, std::string(SPACING_SECTION), {AROUND_OPERATORS_KEY, AFTER_COMMA_KEY, KEYWORD_PARENS_KEY});
+    }
 
     if (const YAML::Node line_endings = root[std::string(LINE_ENDINGS_SECTION)])
     {
@@ -259,9 +309,9 @@ try
         warn_unknown_keys(indent, std::string(INDENT_SECTION), {STYLE_KEY, SIZE_KEY});
     }
 
-    warn_unknown_keys(root, std::string{}, {INDENT_SECTION, BRACES_SECTION, LINE_ENDINGS_SECTION});
+    warn_unknown_keys(root, std::string{}, {INDENT_SECTION, BRACES_SECTION, LINE_ENDINGS_SECTION, SPACING_SECTION});
 
-    return Settings(style, size, brace_style, single_line_brace_style, line_ending);
+    return Settings(style, size, brace_style, single_line_brace_style, line_ending, around_operators, after_comma, before_keyword_parens);
 }
 catch (...)
 {

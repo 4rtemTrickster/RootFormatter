@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <cstddef>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -21,6 +22,9 @@ struct ValidSettingsCase
     BraceStyle expected_brace_style = BraceStyle::Leave;
     BraceStyle expected_single_line_style = BraceStyle::Leave;
     LineEndingStyle expected_line_ending = LineEndingStyle::Keep;
+    std::optional<bool> expected_around_operators = std::nullopt;
+    std::optional<bool> expected_after_comma = std::nullopt;
+    std::optional<bool> expected_before_keyword_parens = std::nullopt;
 };
 
 DEFINE_TEST_PARAM_PRINT_OPERATOR(ValidSettingsCase)
@@ -133,12 +137,19 @@ braces:
   single_line: attach
 line_endings:
   style: crlf
+spacing:
+  around_operators: true
+  after_comma: false
+  before_keyword_parens: true
 )"
             , IndentStyle::Tabs
             , 2
             , BraceStyle::Allman
             , BraceStyle::Attach
             , LineEndingStyle::Crlf
+            , true
+            , false
+            , true
         },
         ValidSettingsCase{
               "MaxIndentSizeAccepted"
@@ -318,6 +329,17 @@ std::vector<InvalidSettingsCase> invalid_settings_cases()
   style: [1]
 )"
         },
+        InvalidSettingsCase{
+              "NonMappingSpacingSection"
+            , R"(spacing: 4
+)"
+        },
+        InvalidSettingsCase{
+              "NonBoolSpacingValue"
+            , R"(spacing:
+  around_operators: banana
+)"
+        },
     };
 }
 
@@ -335,6 +357,9 @@ TEST_P(SettingsParseTest, ParsesDocument)
     EXPECT_EQ(settings.brace_style(), test_case.expected_brace_style);
     EXPECT_EQ(settings.single_line_brace_style(), test_case.expected_single_line_style);
     EXPECT_EQ(settings.line_ending(), test_case.expected_line_ending);
+    EXPECT_EQ(settings.around_operators(), test_case.expected_around_operators);
+    EXPECT_EQ(settings.after_comma(), test_case.expected_after_comma);
+    EXPECT_EQ(settings.before_keyword_parens(), test_case.expected_before_keyword_parens);
 }
 
 INSTANTIATE_TEST_SUITE_P(ValidDocuments, SettingsParseTest, ::testing::ValuesIn(valid_settings_cases()),
@@ -354,6 +379,9 @@ TEST_P(SettingsFileTest, ReadsAndParsesFile)
     EXPECT_EQ(settings.brace_style(), test_case.expected_brace_style);
     EXPECT_EQ(settings.single_line_brace_style(), test_case.expected_single_line_style);
     EXPECT_EQ(settings.line_ending(), test_case.expected_line_ending);
+    EXPECT_EQ(settings.around_operators(), test_case.expected_around_operators);
+    EXPECT_EQ(settings.after_comma(), test_case.expected_after_comma);
+    EXPECT_EQ(settings.before_keyword_parens(), test_case.expected_before_keyword_parens);
 }
 
 INSTANTIATE_TEST_SUITE_P(ValidFiles, SettingsFileTest, ::testing::ValuesIn(valid_settings_cases()),
@@ -405,6 +433,49 @@ TEST(SettingsLineEndingTest, DefaultIsKeep)
 TEST(SettingsLineEndingTest, UnknownKeyIsIgnored)
 {
     EXPECT_NO_THROW((void)Settings::FromString(R"(line_endings:
+  banana: 1
+)"));
+}
+
+TEST(SettingsSpacingTest, DefaultsAreKeep)
+{
+    const Settings settings{};
+
+    EXPECT_EQ(settings.around_operators(), std::nullopt);
+    EXPECT_EQ(settings.after_comma(), std::nullopt);
+    EXPECT_EQ(settings.before_keyword_parens(), std::nullopt);
+
+    const Settings parsed = Settings::FromString("");
+    EXPECT_EQ(parsed.around_operators(), std::nullopt);
+    EXPECT_EQ(parsed.after_comma(), std::nullopt);
+    EXPECT_EQ(parsed.before_keyword_parens(), std::nullopt);
+}
+
+TEST(SettingsSpacingTest, ParsesExplicitTrueAndFalse)
+{
+    const Settings settings = Settings::FromString(R"(spacing:
+  around_operators: true
+  after_comma: false
+  before_keyword_parens: true
+)");
+
+    EXPECT_EQ(settings.around_operators(), std::optional<bool>(true));
+    EXPECT_EQ(settings.after_comma(), std::optional<bool>(false));
+    EXPECT_EQ(settings.before_keyword_parens(), std::optional<bool>(true));
+}
+
+TEST(SettingsSpacingTest, ExplicitNullValueIsKeep)
+{
+    const Settings settings = Settings::FromString(R"(spacing:
+  around_operators:
+)");
+
+    EXPECT_EQ(settings.around_operators(), std::nullopt);
+}
+
+TEST(SettingsSpacingTest, UnknownKeyIsIgnored)
+{
+    EXPECT_NO_THROW((void)Settings::FromString(R"(spacing:
   banana: 1
 )"));
 }

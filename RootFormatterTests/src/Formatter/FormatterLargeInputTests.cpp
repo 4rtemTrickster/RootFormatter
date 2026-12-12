@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <boost/range/algorithm/count.hpp>
 #include <chrono>
 #include <cstddef>
 #include <string>
@@ -62,7 +63,7 @@ TEST_F(FormatterLargeInputTest, ManySingleLineBlocksAreExpandedCorrectly)
     // Каждый однострочный блок раскрыт ровно в три строки, без остатков " { ... } ".
     EXPECT_EQ(std::string::npos, output.find("{ return "));
     EXPECT_EQ(static_cast<std::size_t>(FUNCTION_COUNT) * 3,
-              static_cast<std::size_t>(std::count(output.begin(), output.end(), '\n')));
+              static_cast<std::size_t>(boost::range::count(output, '\n')));
 
     EXPECT_EQ(output, formatter.format(output));
 }

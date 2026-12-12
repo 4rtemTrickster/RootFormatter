@@ -1,7 +1,6 @@
 #include "BraceLayout.h"
 
 #include <algorithm>
-#include <boost/range/algorithm/stable_sort.hpp>
 #include <cctype>
 #include <cstdint>
 #include <optional>
@@ -12,11 +11,14 @@
 
 #include "tree_sitter/api.h"
 
+#include "TextEdits.h"
 #include "TS/NodeUtils.h"
 #include "TS/SpanSet.h"
 
 namespace
 {
+
+using Edit = TextEdits::Edit;
 
 // Типы узлов tree-sitter, у которых фигурные скобки являются частью узла.
 constexpr const char* COMPOUND_STATEMENT     = "compound_statement";
@@ -382,50 +384,6 @@ std::optional<std::size_t> chain_keyword_after(const std::string& source, const 
     return std::nullopt;
 }
 
-struct Edit
-{
-    std::size_t start = 0;
-    std::size_t end   = 0;
-    std::string text;
-};
-
-/// Применяет правки за один прямой проход по исходнику.
-/// Правки должны быть непересекающимися — коллекторы строят их по
-/// неперекрывающимся диапазонам строк.
-BraceLayout::LayoutResult apply_edits(const std::string& source, std::vector<Edit> edits)
-{
-    if (edits.empty())
-    {
-        return {source, false};
-    }
-
-    boost::range::stable_sort(edits, [](const Edit& lhs, const Edit& rhs) { return lhs.start < rhs.start; });
-
-    std::size_t inserted_bytes = 0;
-    bool inserted_newline = false;
-
-    for (const Edit& edit : edits)
-    {
-        inserted_bytes += edit.text.size();
-        inserted_newline = inserted_newline || edit.text.find('\n') != NOT_FOUND;
-    }
-
-    std::string result;
-    result.reserve(source.size() + inserted_bytes);
-
-    std::size_t cursor = 0;
-    for (const Edit& edit : edits)
-    {
-        result.append(source, cursor, edit.start - cursor);
-        result.append(edit.text);
-        cursor = edit.end;
-    }
-
-    result.append(source, cursor, std::string::npos);
-
-    return {std::move(result), inserted_newline};
-}
-
 bool is_multiline(const std::string& source, const BracePair& pair)
 {
     const std::size_t newline = source.find('\n', pair.open);
@@ -562,6 +520,7 @@ void collect_single_line_edits
     , const TSNode root
     , const std::vector<BracePair>& pairs
     , const BraceStyle style
+    , const TS::SpanSet& comment_spans
     , const TS::SpanSet& preproc_arg_spans
     , std::vector<Edit>& edits
 )
@@ -587,6 +546,17 @@ void collect_single_line_edits
         }
         else
         {
+            // Открывающая скобка на своей строке склеивается с заголовком:
+            // стиль attach обещает скобки на строке заголовка.
+            if (is_at_line_start(source, pair.open))
+            {
+                const auto previous = previous_line(source, line_start_of(source, pair.open));
+                if (previous && can_join_opening(source, *previous, comment_spans, preproc_arg_spans))
+                {
+                    edits.push_back({previous->content_end, pair.open, " "});
+                }
+            }
+
             add_chain_join_edit(source, root, preproc_arg_spans, pair.close, edits);
         }
 
@@ -612,7 +582,8 @@ LayoutResult ApplyMultilineStyle(const std::string& source_code, const TSNode ro
     std::vector<Edit> edits;
     collect_multiline_edits(source_code, root, pairs, style, comment_spans, preproc_arg_spans, edits);
 
-    return apply_edits(source_code, std::move(edits));
+    const bool inserted_newline = TextEdits::InsertsNewline(edits);
+    return {TextEdits::Apply(source_code, std::move(edits)), inserted_newline};
 }
 
 LayoutResult ApplySingleLineStyle(const std::string& source_code, const TSNode root, const BraceStyle style)
@@ -625,9 +596,10 @@ LayoutResult ApplySingleLineStyle(const std::string& source_code, const TSNode r
     collect_context_spans(root, comment_spans, preproc_arg_spans);
 
     std::vector<Edit> edits;
-    collect_single_line_edits(source_code, root, pairs, style, preproc_arg_spans, edits);
+    collect_single_line_edits(source_code, root, pairs, style, comment_spans, preproc_arg_spans, edits);
 
-    return apply_edits(source_code, std::move(edits));
+    const bool inserted_newline = TextEdits::InsertsNewline(edits);
+    return {TextEdits::Apply(source_code, std::move(edits)), inserted_newline};
 }
 
 }  // namespace BraceLayout

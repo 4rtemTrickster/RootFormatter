@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <boost/algorithm/cxx11/all_of.hpp>
+#include <boost/algorithm/cxx11/any_of.hpp>
 #include <cstdint>
 #include <exception>
 #include <limits>
@@ -16,6 +17,7 @@
 #include "BraceLayout.h"
 #include "IndentDetection.h"
 #include "LineEndings.h"
+#include "Spacing.h"
 #include "TS/NodeUtils.h"
 #include "TS/SpanSet.h"
 #include "TS/Types.h"
@@ -54,6 +56,8 @@ constexpr const char* COMMENT            = "comment";
 constexpr const char* STRING_LITERAL     = "string_literal";
 constexpr const char* RAW_STRING_LITERAL = "raw_string_literal";
 constexpr const char* CHAR_LITERAL       = "char_literal";
+constexpr const char* STRING_CONTENT     = "string_content";
+constexpr const char* RAW_STRING_CONTENT = "raw_string_content";
 constexpr const char* PREPROC_ARG        = "preproc_arg";
 
 constexpr const char* ACCESS_SPECIFIER = "access_specifier";
@@ -111,12 +115,16 @@ bool is_block_node(const std::string_view type)
 }
 
 /// Токены, содержимое которых форматтер не имеет права менять.
+/// string_content/raw_string_content встречаются отдельно только у
+/// незакрытых литералов (error recovery), но и тогда их менять нельзя.
 bool is_atomic_token(const std::string_view type)
 {
     return type == COMMENT
         || type == STRING_LITERAL
         || type == RAW_STRING_LITERAL
         || type == CHAR_LITERAL
+        || type == STRING_CONTENT
+        || type == RAW_STRING_CONTENT
         ;
 }
 
@@ -289,6 +297,13 @@ bool is_access_specifier(const TSNode leaf)
         return true;
     }
 
+    // parent-поиск нужен только для двоеточия метки доступа: ts_node_parent
+    // спускается от корня, поэтому на каждой обычной строке его не вызываем.
+    if (type != ":")
+    {
+        return false;
+    }
+
     const TSNode parent = ts_node_parent(leaf);
     return !ts_node_is_null(parent) && std::string_view(ts_node_type(parent)) == ACCESS_SPECIFIER;
 }
@@ -316,7 +331,7 @@ int count_continuation
             continue;
         }
 
-        const bool superseded_by_block = std::any_of(block_spans.spans().begin(), block_spans.spans().end(),
+        const bool superseded_by_block = boost::algorithm::any_of(block_spans.spans(),
         [&span, position](const ByteSpan& block)
         {
             return span.start < block.start && block.start < position && position < block.end;
@@ -454,14 +469,14 @@ std::string format_line
         return result;
     }
 
-    // Continuation lines of a macro body keep their original whitespace,
-    // even when they start with '#' (stringization or a nested directive).
+    // Строки продолжения тела макроса сохраняют исходные пробелы, даже если
+    // начинаются с '#' (stringization или вложенная директива).
     if (inside_preproc_arg)
     {
         return preserve_line(line);
     }
 
-    // Preprocessor directives always start at column zero.
+    // Директивы препроцессора всегда начинаются с нулевой колонки.
     if (content.front() == '#')
     {
         return std::string(content) + '\n';
@@ -585,23 +600,34 @@ std::string format_cpp
             terminator = LineEndings::OwnTerminator(line);
         }
 
-        result += LineEndings::Apply
+        std::string formatted_line = format_line
         (
-            format_line
-            (
-                  line
-                , line_start
-                , root
-                , block_spans
-                , statement_spans
-                , plain_continuation_spans
-                , block_containing_continuation_spans
-                , atomic_token_spans
-                , preproc_arg_spans
-                , settings
-            )
-            , terminator
+              line
+            , line_start
+            , root
+            , block_spans
+            , statement_spans
+            , plain_continuation_spans
+            , block_containing_continuation_spans
+            , atomic_token_spans
+            , preproc_arg_spans
+            , settings
         );
+
+        // Последняя строка без перевода строки, заканчивающаяся внутри
+        // атомарного токена (незакрытый литерал): '\n' не дописывается,
+        // иначе меняется содержимое литерала.
+        const bool unterminated_atomic_tail = line_end == source_code.size()
+                                          && !source_code.empty()
+                                          && source_code.back() != '\n'
+                                          && atomic_token_spans.count_containing(static_cast<uint32_t>(source_code.size() - 1)) > 0;
+
+        if (unterminated_atomic_tail && !formatted_line.empty() && formatted_line.back() == '\n')
+        {
+            formatted_line.pop_back();
+        }
+
+        result += LineEndings::Apply(std::move(formatted_line), terminator);
 
         if (line_end == source_code.size())
         {
@@ -691,6 +717,19 @@ try
         }
     }
 
+    // Нормализация пробелов не меняет структуру строк, поэтому выполняется
+    // после скобочных проходов и до финального парса для отступов.
+    const bool has_spacing_passes = m_settings.around_operators().has_value()
+                                 || m_settings.after_comma().has_value()
+                                 || m_settings.before_keyword_parens().has_value()
+                                 ;
+
+    if (has_spacing_passes)
+    {
+        const TS::TreePtr spacing_tree = parse_source(m_parser.get(), formatted);
+        formatted = Spacing::Apply(formatted, ts_tree_root_node(spacing_tree.get()), m_settings);
+    }
+
     // Normalize и Keep с вставленными переносами берут вид отступа из текста:
     // наиболее частый символ и размер по наиболее частому шагу роста (иначе
     // НОД ширин). Если чистых отступов нет, используются пробелы с заданным
@@ -711,6 +750,9 @@ try
             , m_settings.brace_style()
             , m_settings.single_line_brace_style()
             , m_settings.line_ending()
+            , m_settings.around_operators()
+            , m_settings.after_comma()
+            , m_settings.before_keyword_parens()
         );
     }
 

@@ -2,6 +2,7 @@ add_executable(RootFormatterTests
     src/TestEnvironment.cpp
     src/Formatter/FormatterTests.cpp
     src/Formatter/FormatterBraceStyleTests.cpp
+    src/Formatter/FormatterSpacingTests.cpp
     src/Formatter/FormatterIndentTests.cpp
     src/Formatter/FormatterLineEndingTests.cpp
     src/Formatter/FormatterSettingsTests.cpp
@@ -10,6 +11,8 @@ add_executable(RootFormatterTests
     src/Formatter/FormatterLargeInputTests.cpp
     src/FileReaderTests.cpp
     src/SettingsTests.cpp
+    src/SpanSetTests.cpp
+    src/TextEditsTests.cpp
     src/CliTests.cpp
 )
 
