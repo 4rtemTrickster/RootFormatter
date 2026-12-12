@@ -43,12 +43,12 @@ constexpr const char* INITIALIZER_LIST         = "initializer_list";
 constexpr const char* FIELD_INITIALIZER_LIST   = "field_initializer_list";
 constexpr const char* CONDITIONAL_EXPRESSION   = "conditional_expression";
 
-constexpr const char* IF_STATEMENT              = "if_statement";
-constexpr const char* FOR_STATEMENT             = "for_statement";
-constexpr const char* WHILE_STATEMENT           = "while_statement";
-constexpr const char* DO_STATEMENT              = "do_statement";
-constexpr const char* FOR_RANGE_LOOP            = "for_range_loop";
-constexpr const char* ELSE_CLAUSE               = "else_clause";
+constexpr const char* IF_STATEMENT    = "if_statement";
+constexpr const char* FOR_STATEMENT   = "for_statement";
+constexpr const char* WHILE_STATEMENT = "while_statement";
+constexpr const char* DO_STATEMENT    = "do_statement";
+constexpr const char* FOR_RANGE_LOOP  = "for_range_loop";
+constexpr const char* ELSE_CLAUSE     = "else_clause";
 
 constexpr const char* COMMENT            = "comment";
 constexpr const char* STRING_LITERAL     = "string_literal";
