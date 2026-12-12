@@ -3,6 +3,7 @@ add_executable(RootFormatterTests
     src/Formatter/FormatterTests.cpp
     src/Formatter/FormatterBraceStyleTests.cpp
     src/Formatter/FormatterIndentTests.cpp
+    src/Formatter/FormatterLineEndingTests.cpp
     src/Formatter/FormatterSettingsTests.cpp
     src/Formatter/FormatterIdempotencyTests.cpp
     src/Formatter/FormatterRobustnessTests.cpp

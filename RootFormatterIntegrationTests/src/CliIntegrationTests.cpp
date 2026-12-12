@@ -161,6 +161,21 @@ INSTANTIATE_TEST_SUITE_P(Formats, CliIntegrationFormatTest, ::testing::Values
 )",
         "int main() {\n  return 0;\n}\n",
         "int main() {\n  return 0;\n}\n"
+    },
+    FormatFileCase{
+        "CrlfLineEndings",
+        R"(line_endings:
+  style: crlf
+)",
+        "int main() {\r\n    return 0;\r\n}\r\n"
+    },
+    FormatFileCase{
+        "KeepLineEndings",
+        R"(line_endings:
+  style: keep
+)",
+        "int main() {\r\n    return 0;\r\n}\r\n",
+        "int main() {\r\nreturn 0;\r\n}\r\n"
     }
 ),
 ::testing::PrintToStringParamName());

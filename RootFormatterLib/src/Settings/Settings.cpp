@@ -17,11 +17,12 @@
 namespace
 {
 
-constexpr std::string_view INDENT_SECTION  = "indent";
-constexpr std::string_view BRACES_SECTION  = "braces";
-constexpr std::string_view STYLE_KEY       = "style";
-constexpr std::string_view SIZE_KEY        = "size";
-constexpr std::string_view SINGLE_LINE_KEY = "single_line";
+constexpr std::string_view INDENT_SECTION       = "indent";
+constexpr std::string_view BRACES_SECTION       = "braces";
+constexpr std::string_view LINE_ENDINGS_SECTION = "line_endings";
+constexpr std::string_view STYLE_KEY            = "style";
+constexpr std::string_view SIZE_KEY             = "size";
+constexpr std::string_view SINGLE_LINE_KEY      = "single_line";
 
 /// Старое имя SIZE_KEY: поддерживается только для явной ошибки миграции.
 constexpr std::string_view RENAMED_WIDTH_KEY = "width";
@@ -34,6 +35,9 @@ constexpr std::string_view NORMALIZE_STYLE = "normalize";
 constexpr std::string_view LEAVE_STYLE  = "leave";
 constexpr std::string_view ATTACH_STYLE = "attach";
 constexpr std::string_view ALLMAN_STYLE = "allman";
+
+constexpr std::string_view LF_STYLE   = "lf";
+constexpr std::string_view CRLF_STYLE = "crlf";
 
 BraceStyle parse_brace_style(const std::string& value, const std::string_view style_name)
 {
@@ -53,6 +57,31 @@ BraceStyle parse_brace_style(const std::string& value, const std::string_view st
     }
 
     throw std::runtime_error("Unknown " + std::string(style_name) + " style: " + value);
+}
+
+LineEndingStyle parse_line_ending_style(const std::string& value)
+{
+    if (std::string_view(value) == LF_STYLE)
+    {
+        return LineEndingStyle::Lf;
+    }
+
+    if (std::string_view(value) == CRLF_STYLE)
+    {
+        return LineEndingStyle::Crlf;
+    }
+
+    if (std::string_view(value) == KEEP_STYLE)
+    {
+        return LineEndingStyle::Keep;
+    }
+
+    if (std::string_view(value) == NORMALIZE_STYLE)
+    {
+        return LineEndingStyle::Normalize;
+    }
+
+    throw std::runtime_error("Unknown line endings style: " + value);
 }
 
 void warn_unknown_keys
@@ -91,11 +120,13 @@ Settings::Settings
     , std::size_t indent_size
     , BraceStyle brace_style
     , BraceStyle single_line_brace_style
+    , LineEndingStyle line_ending
 )
     : m_indent_style(indent_style)
     , m_indent_size(indent_size)
     , m_brace_style(brace_style)
     , m_single_line_brace_style(single_line_brace_style)
+    , m_line_ending(line_ending)
 {
     if (0 == m_indent_size)
     {
@@ -123,10 +154,26 @@ try
         throw std::runtime_error("Settings root must be a YAML mapping");
     }
 
-    IndentStyle style = IndentStyle::Spaces;
-    std::size_t size = Settings::DEFAULT_INDENT_SIZE;
-    BraceStyle brace_style = BraceStyle::Leave;
+    IndentStyle style                  = IndentStyle::Spaces;
+    std::size_t size                   = Settings::DEFAULT_INDENT_SIZE;
+    BraceStyle brace_style             = BraceStyle::Leave;
     BraceStyle single_line_brace_style = BraceStyle::Leave;
+    LineEndingStyle line_ending        = LineEndingStyle::Keep;
+
+    if (const YAML::Node line_endings = root[std::string(LINE_ENDINGS_SECTION)])
+    {
+        if (!line_endings.IsMap())
+        {
+            throw std::runtime_error("'line_endings' must be a YAML mapping");
+        }
+
+        if (const YAML::Node style_node = line_endings[std::string(STYLE_KEY)])
+        {
+            line_ending = parse_line_ending_style(style_node.as<std::string>());
+        }
+
+        warn_unknown_keys(line_endings, std::string(LINE_ENDINGS_SECTION), {STYLE_KEY});
+    }
 
     if (const YAML::Node braces = root[std::string(BRACES_SECTION)])
     {
@@ -212,9 +259,9 @@ try
         warn_unknown_keys(indent, std::string(INDENT_SECTION), {STYLE_KEY, SIZE_KEY});
     }
 
-    warn_unknown_keys(root, std::string{}, {INDENT_SECTION, BRACES_SECTION});
+    warn_unknown_keys(root, std::string{}, {INDENT_SECTION, BRACES_SECTION, LINE_ENDINGS_SECTION});
 
-    return Settings(style, size, brace_style, single_line_brace_style);
+    return Settings(style, size, brace_style, single_line_brace_style, line_ending);
 }
 catch (...)
 {

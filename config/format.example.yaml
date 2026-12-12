@@ -6,3 +6,5 @@ indent:
 braces:
   style: attach        # leave | attach | allman
   single_line: leave   # leave | attach | allman
+line_endings:
+  style: keep          # lf | crlf | keep | normalize

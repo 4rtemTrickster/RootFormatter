@@ -210,12 +210,9 @@ return 0;
     FormatCase{"MissingFinalNewlineIsAdded", "int x = 1;", R"(int x = 1;
 )"},
     FormatCase{
-        "CrlfLineEndingsAreNormalized",
+        "CrlfLineEndingsAreKeptByDefault",
         "int main() {\r\nreturn 0;\r\n}\r\n",
-        R"(int main() {
-    return 0;
-}
-)"
+        "int main() {\r\n    return 0;\r\n}\r\n"
     },
     FormatCase{
         "WrappedCallArgumentsGetContinuationIndent",
@@ -291,21 +288,12 @@ return 0;
     FormatCase{
           "CrlfBlankLineBecomesEmpty"
         , "int a;\r\n\r\nint b;\r\n"
-        , R"(int a;
-
-int b;
-)"
+        , "int a;\r\n\r\nint b;\r\n"
     },
     FormatCase{
         "CrlfMultilineStringContentIsPreserved",
         "int main() {\r\nconst char* s = R\"(a\r\n b\r\n)\";\r\nreturn 0;\r\n}\r\n",
-        R"CPP(int main() {
-    const char* s = R"(a
- b
-)";
-    return 0;
-}
-)CPP"
+        "int main() {\r\n    const char* s = R\"(a\r\n b\r\n)\";\r\n    return 0;\r\n}\r\n"
     },
     FormatCase{
         "MultipleClosingBracesOnOneLineAreDedentedPerLevel",

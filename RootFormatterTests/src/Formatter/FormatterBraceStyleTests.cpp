@@ -311,20 +311,13 @@ void f()
         "AllmanCrlfInput",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
         "int main() {\r\nreturn 0;\r\n}\r\n",
-        R"(int main()
-{
-    return 0;
-}
-)"
+        "int main()\r\n{\r\n    return 0;\r\n}\r\n"
     },
     FormatSettingsCase{
         "AttachCrlfInput",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
         "int main()\r\n{\r\nreturn 0;\r\n}\r\n",
-        R"(int main() {
-    return 0;
-}
-)"
+        "int main() {\r\n    return 0;\r\n}\r\n"
     },
     FormatSettingsCase{
         "AttachDoesNotJoinBraceIntoMacroContinuation",

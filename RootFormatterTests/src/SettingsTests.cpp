@@ -20,6 +20,7 @@ struct ValidSettingsCase
     std::size_t expected_size;
     BraceStyle expected_brace_style = BraceStyle::Leave;
     BraceStyle expected_single_line_style = BraceStyle::Leave;
+    LineEndingStyle expected_line_ending = LineEndingStyle::Keep;
 };
 
 DEFINE_TEST_PARAM_PRINT_OPERATOR(ValidSettingsCase)
@@ -130,11 +131,14 @@ std::vector<ValidSettingsCase> valid_settings_cases()
 braces:
   style: allman
   single_line: attach
+line_endings:
+  style: crlf
 )"
             , IndentStyle::Tabs
             , 2
             , BraceStyle::Allman
             , BraceStyle::Attach
+            , LineEndingStyle::Crlf
         },
         ValidSettingsCase{
               "MaxIndentSizeAccepted"
@@ -158,6 +162,50 @@ braces:
 )"
             , IndentStyle::Spaces
             , Settings::DEFAULT_INDENT_SIZE
+        },
+        ValidSettingsCase{
+              "LineEndingsLf"
+            , R"(line_endings:
+  style: lf
+)"
+            , IndentStyle::Spaces
+            , Settings::DEFAULT_INDENT_SIZE
+            , BraceStyle::Leave
+            , BraceStyle::Leave
+            , LineEndingStyle::Lf
+        },
+        ValidSettingsCase{
+              "LineEndingsCrlf"
+            , R"(line_endings:
+  style: crlf
+)"
+            , IndentStyle::Spaces
+            , Settings::DEFAULT_INDENT_SIZE
+            , BraceStyle::Leave
+            , BraceStyle::Leave
+            , LineEndingStyle::Crlf
+        },
+        ValidSettingsCase{
+              "LineEndingsKeep"
+            , R"(line_endings:
+  style: keep
+)"
+            , IndentStyle::Spaces
+            , Settings::DEFAULT_INDENT_SIZE
+            , BraceStyle::Leave
+            , BraceStyle::Leave
+            , LineEndingStyle::Keep
+        },
+        ValidSettingsCase{
+              "LineEndingsNormalize"
+            , R"(line_endings:
+  style: normalize
+)"
+            , IndentStyle::Spaces
+            , Settings::DEFAULT_INDENT_SIZE
+            , BraceStyle::Leave
+            , BraceStyle::Leave
+            , LineEndingStyle::Normalize
         },
     };
 }
@@ -253,6 +301,23 @@ std::vector<InvalidSettingsCase> invalid_settings_cases()
             , R"(indent: [unclosed
 )"
         },
+        InvalidSettingsCase{
+              "UnknownLineEndingStyle"
+            , R"(line_endings:
+  style: bananas
+)"
+        },
+        InvalidSettingsCase{
+              "NonMappingLineEndingsSection"
+            , R"(line_endings: 4
+)"
+        },
+        InvalidSettingsCase{
+              "NonScalarLineEndingStyle"
+            , R"(line_endings:
+  style: [1]
+)"
+        },
     };
 }
 
@@ -269,6 +334,7 @@ TEST_P(SettingsParseTest, ParsesDocument)
     EXPECT_EQ(settings.indent_size(), test_case.expected_size);
     EXPECT_EQ(settings.brace_style(), test_case.expected_brace_style);
     EXPECT_EQ(settings.single_line_brace_style(), test_case.expected_single_line_style);
+    EXPECT_EQ(settings.line_ending(), test_case.expected_line_ending);
 }
 
 INSTANTIATE_TEST_SUITE_P(ValidDocuments, SettingsParseTest, ::testing::ValuesIn(valid_settings_cases()),
@@ -287,6 +353,7 @@ TEST_P(SettingsFileTest, ReadsAndParsesFile)
     EXPECT_EQ(settings.indent_size(), test_case.expected_size);
     EXPECT_EQ(settings.brace_style(), test_case.expected_brace_style);
     EXPECT_EQ(settings.single_line_brace_style(), test_case.expected_single_line_style);
+    EXPECT_EQ(settings.line_ending(), test_case.expected_line_ending);
 }
 
 INSTANTIATE_TEST_SUITE_P(ValidFiles, SettingsFileTest, ::testing::ValuesIn(valid_settings_cases()),
@@ -327,5 +394,18 @@ TEST(SettingsConstructorTest, RejectsInvalidIndentSize)
 {
     EXPECT_THROW(Settings(IndentStyle::Spaces, 0), std::invalid_argument);
     EXPECT_THROW(Settings(IndentStyle::Spaces, Settings::MAX_INDENT_SIZE + 1), std::invalid_argument);
+}
+
+TEST(SettingsLineEndingTest, DefaultIsKeep)
+{
+    EXPECT_EQ(Settings{}.line_ending(), LineEndingStyle::Keep);
+    EXPECT_EQ(Settings::FromString("").line_ending(), LineEndingStyle::Keep);
+}
+
+TEST(SettingsLineEndingTest, UnknownKeyIsIgnored)
+{
+    EXPECT_NO_THROW((void)Settings::FromString(R"(line_endings:
+  banana: 1
+)"));
 }
 

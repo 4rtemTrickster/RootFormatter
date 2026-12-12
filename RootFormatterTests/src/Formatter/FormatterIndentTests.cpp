@@ -321,7 +321,7 @@ return 0;
         "NormalizeWithCrlf",
         Settings(IndentStyle::Normalize, 4),
         "int main() {\r\n  return 0;\r\n}\r\n",
-        "int main() {\n  return 0;\n}\n"
+        "int main() {\r\n  return 0;\r\n}\r\n"
     },
     FormatSettingsCase{
         "NormalizeIgnoresBlockCommentContinuation",
@@ -381,7 +381,7 @@ int main() {
         "KeepWithCrlfPreservesLeadingIndent",
         Settings(IndentStyle::Keep, 4),
         "int main() {\r\n\treturn 0;\r\n}\r\n",
-        "int main() {\n\treturn 0;\n}\n"
+        "int main() {\r\n\treturn 0;\r\n}\r\n"
     },
     FormatSettingsCase{
         "KeepWithMultilineCommentPreservesContent",

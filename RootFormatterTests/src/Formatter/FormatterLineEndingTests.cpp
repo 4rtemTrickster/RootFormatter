@@ -1,0 +1,115 @@
+#include <gtest/gtest.h>
+
+#include <string>
+
+#include "Formatter/FormatterTestSupport.h"
+
+class FormatterLineEndingTest : public FormatterParamTest<FormatSettingsCase> {};
+
+TEST_P(FormatterLineEndingTest, FormatsWithSettings)
+{
+    expect_formatting(GetParam().settings, GetParam().input, GetParam().expected);
+}
+
+INSTANTIATE_TEST_SUITE_P(LineEndings, FormatterLineEndingTest, ::testing::Values
+(
+    FormatSettingsCase{
+          "DefaultKeepsCrlf"
+        , Settings{}
+        , "int main() {\r\nreturn 0;\r\n}\r\n"
+        , "int main() {\r\n    return 0;\r\n}\r\n"
+    },
+    FormatSettingsCase{
+          "DefaultKeepsLf"
+        , Settings{}
+        , R"(int main() {
+return 0;
+}
+)"
+        , R"(int main() {
+    return 0;
+}
+)"
+    },
+    FormatSettingsCase{
+          "LfConvertsCrlfInput"
+        , Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Lf)
+        , "int main() {\r\nreturn 0;\r\n}\r\n"
+        , "int main() {\n    return 0;\n}\n"
+    },
+    FormatSettingsCase{
+          "CrlfConvertsLfInput"
+        , Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Crlf)
+        , "int main() {\nreturn 0;\n}\n"
+        , "int main() {\r\n    return 0;\r\n}\r\n"
+    },
+    FormatSettingsCase{
+          "LfConvertsMixedInput"
+        , Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Lf)
+        , "int a;\r\nint b;\nint c;\r\n"
+        , "int a;\nint b;\nint c;\n"
+    },
+    FormatSettingsCase{
+          "KeepPreservesMixedLineEndings"
+        , Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep)
+        , "int a;\r\nint b;\nint c;\r\n"
+        , "int a;\r\nint b;\nint c;\r\n"
+    },
+    FormatSettingsCase{
+          "NormalizeUsesMostFrequent"
+        , Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Normalize)
+        , "int a;\r\nint b;\r\nint c;\n"
+        , "int a;\r\nint b;\r\nint c;\r\n"
+    },
+    FormatSettingsCase{
+          "NormalizeUsesMostFrequentLf"
+        , Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Normalize)
+        , "int a;\nint b;\nint c;\r\n"
+        , "int a;\nint b;\nint c;\n"
+    },
+    FormatSettingsCase{
+          "NormalizeTiePrefersLf"
+        , Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Normalize)
+        , "int a;\r\nint b;\n"
+        , "int a;\nint b;\n"
+    },
+    FormatSettingsCase{
+          "KeepWithAllmanKeepsCrlf"
+        , Settings(IndentStyle::Spaces, 4, BraceStyle::Allman, BraceStyle::Leave, LineEndingStyle::Keep)
+        , "int main() {\r\nreturn 0;\r\n}\r\n"
+        , "int main()\r\n{\r\n    return 0;\r\n}\r\n"
+    },
+    FormatSettingsCase{
+          "KeepWithAttachKeepsCrlf"
+        , Settings(IndentStyle::Spaces, 4, BraceStyle::Attach, BraceStyle::Leave, LineEndingStyle::Keep)
+        , "int main()\r\n{\r\nreturn 0;\r\n}\r\n"
+        , "int main() {\r\n    return 0;\r\n}\r\n"
+    },
+    FormatSettingsCase{
+          "CrlfWithMissingFinalNewline"
+        , Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Crlf)
+        , "int x = 1;"
+        , "int x = 1;\r\n"
+    },
+    FormatSettingsCase{
+          "CrlfBlankLinesStayEmpty"
+        , Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Crlf)
+        , "int a;\n\nint b;\n"
+        , "int a;\r\n\r\nint b;\r\n"
+    },
+    FormatSettingsCase{
+          "CrlfConvertsMultilineRawString"
+        // Содержимое raw string не конвертируется: переводы строк внутри
+        // литерала остаются исходными, иначе меняется значение строки.
+        , Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Crlf)
+        , "const char* s = R\"(a\n b\n)\";\n"
+        , "const char* s = R\"(a\n b\n)\";\r\n"
+    },
+    FormatSettingsCase{
+          "KeepPreservesRawStringContentInCrlfFile"
+        , Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep)
+        , "const char* s = R\"(a\n b\n)\";\r\n"
+        , "const char* s = R\"(a\n b\n)\";\r\n"
+    }
+),
+::testing::PrintToStringParamName());

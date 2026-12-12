@@ -30,5 +30,7 @@ INSTANTIATE_TEST_SUITE_P(Values, FormatterSettingsAccessorTest, ::testing::Value
     , SettingsCase{"KeepIndent",        Settings(IndentStyle::Keep, 4)}
     , SettingsCase{"KeepSizeTwo",       Settings(IndentStyle::Keep, 2)}
     , SettingsCase{"NormalizeIndent",   Settings(IndentStyle::Normalize, 4)}
+    , SettingsCase{"CrlfLineEndings",   Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Crlf)}
+    , SettingsCase{"NormalizeLineEndings", Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Normalize)}
 ),
 ::testing::PrintToStringParamName());

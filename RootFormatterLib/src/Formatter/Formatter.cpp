@@ -15,6 +15,7 @@
 
 #include "BraceLayout.h"
 #include "IndentDetection.h"
+#include "LineEndings.h"
 #include "TS/NodeUtils.h"
 #include "TS/SpanSet.h"
 #include "TS/Types.h"
@@ -46,14 +47,14 @@ constexpr const char* IF_STATEMENT              = "if_statement";
 constexpr const char* FOR_STATEMENT             = "for_statement";
 constexpr const char* WHILE_STATEMENT           = "while_statement";
 constexpr const char* DO_STATEMENT              = "do_statement";
-constexpr const char* FOR_RANGE_LOOP           = "for_range_loop";
+constexpr const char* FOR_RANGE_LOOP            = "for_range_loop";
 constexpr const char* ELSE_CLAUSE               = "else_clause";
 
 constexpr const char* COMMENT            = "comment";
 constexpr const char* STRING_LITERAL     = "string_literal";
 constexpr const char* RAW_STRING_LITERAL = "raw_string_literal";
 constexpr const char* CHAR_LITERAL       = "char_literal";
-constexpr const char* PREPROC_ARG       = "preproc_arg";
+constexpr const char* PREPROC_ARG        = "preproc_arg";
 
 constexpr const char* ACCESS_SPECIFIER = "access_specifier";
 constexpr const char* PUBLIC           = "public";
@@ -521,7 +522,13 @@ std::string format_line
     return make_indent(indent_levels, settings) + std::string(content) + '\n';
 }
 
-std::string format_cpp(const TSNode root, const std::string& source_code, const Settings& settings)
+std::string format_cpp
+(
+      const TSNode root
+    , const std::string& source_code
+    , const Settings& settings
+    , const LineEndings::DetectedEndings& detected_endings
+)
 {
     SpanSet block_spans;
     SpanSet statement_spans;
@@ -566,18 +573,34 @@ std::string format_cpp(const TSNode root, const std::string& source_code, const 
         }
 
         const std::string_view line(source_code.data() + line_start, line_end - line_start);
-        result += format_line
+
+        std::string_view terminator = LineEndings::Terminator(line, detected_endings, settings.line_ending());
+
+        // Перевод строки внутри атомарного токена (raw string, многострочный
+        // комментарий) принадлежит его содержимому: сохраняем исходное
+        // окончание, чтобы не менять значение литерала.
+        const auto newline_position = static_cast<uint32_t>(line_start + line.size());
+        if (atomic_token_spans.count_containing(newline_position) > 0)
+        {
+            terminator = LineEndings::OwnTerminator(line);
+        }
+
+        result += LineEndings::Apply
         (
-              line
-            , line_start
-            , root
-            , block_spans
-            , statement_spans
-            , plain_continuation_spans
-            , block_containing_continuation_spans
-            , atomic_token_spans
-            , preproc_arg_spans
-            , settings
+            format_line
+            (
+                  line
+                , line_start
+                , root
+                , block_spans
+                , statement_spans
+                , plain_continuation_spans
+                , block_containing_continuation_spans
+                , atomic_token_spans
+                , preproc_arg_spans
+                , settings
+            )
+            , terminator
         );
 
         if (line_end == source_code.size())
@@ -687,12 +710,17 @@ try
             , detected ? detected->size : m_settings.indent_size()
             , m_settings.brace_style()
             , m_settings.single_line_brace_style()
+            , m_settings.line_ending()
         );
     }
 
     const TS::TreePtr tree = parse_source(m_parser.get(), formatted);
 
-    return format_cpp(ts_tree_root_node(tree.get()), formatted, effective_settings);
+    // Окончания строк считаются по исходному тексту, до brace-проходов:
+    // вставленные ими строки не должны влиять на «наиболее частый» стиль.
+    const LineEndings::DetectedEndings detected_endings = LineEndings::Detect(source_code);
+
+    return format_cpp(ts_tree_root_node(tree.get()), formatted, effective_settings, detected_endings);
 }
 catch(...)
 {

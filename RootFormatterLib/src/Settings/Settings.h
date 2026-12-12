@@ -19,6 +19,14 @@ enum class BraceStyle
     Allman,
 };
 
+enum class LineEndingStyle
+{
+    Lf,
+    Crlf,
+    Keep,
+    Normalize,
+};
+
 /// Настройки форматирования.
 /// Неизменяемый объект: настройки создаются фабриками и затем только читаются.
 class Settings final
@@ -28,9 +36,15 @@ public:
     static constexpr std::size_t MAX_INDENT_SIZE = 16;
 
     Settings() = default;
-    Settings(IndentStyle indent_style, std::size_t indent_size,
-             BraceStyle brace_style = BraceStyle::Leave,
-             BraceStyle single_line_brace_style = BraceStyle::Leave);
+
+    Settings
+    (
+          IndentStyle indent_style
+        , std::size_t indent_size
+        , BraceStyle brace_style = BraceStyle::Leave
+        , BraceStyle single_line_brace_style = BraceStyle::Leave
+        , LineEndingStyle line_ending = LineEndingStyle::Keep
+    );
 
     [[nodiscard]]
     static Settings FromString(std::string_view yaml);
@@ -46,6 +60,8 @@ public:
     BraceStyle brace_style() const noexcept { return m_brace_style; }
     [[nodiscard]]
     BraceStyle single_line_brace_style() const noexcept { return m_single_line_brace_style; }
+    [[nodiscard]]
+    LineEndingStyle line_ending() const noexcept { return m_line_ending; }
 
     bool operator == (const Settings&) const = default;
 
@@ -55,4 +71,5 @@ private:
     std::size_t m_indent_size = DEFAULT_INDENT_SIZE;
     BraceStyle m_brace_style = BraceStyle::Leave;
     BraceStyle m_single_line_brace_style = BraceStyle::Leave;
+    LineEndingStyle m_line_ending = LineEndingStyle::Keep;
 };
