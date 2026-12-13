@@ -21,6 +21,14 @@ target_include_directories(RootFormatterTests PUBLIC
     ${PROJECT_SOURCE_DIR}/TestSupport
 )
 
+# Путь к корню репозитория нужен тестам, которые читают поставляемые файлы
+# (например, config/format.example.yaml). CMake-путь приводится к прямым слешам,
+# чтобы обратные слеши Windows не стали escape-последовательностями в литерале.
+file(TO_CMAKE_PATH "${PROJECT_SOURCE_DIR}" ROOTFORMATTER_SOURCE_DIR_FOR_TEST)
+target_compile_definitions(RootFormatterTests PRIVATE
+    ROOTFORMATTER_SOURCE_DIR="${ROOTFORMATTER_SOURCE_DIR_FOR_TEST}"
+)
+
 target_link_libraries(RootFormatterTests
     GTest::gtest
     GTest::gtest_main

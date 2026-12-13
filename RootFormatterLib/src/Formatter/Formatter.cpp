@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <boost/algorithm/cxx11/all_of.hpp>
 #include <boost/algorithm/cxx11/any_of.hpp>
+#include <boost/range/algorithm/binary_search.hpp>
 #include <cstdint>
 #include <exception>
 #include <limits>
@@ -18,7 +19,6 @@
 #include "IndentDetection.h"
 #include "LineEndings.h"
 #include "Spacing.h"
-#include "TS/NodeUtils.h"
 #include "TS/SpanSet.h"
 #include "TS/Types.h"
 
@@ -105,6 +105,111 @@ TSNode child_by_field_name(const TSNode node, const char* field_name)
     const uint32_t field_name_length = static_cast<uint32_t>(std::string_view(field_name).size());
 
     return ts_node_child_by_field_name(node, field_name, field_name_length);
+}
+
+bool is_any_space(const char ch)
+{
+    return ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n';
+}
+
+/// Копия настроек с заменой стиля и размера отступа: остальные поля сохраняются.
+Settings with_indent(const Settings& settings, const IndentStyle style, const std::size_t size)
+{
+    return Settings
+    (
+          style
+        , size
+        , settings.brace_style()
+        , settings.single_line_brace_style()
+        , settings.line_ending()
+        , settings.around_operators()
+        , settings.after_comma()
+        , settings.before_keyword_parens()
+        , settings.namespace_style()
+    );
+}
+
+/// Начала строк formatted, которых не было в original: их первый токен в
+/// исходнике стоял не в начале строки. Форматтер сохраняет последовательность
+/// непробельных символов, поэтому строки выравниваются по ней, а все различия
+/// сводятся к whitespace (brace- и spacing-проходы меняют только его).
+std::vector<std::size_t> detect_inserted_line_starts
+(
+      const std::string& original
+    , const std::string& formatted
+)
+{
+    std::vector<std::size_t> inserted;
+
+    std::size_t source_cursor = 0;
+    bool source_at_line_start = true;
+
+    // Продвигает курсор исходника через пробелы; перевод строки означает
+    // начало новой строки исходника.
+    const auto skip_source_space = [&]()
+    {
+        while (source_cursor < original.size() && is_any_space(original[source_cursor]))
+        {
+            if (original[source_cursor] == '\n')
+            {
+                source_at_line_start = true;
+            }
+
+            ++source_cursor;
+        }
+    };
+
+    std::size_t line_start = 0;
+    while (line_start < formatted.size())
+    {
+        std::size_t line_end = formatted.find('\n', line_start);
+        if (line_end == std::string::npos)
+        {
+            line_end = formatted.size();
+        }
+
+        std::size_t first = line_start;
+        while (first < line_end && is_any_space(formatted[first]))
+        {
+            ++first;
+        }
+
+        if (first < line_end)
+        {
+            skip_source_space();
+
+            if (!source_at_line_start)
+            {
+                inserted.push_back(line_start);
+            }
+
+            for (std::size_t pos = first; pos < line_end; ++pos)
+            {
+                const char ch = formatted[pos];
+                if (is_any_space(ch))
+                {
+                    continue;
+                }
+
+                skip_source_space();
+
+                if (source_cursor < original.size() && original[source_cursor] == ch)
+                {
+                    ++source_cursor;
+                    source_at_line_start = false;
+                }
+            }
+        }
+
+        if (line_end == formatted.size())
+        {
+            break;
+        }
+
+        line_start = line_end + 1;
+    }
+
+    return inserted;
 }
 
 bool is_block_node(const std::string_view type)
@@ -234,6 +339,19 @@ void add_case_spans(const TSNode node, const ByteSpan span, SpanSet& block_spans
     }
 }
 
+/// Спецификаторы доступа (public:/private:/protected:) не дают телу класса
+/// лишнего уровня отступа. Собираются в SpanSet заранее: поиск узла по позиции
+/// на каждой строке спускается от корня и делает проход квадратичным.
+void collect_access_specifier_spans(const TSNode node, SpanSet& access_specifier_spans)
+{
+    const std::string_view type = ts_node_type(node);
+
+    if (type == ACCESS_SPECIFIER || type == PUBLIC || type == PRIVATE || type == PROTECTED)
+    {
+        access_specifier_spans.add({ts_node_start_byte(node), ts_node_end_byte(node)});
+    }
+}
+
 void collect_spans
 (
       const TSNode root
@@ -243,6 +361,7 @@ void collect_spans
     , SpanSet&     atomic_token_spans
     , SpanSet&     preproc_arg_spans
     , SpanSet&     namespace_spans
+    , SpanSet&     access_specifier_spans
 )
 {
     // Явный стек вместо рекурсии: глубоко вложенный вход не должен ронять процесс
@@ -287,6 +406,7 @@ void collect_spans
             namespace_spans.add(span);
         }
 
+        collect_access_specifier_spans(node, access_specifier_spans);
         collect_statement_body_spans(node, statement_spans);
 
         const uint32_t child_count = ts_node_child_count(node);
@@ -295,25 +415,6 @@ void collect_spans
             pending.push_back(ts_node_child(node, i));
         }
     }
-}
-
-bool is_access_specifier(const TSNode leaf)
-{
-    const std::string_view type = ts_node_type(leaf);
-    if (type == ACCESS_SPECIFIER || type == PUBLIC || type == PRIVATE || type == PROTECTED)
-    {
-        return true;
-    }
-
-    // parent-поиск нужен только для двоеточия метки доступа: ts_node_parent
-    // спускается от корня, поэтому на каждой обычной строке его не вызываем.
-    if (type != ":")
-    {
-        return false;
-    }
-
-    const TSNode parent = ts_node_parent(leaf);
-    return !ts_node_is_null(parent) && std::string_view(ts_node_type(parent)) == ACCESS_SPECIFIER;
 }
 
 int count_continuation
@@ -389,11 +490,40 @@ std::string preserve_line(const std::string_view line)
     return std::string(preserved) + '\n';
 }
 
+/// Последняя сохранённая строка внутри namespace: её фактический отступ и
+/// вычисленный уровень. Вставленные строки получают отступ со смещением
+/// относительно этой базы, поэтому совпадают с окружением, каким бы оно ни было.
+struct LeaveBaseline
+{
+    std::string prefix;
+    int level = 0;
+    bool valid = false;
+};
+
+/// Сдвигает базовый отступ на delta уровней (в символах заданного стиля).
+std::string shift_indent(const std::string& base, const int delta, const Settings& settings)
+{
+    const std::size_t unit = settings.indent_size();
+    const char fill = settings.indent_style() == IndentStyle::Tabs ? '\t' : ' ';
+
+    if (delta > 0)
+    {
+        return base + std::string(static_cast<std::size_t>(delta) * unit, fill);
+    }
+
+    if (delta < 0)
+    {
+        const std::size_t remove = static_cast<std::size_t>(-delta) * unit;
+        return base.size() > remove ? base.substr(0, base.size() - remove) : std::string{};
+    }
+
+    return base;
+}
+
 std::string format_line
 (
       const std::string_view line
     , const std::size_t line_offset
-    , const TSNode root
     , const SpanSet& block_spans
     , const SpanSet& statement_spans
     , const SpanSet& plain_continuation_spans
@@ -401,7 +531,11 @@ std::string format_line
     , const SpanSet& atomic_token_spans
     , const SpanSet& preproc_arg_spans
     , const SpanSet& namespace_spans
+    , const SpanSet& access_specifier_spans
+    , const std::vector<std::size_t>& inserted_line_starts
+    , LeaveBaseline& leave_baseline
     , const Settings& settings
+    , const Settings& inserted_settings
 )
 {
     const std::size_t first = line.find_first_not_of(LINE_LEADING_WHITESPACE);
@@ -457,7 +591,6 @@ std::string format_line
         return NEW_LINE;
     }
 
-    const TSNode leaf = TS::find_node_at(root, position);
     const bool inside_preproc_arg = preproc_arg_spans.count_covering(position) > 0;
 
     // Keep: отступы не пересчитываются, сохраняется исходный ведущий whitespace.
@@ -478,11 +611,54 @@ std::string format_line
         return result;
     }
 
+    // Строка создана brace-проходом: исходного отступа у неё нет, поэтому
+    // Leave не может его «сохранить» и такая строка форматируется обычно.
+    const bool inserted_line = !inserted_line_starts.empty()
+        && boost::range::binary_search(inserted_line_starts, line_offset);
+
+    const bool leave_namespace = settings.namespace_style() == NamespaceStyle::Leave
+                              && namespace_spans.count_containing(position) > 0;
+
+    const char first_char = content.front();
+
+    int depth = block_spans.count_containing(position) + statement_spans.count_covering(position);
+
+    // Отступы внутри namespace отключаются: не считаем блоки, которые находятся
+    // внутри определения namespace.
+    if (settings.namespace_style() == NamespaceStyle::NoIndent)
+    {
+        depth -= namespace_spans.count_containing(position);
+    }
+
+    int continuation = count_continuation(plain_continuation_spans, block_containing_continuation_spans, block_spans, position);
+
+    if (first_char == ')' || first_char == ']' || first_char == '}')
+    {
+        continuation = clamp_to_zero(continuation - 1);
+    }
+
+    if (access_specifier_spans.count_covering(position) > 0)
+    {
+        --depth;
+    }
+
     // Namespace Leave: не трогаем отступ в тексте, сохраняем исходный ведущий whitespace.
     // Отступ внутри блока namespace не пересчитывается.
-    if (settings.namespace_style() == NamespaceStyle::Leave
-        && namespace_spans.count_containing(position) > 0)
+    if (leave_namespace && !inserted_line)
     {
+        int preserved_depth = depth;
+        if (first_char == '}' && block_spans.ends_at(position + 1))
+        {
+            --preserved_depth;
+        }
+
+        leave_baseline =
+        {
+              std::string(line.data(), first)
+            , clamp_to_zero(preserved_depth) + continuation
+            , true
+        };
+
         std::string result;
         result.reserve(line.size());
         result.append(line.data(), first);
@@ -504,27 +680,27 @@ std::string format_line
         return std::string(content) + '\n';
     }
 
-    int depth = block_spans.count_containing(position) + statement_spans.count_covering(position);
+    // Для вставленных строк внутри namespace под Leave символ и размер отступа
+    // берутся из механизма Normalize (детекция по тексту), а не из конфигурации:
+    // остальные строки в этом режиме сохраняют исходный отступ как есть.
+    const Settings& line_settings = (leave_namespace && inserted_line) ? inserted_settings : settings;
 
-    // Отступы внутри namespace отключаются: не считаем блоки, которые находятся
-    // внутри определения namespace.
-    if (settings.namespace_style() == NamespaceStyle::NoIndent)
+    // Отступ вставленной строки внутри namespace под Leave: смещение на разницу
+    // уровней относительно последней сохранённой строки.
+    const auto make_line_prefix = [&](const int level) -> std::string
     {
-        depth -= namespace_spans.count_containing(position);
-    }
+        if (!leave_namespace)
+        {
+            return make_indent(level, line_settings);
+        }
 
-    int continuation = count_continuation(plain_continuation_spans, block_containing_continuation_spans, block_spans, position);
+        std::string prefix = leave_baseline.valid
+            ? shift_indent(leave_baseline.prefix, level - leave_baseline.level, line_settings)
+            : make_indent(level, line_settings);
 
-    const char first_char = content.front();
-    if (first_char == ')' || first_char == ']' || first_char == '}')
-    {
-        continuation = clamp_to_zero(continuation - 1);
-    }
-
-    if (is_access_specifier(leaf))
-    {
-        --depth;
-    }
+        leave_baseline = {prefix, level, true};
+        return prefix;
+    };
 
     // Строка только из закрывающих фигурных скобок (возможно, через пробелы):
     // каждую печатаем на её уровне.
@@ -550,7 +726,7 @@ std::string format_line
                 --brace_level;
             }
 
-            result += make_indent(clamp_to_zero(brace_level), settings) + CLOSING_BRACE_LINE;
+            result += make_line_prefix(clamp_to_zero(brace_level)) + CLOSING_BRACE_LINE;
         }
 
         return result;
@@ -563,7 +739,7 @@ std::string format_line
 
     const int indent_levels = clamp_to_zero(depth) + continuation;
 
-    return make_indent(indent_levels, settings) + std::string(content) + '\n';
+    return make_line_prefix(indent_levels) + std::string(content) + '\n';
 }
 
 std::string format_cpp
@@ -572,6 +748,8 @@ std::string format_cpp
     , const std::string& source_code
     , const Settings& settings
     , const LineEndings::DetectedEndings& detected_endings
+    , const std::vector<std::size_t>& inserted_line_starts
+    , const Settings& inserted_settings
 )
 {
     SpanSet block_spans;
@@ -580,12 +758,14 @@ std::string format_cpp
     SpanSet atomic_token_spans;
     SpanSet preproc_arg_spans;
     SpanSet namespace_spans;
-    collect_spans(root, block_spans, statement_spans, continuation_spans, atomic_token_spans, preproc_arg_spans, namespace_spans);
+    SpanSet access_specifier_spans;
+    collect_spans(root, block_spans, statement_spans, continuation_spans, atomic_token_spans, preproc_arg_spans, namespace_spans, access_specifier_spans);
     block_spans.finalize();
     statement_spans.finalize();
     atomic_token_spans.finalize();
     preproc_arg_spans.finalize();
     namespace_spans.finalize();
+    access_specifier_spans.finalize();
 
     // Continuation-диапазоны без вложенных блоков можно считать бинарным поиском;
     // остальные (лямбда внутри списка аргументов) требуют проверки по позиции.
@@ -608,6 +788,8 @@ std::string format_cpp
 
     std::string result;
     result.reserve(source_code.size());
+
+    LeaveBaseline leave_baseline;
 
     std::size_t line_start = 0;
     while (line_start < source_code.size())
@@ -635,7 +817,6 @@ std::string format_cpp
         (
               line
             , line_start
-            , root
             , block_spans
             , statement_spans
             , plain_continuation_spans
@@ -643,7 +824,11 @@ std::string format_cpp
             , atomic_token_spans
             , preproc_arg_spans
             , namespace_spans
+            , access_specifier_spans
+            , inserted_line_starts
+            , leave_baseline
             , settings
+            , inserted_settings
         );
 
         // Последняя строка без перевода строки, заканчивающаяся внутри
@@ -771,22 +956,32 @@ try
     const bool detect_indent = m_settings.indent_style() == IndentStyle::Normalize
                             || (m_settings.indent_style() == IndentStyle::Keep && lines_inserted);
 
+    // Тот же механизм Normalize определяет символ и размер отступа для строк,
+    // вставленных brace-проходами: у них нет исходного отступа, и под Leave
+    // они иначе остались бы в нулевой колонке.
+    std::optional<IndentDetection::DetectedIndent> detected_indent;
+    if (detect_indent || lines_inserted)
+    {
+        detected_indent = IndentDetection::Detect(source_code);
+    }
+
     if (detect_indent)
     {
-        const std::optional<IndentDetection::DetectedIndent> detected = IndentDetection::Detect(source_code);
-
-        effective_settings = Settings
+        effective_settings = with_indent
         (
-              detected ? detected->style : IndentStyle::Spaces
-            , detected ? detected->size : m_settings.indent_size()
-            , m_settings.brace_style()
-            , m_settings.single_line_brace_style()
-            , m_settings.line_ending()
-            , m_settings.around_operators()
-            , m_settings.after_comma()
-            , m_settings.before_keyword_parens()
+              m_settings
+            , detected_indent ? detected_indent->style : IndentStyle::Spaces
+            , detected_indent ? detected_indent->size : m_settings.indent_size()
         );
     }
+
+    const Settings inserted_settings = detected_indent
+        ? with_indent(m_settings, detected_indent->style, detected_indent->size)
+        : effective_settings;
+
+    const std::vector<std::size_t> inserted_line_starts = lines_inserted
+        ? detect_inserted_line_starts(source_code, formatted)
+        : std::vector<std::size_t>{};
 
     const TS::TreePtr tree = parse_source(m_parser.get(), formatted);
 
@@ -794,7 +989,7 @@ try
     // вставленные ими строки не должны влиять на «наиболее частый» стиль.
     const LineEndings::DetectedEndings detected_endings = LineEndings::Detect(source_code);
 
-    return format_cpp(ts_tree_root_node(tree.get()), formatted, effective_settings, detected_endings);
+    return format_cpp(ts_tree_root_node(tree.get()), formatted, effective_settings, detected_endings, inserted_line_starts, inserted_settings);
 }
 catch(...)
 {
@@ -821,6 +1016,9 @@ Formatter::Formatter(Settings settings)
       throw std::runtime_error("Language loading error");
     }
 
-    ts_parser_set_language(m_parser.get(), lang);
+    if (!ts_parser_set_language(m_parser.get(), lang))
+    {
+        throw std::runtime_error("Language loading error: incompatible tree-sitter ABI");
+    }
 }
 

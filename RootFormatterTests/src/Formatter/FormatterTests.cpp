@@ -542,7 +542,7 @@ if (y) {
         // Известное ограничение: при несбалансированных скобках в ветках
         // #if/#else tree-sitter восстанавливается эвристически, и первая ветка
         // остаётся без отступа. Поведение закреплено, чтобы изменения были видны.
-        "UnbalancedIfDefBranchesArePinned",
+        test_case_name("UnbalancedIfDefBranchesArePinned"),
         R"(void f() {
 #if A
 if (x) {

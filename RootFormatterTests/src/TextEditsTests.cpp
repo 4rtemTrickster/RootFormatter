@@ -46,3 +46,20 @@ TEST(TextEditsTest, InsertNewlineDetectsNewline)
     EXPECT_FALSE(TextEdits::InsertsNewline({{0, 0, " "}}));
     EXPECT_TRUE(TextEdits::InsertsNewline({{0, 0, "\n"}}));
 }
+
+TEST(TextEditsTest, ApplyWithoutEditsReturnsSource)
+{
+    const std::string source = "abc";
+
+    EXPECT_EQ(TextEdits::Apply(source, {}), source);
+}
+
+TEST(TextEditsTest, ApplyKeepsAdjacentEdits)
+{
+    const std::string source = "abc";
+
+    // Конец одной правки совпадает с началом следующей: обе применяются.
+    const std::string result = TextEdits::Apply(source, {{1, 2, "X"}, {2, 3, "Y"}});
+
+    EXPECT_EQ(result, "aXY");
+}

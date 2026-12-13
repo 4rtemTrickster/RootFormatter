@@ -514,6 +514,81 @@ for (auto g = []{ int a; return a; }(); g(); ) {}
 )"
     },
 
+    FormatSettingsCase{
+        test_case_name("CompactKeepsIncrementBoundary"),
+        spacing_settings(false),
+        R"(int x = a + +b;
+)",
+        R"(int x=a+ +b;
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("CompactKeepsDivideDerefBoundary"),
+        spacing_settings(false),
+        R"(int x = a / *b;
+)",
+        R"(int x=a/ *b;
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("CommentInGapIsNotEdited"),
+        spacing_settings(true),
+        R"(int x = 1 /*c*/ + 2;
+)",
+        R"(int x = 1 /*c*/ + 2;
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("KeywordParensForRangeFor"),
+        spacing_settings(std::nullopt, std::nullopt, true),
+        R"(void f() {
+for(int x : xs) {}
+}
+)",
+        R"(void f() {
+    for (int x : xs) {}
+}
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("OperatorsAroundEnumerator"),
+        spacing_settings(true),
+        R"(enum E { A=1 };
+)",
+        R"(enum E { A = 1 };
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("PreprocIfBodyIsFormatted"),
+        spacing_settings(true),
+        R"(#if defined(X)
+int y=a+b;
+#else
+int z=c+d;
+#endif
+int w=e+f;
+)",
+        R"(#if defined(X)
+int y = a + b;
+#else
+int z = c + d;
+#endif
+int w = e + f;
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("PreprocIfDirectiveConditionIsNotFormatted"),
+        spacing_settings(true),
+        R"(#if defined(X)&&defined(Y)
+int w=e+f;
+#endif
+)",
+        R"(#if defined(X)&&defined(Y)
+int w = e + f;
+#endif
+)"
+    },
+
     //////////////////////////////////////////////////////////////////////////
     // Ключи не заданы: keep
     //////////////////////////////////////////////////////////////////////////

@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <cstddef>
+#include <filesystem>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -399,6 +400,25 @@ std::vector<InvalidSettingsCase> invalid_settings_cases()
   NamespaceIndent: [1]
 )"
         },
+        InvalidSettingsCase{
+              "LowercaseSectionName"
+            , R"(indent:
+  style: spaces
+  size: 2
+)"
+        },
+        InvalidSettingsCase{
+              "LowercaseNestedKey"
+            , R"(Indent:
+  style: Spaces
+)"
+        },
+        InvalidSettingsCase{
+              "LowercaseRenamedWidthKey"
+            , R"(Indent:
+  width: 2
+)"
+        },
     };
 }
 
@@ -538,4 +558,23 @@ TEST(SettingsSpacingTest, UnknownKeyIsIgnored)
     EXPECT_NO_THROW((void)Settings::FromString(R"(Spacing:
   Banana: 1
 )"));
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+TEST(SettingsExampleConfigTest, ShippedExampleConfigParses)
+{
+    // Пример конфигурации должен оставаться валидным для парсера: дрейф между
+    // документацией и схемой настроек иначе остаётся незамеченным.
+    const Settings settings = Settings::FromFile(std::filesystem::path(ROOTFORMATTER_SOURCE_DIR) / "config" / "format.example.yaml");
+
+    EXPECT_EQ(settings.indent_style(), IndentStyle::Spaces);
+    EXPECT_EQ(settings.indent_size(), 4);
+    EXPECT_EQ(settings.brace_style(), BraceStyle::Attach);
+    EXPECT_EQ(settings.single_line_brace_style(), BraceStyle::Leave);
+    EXPECT_EQ(settings.line_ending(), LineEndingStyle::Keep);
+    EXPECT_EQ(settings.around_operators(), std::optional<bool>(true));
+    EXPECT_EQ(settings.after_comma(), std::optional<bool>(true));
+    EXPECT_EQ(settings.before_keyword_parens(), std::optional<bool>(true));
+    EXPECT_EQ(settings.namespace_style(), NamespaceStyle::Leave);
 }

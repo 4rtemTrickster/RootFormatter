@@ -106,9 +106,9 @@ INSTANTIATE_TEST_SUITE_P(Formats, CliIntegrationFormatTest, ::testing::Values
 (
     FormatFileCase{
         test_case_name("SpacesSizeTwo"),
-        R"(indent:
-  style: spaces
-  size: 2
+        R"(Indent:
+  Style: Spaces
+  Size: 2
 )",
         R"(int main() {
   return 0;
@@ -117,62 +117,60 @@ INSTANTIATE_TEST_SUITE_P(Formats, CliIntegrationFormatTest, ::testing::Values
     },
     FormatFileCase{
         test_case_name("TabsSizeFour"),
-        R"(indent:
-  style: tabs
-  size: 4
+        R"(Indent:
+  Style: Tabs
+  Size: 4
 )",
         "int main() {\n\t\t\t\treturn 0;\n}\n"
     },
     FormatFileCase{
         test_case_name("KeepIndent"),
-        R"(indent:
-  style: keep
+        R"(Indent:
+  Style: Keep
 )",
         "int main() {\n\t  return 0;\n}\n",
         "int main() {\n\t  return 0;\n}\n"
     },
     FormatFileCase{
         test_case_name("AllmanBraces"),
-        R"(braces:
-  style: allman
+        R"(Braces:
+  Style: Allman
 )",
         "int main()\n{\n    return 0;\n}\n"
     },
     FormatFileCase{
         test_case_name("SingleLineAttach"),
-        R"(braces:
-  single_line: attach
+        R"(Braces:
+  SingleLine: Attach
 )",
         "int main() {\n    return 0;\n}\n",
         "int main() { return 0; }\n"
     },
     FormatFileCase{
         test_case_name("SingleLineAllman"),
-        R"(braces:
-  single_line: allman
+        R"(Braces:
+  SingleLine: Allman
 )",
         "int main()\n{\n    return 0;\n}\n",
         "int main() { return 0; }\n"
     },
     FormatFileCase{
         test_case_name("NormalizeIndent"),
-        R"(indent:
-  style: normalize
+        R"(Indent:
+  Style: Normalize
 )",
         "int main() {\n  return 0;\n}\n",
         "int main() {\n  return 0;\n}\n"
     },
     FormatFileCase{
         test_case_name("CrlfLineEndings"),
-        R"(line_endings:
-  style: crlf
+        R"(LineEndings: Crlf
 )",
         "int main() {\r\n    return 0;\r\n}\r\n"
     },
     FormatFileCase{
         test_case_name("KeepLineEndings"),
-        R"(line_endings:
-  style: keep
+        R"(LineEndings: Keep
 )",
         "int main() {\r\n    return 0;\r\n}\r\n",
         "int main() {\r\nreturn 0;\r\n}\r\n"
@@ -236,7 +234,7 @@ INSTANTIATE_TEST_SUITE_P(FailingInvocations, CliIntegrationFailureTest, ::testin
     CliFailureCase{
         .name = test_case_name("InvalidSettingsContent"),
         .arguments = "",
-        .settings_yaml = "indent: [unclosed\n",
+        .settings_yaml = "Indent: [unclosed\n",
         .with_input_file = true
     }
 ),

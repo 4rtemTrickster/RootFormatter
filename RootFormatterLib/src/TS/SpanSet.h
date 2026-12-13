@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <iterator>
+#include <stdexcept>
 #include <vector>
 
 #include <boost/range/algorithm/binary_search.hpp>
@@ -26,8 +27,15 @@ class SpanSet final
 {
 public:
     /// Пустые диапазоны не добавляются: они не несут позиций и ломают подсчёт.
+    /// После finalize() границы уже отсортированы, и добавление сделало бы их
+    /// несогласованными: это ошибка использования, а не тихий неверный ответ.
     void add(const ByteSpan span)
     {
+        if (m_finalized)
+        {
+            throw std::logic_error("SpanSet::add after finalize");
+        }
+
         if (span.start >= span.end)
         {
             return;
@@ -52,6 +60,8 @@ public:
 
         boost::range::sort(m_starts);
         boost::range::sort(m_ends);
+
+        m_finalized = true;
     }
 
     /// Сколько диапазонов содержат position строго внутри (start < position < end).
@@ -91,7 +101,7 @@ public:
     [[nodiscard]]
     bool contains_start_in(const uint32_t begin, const uint32_t end) const
     {
-        if (m_starts.empty())
+        if (!m_finalized)
         {
             for (const ByteSpan& span : m_spans)
             {
@@ -115,6 +125,7 @@ private:
     std::vector<ByteSpan> m_spans;
     std::vector<uint32_t> m_starts;
     std::vector<uint32_t> m_ends;
+    bool m_finalized = false;
 };
 
 }  // namespace TS

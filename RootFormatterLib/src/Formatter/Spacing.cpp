@@ -1,8 +1,10 @@
 #include "Spacing.h"
 
 #include <cctype>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -76,6 +78,15 @@ bool is_preproc_node(const std::string_view type)
     return type.substr(0, PREPROC_PREFIX.size()) == PREPROC_PREFIX;
 }
 
+/// Контейнерные директивы (#if/#ifdef/#else/#elif...): их тело - обычный код,
+/// который форматируется. Пропускаются только строки самих директив.
+bool is_preproc_container(const std::string_view type)
+{
+    return type.starts_with("preproc_if")
+        || type.starts_with("preproc_else")
+        || type.starts_with("preproc_elif");
+}
+
 /// Токены, содержимое которых форматтер не имеет права менять.
 bool is_atomic_token(const std::string_view type)
 {
@@ -93,7 +104,50 @@ bool is_atomic_token(const std::string_view type)
 // Сбор диапазонов, которые нельзя трогать.
 //////////////////////////////////////////////////////////////////////////////
 
-void collect_skip_spans(const TSNode root, SpanSet& skip_spans)
+/// Строки директив препроцессора в [begin, end): строка с '#' в первом
+/// непробельном символе и продолжения, заканчивающиеся на '\'.
+void add_directive_line_spans
+(
+      const std::string_view source
+    , const uint32_t begin
+    , const uint32_t end
+    , SpanSet& skip_spans
+)
+{
+    std::size_t line_start = begin;
+    bool in_directive = false;
+
+    while (line_start < end)
+    {
+        std::size_t line_end = source.find('\n', line_start);
+        if (line_end == std::string_view::npos || line_end > end)
+        {
+            line_end = end;
+        }
+
+        const std::string_view line = source.substr(line_start, line_end - line_start);
+        const std::size_t first = line.find_first_not_of(" \t");
+
+        const bool directive = in_directive || (first != std::string_view::npos && line[first] == '#');
+        const bool continues = !line.empty() && line.back() == '\\';
+
+        if (directive)
+        {
+            skip_spans.add({static_cast<uint32_t>(line_start), static_cast<uint32_t>(line_end)});
+        }
+
+        in_directive = directive && continues;
+
+        if (line_end == end)
+        {
+            break;
+        }
+
+        line_start = line_end + 1;
+    }
+}
+
+void collect_skip_spans(const std::string_view source, const TSNode root, SpanSet& skip_spans)
 {
     std::vector<TSNode> pending{root};
 
@@ -109,10 +163,15 @@ void collect_skip_spans(const TSNode root, SpanSet& skip_spans)
 
         const std::string_view type = ts_node_type(node);
 
-        if (is_atomic_token(type) || is_preproc_node(type))
+        if (is_atomic_token(type) || (is_preproc_node(type) && !is_preproc_container(type)))
         {
             skip_spans.add({ts_node_start_byte(node), ts_node_end_byte(node)});
             continue;
+        }
+
+        if (is_preproc_container(type))
+        {
+            add_directive_line_spans(source, ts_node_start_byte(node), ts_node_end_byte(node), skip_spans);
         }
 
         const uint32_t child_count = ts_node_child_count(node);
@@ -330,7 +389,7 @@ void collect_comma_edits
 
         const std::string_view type = ts_node_type(node);
 
-        if (is_atomic_token(type) || is_preproc_node(type))
+        if (is_atomic_token(type) || (is_preproc_node(type) && !is_preproc_container(type)))
         {
             continue;
         }
@@ -566,7 +625,7 @@ void collect_operator_edits
 
         const std::string_view type = ts_node_type(node);
 
-        if (is_atomic_token(type) || is_preproc_node(type))
+        if (is_atomic_token(type) || (is_preproc_node(type) && !is_preproc_container(type)))
         {
             continue;
         }
@@ -681,7 +740,7 @@ void collect_keyword_paren_edits
 
         const std::string_view type = ts_node_type(node);
 
-        if (is_atomic_token(type) || is_preproc_node(type))
+        if (is_atomic_token(type) || (is_preproc_node(type) && !is_preproc_container(type)))
         {
             continue;
         }
@@ -763,7 +822,7 @@ std::string Spacing::Apply(const std::string& source_code, const TSNode root, co
     std::vector<Edit> edits;
 
     SpanSet skip_spans;
-    collect_skip_spans(root, skip_spans);
+    collect_skip_spans(source_code, root, skip_spans);
 
     if (settings.around_operators().has_value())
     {

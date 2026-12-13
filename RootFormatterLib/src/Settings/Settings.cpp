@@ -1,5 +1,7 @@
 #include "Settings.h"
 
+#include <cctype>
+#include <cstddef>
 #include <cstdint>
 #include <exception>
 #include <initializer_list>
@@ -137,6 +139,31 @@ std::optional<bool> parse_optional_bool(const YAML::Node& node, const std::strin
     }
 }
 
+bool equals_case_insensitive(const std::string_view lhs, const std::string_view rhs)
+{
+    if (lhs.size() != rhs.size())
+    {
+        return false;
+    }
+
+    for (std::size_t i = 0; i < lhs.size(); ++i)
+    {
+        const auto left  = static_cast<unsigned char>(lhs[i]);
+        const auto right = static_cast<unsigned char>(rhs[i]);
+
+        if (std::tolower(left) != std::tolower(right))
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+/// Неизвестные ключи терпимы (их можно не понимать), но ключ, отличающийся от
+/// известного только регистром, почти наверняка опечатка: молча проигнорировать
+/// его значит применить дефолты вместо настроек пользователя. Поэтому он
+/// приводит к ошибке с подсказкой.
 void warn_unknown_keys
 (
       const YAML::Node& node
@@ -147,6 +174,7 @@ void warn_unknown_keys
     for (const auto& entry : node)
     {
         const auto key = entry.first.as<std::string>();
+        const std::string full_key = section.empty() ? key : section + "." + key;
 
         bool is_known = false;
         for (const std::string_view known_key : known_keys)
@@ -156,11 +184,16 @@ void warn_unknown_keys
                 is_known = true;
                 break;
             }
+
+            if (equals_case_insensitive(key, known_key))
+            {
+                throw std::runtime_error("Unknown settings key: " + full_key + " (did you mean '" + std::string(known_key) + "'?)");
+            }
         }
 
         if (!is_known)
         {
-            LOG_WARN(std::string("Unknown settings key: ") + (section.empty() ? key : section + "." + key));
+            LOG_WARN(std::string("Unknown settings key: ") + full_key);
         }
     }
 }
@@ -325,9 +358,13 @@ try
 
         // Старый ключ width переименован в size. Явная ошибка, а не молчаливое
         // игнорирование, чтобы пользователь старых конфигов увидел сообщение.
-        if (const YAML::Node width_node = indent[std::string(RENAMED_WIDTH_KEY)])
+        // Регистр не важен: старая схема была строчной.
+        for (const auto& entry : indent)
         {
-            throw std::runtime_error("Settings key 'Indent.Width' was renamed to 'Indent.Size'");
+            if (equals_case_insensitive(entry.first.as<std::string>(), RENAMED_WIDTH_KEY))
+            {
+                throw std::runtime_error("Settings key 'Indent.Width' was renamed to 'Indent.Size'");
+            }
         }
 
         if (const YAML::Node namespace_indent_node = indent[std::string(NAMESPACE_INDENT_KEY)])

@@ -34,3 +34,27 @@ INSTANTIATE_TEST_SUITE_P(Values, FormatterSettingsAccessorTest, ::testing::Value
     , SettingsCase{test_case_name("NormalizeLineEndings"), Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Normalize)}
 ),
 ::testing::PrintToStringParamName());
+
+class FormatterPassInteractionTest : public FormatterTestBase {};
+
+TEST_F(FormatterPassInteractionTest, BraceAndSpacingPassesCompose)
+{
+    const Settings settings
+    (
+          IndentStyle::Spaces
+        , Settings::DEFAULT_INDENT_SIZE
+        , BraceStyle::Allman
+        , BraceStyle::Leave
+        , LineEndingStyle::Keep
+        , true  // AroundOperators
+    );
+
+    expect_formatting(settings, R"(void f() {
+int x=1+2;
+}
+)", R"(void f()
+{
+    int x = 1 + 2;
+}
+)");
+}

@@ -297,8 +297,8 @@ FormatCase{"NestedBlocks", "void f() {\nif (x) {\ny();\n}\n}\n", ...};
 ### Текущее состояние
 
 - **Фреймворк:** Google Test (через vcpkg)
-- **Unit-тесты:** `RootFormatterTests` — 90/90 тестов PASS (по состоянию на чистую сборку 2026-12-11)
-- **Интеграционные тесты:** `RootFormatterIntegrationTests` — 5/5 тестов PASS
+- **Unit-тесты:** `RootFormatterTests` — 373/373 тестов PASS (по состоянию на чистую сборку 2026-12-13)
+- **Интеграционные тесты:** `RootFormatterIntegrationTests` — 17/17 тестов PASS
 - **Покрытие:** unit-тесты покрывают Formatter (бракеты, отступы, интервалы, окончания строк, настройки, идемпотентность, устойчивость к большим и битым входам), FileReader, Settings, SpanSet, TextEdits, CLI
 
 ### Как запускать тесты

@@ -78,7 +78,7 @@ TEST_F(FormatterDeepNestingTest, DeeplyNestedBracesStayFastAndBounded)
 
     // Уровень отступа ограничен Formatter::MAX_INDENT_LEVELS (100), поэтому
     // строка не может быть длиннее предела отступа плюс небольшой хвост.
-    constexpr std::size_t MAX_EXPECTED_LINE_LENGTH = 100 * 4 + 8;
+    constexpr std::size_t MAX_EXPECTED_LINE_LENGTH = 100 * Settings::DEFAULT_INDENT_SIZE + 8;
 
     std::string input;
     for (int i = 0; i < DEPTH; ++i)
