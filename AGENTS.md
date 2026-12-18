@@ -1,39 +1,39 @@
-# AGENTS.md — RootFormatter
+# AGENTS.md - RootFormatter
 
-## 1. Обзор проекта
+## 1. Project Overview
 
-**RootFormatter** — форматтер исходного кода на C++, построенный на базе библиотеки **tree-sitter** для парсинга C++ кода.
+**RootFormatter** is a C++ source code formatter built on the **tree-sitter** library for parsing C++ code.
 
-- **Язык:** C++20 (MSVC, CMake, Ninja)
-- **Лицензия:** MIT (© 2025 4rtemTrickster)
-- **Ветка по умолчанию:** `dev` (tracking `origin/dev`)
-- **Язык коммитов и комментариев в коде:** английский
-- **Статус:** ядро собирается, форматирование реализовано (BraceLayout, Spacing, IndentDetection, LineEndings, TextEdits); CLI и YAML-конфигурация работают
+- **Language:** C++20 (MSVC, CMake, Ninja)
+- **License:** MIT (© 2025 4rtemTrickster)
+- **Default branch:** `dev` (tracking `origin/dev`)
+- **Language of commits and code comments:** English
+- **Status:** the core builds, formatting is implemented (BraceLayout, Spacing, IndentDetection, LineEndings, TextEdits); the CLI and YAML configuration work
 
-### Цель проекта
+### Project Goal
 
-Создать инструмент для автоматического форматирования C++ исходников с использованием синтаксического дерева (tree-sitter), а не регулярных выражений или текстового подхода.
+Build a tool for automatic formatting of C++ sources using a syntax tree (tree-sitter) rather than regular expressions or a text-based approach.
 
-## 2. Структура проекта
+## 2. Project Structure
 
 ```
 RootFormatter/
-├── AGENTS.md                 # этот файл
-├── CMakeLists.txt            # корневой CMake-проект
+├── AGENTS.md                 # this file
+├── CMakeLists.txt            # root CMake project
 ├── LICENSE.md
 ├── README.md
-├── RF.log                    # лог spdlog (уровень trace, rotating file sink)
-├── vcpkg.json                # манифест зависимостей vcpkg
-├── vcpkg/                    # git-сабмодуль vcpkg (vcpkg integrate install не требуется)
-├── vcpkg_installed/          # локальные установленные пакеты vcpkg (app-local deps)
-├── build/                    # альтернативная сборочная директория (CMakeCache зафиксирован здесь)
+├── RF.log                    # spdlog log (trace level, rotating file sink)
+├── vcpkg.json                # vcpkg dependency manifest
+├── vcpkg/                    # vcpkg git submodule (vcpkg integrate install not required)
+├── vcpkg_installed/          # locally installed vcpkg packages (app-local deps)
+├── build/                    # alternative build directory (CMakeCache is pinned here)
 ├── out/
 │   └── build/
-│       └── Debug/            # рекомендуемая сборочная директория
+│       └── Debug/            # recommended build directory
 ├── config/
-│   └── format.example.yaml   # пример YAML-конфигурации форматирования
+│   └── format.example.yaml   # example formatting YAML configuration
 ├── docs/
-│   ├── plans/                # планы и TDD-отчёты срезов разработки
+│   ├── plans/                # plans and TDD reports for development slices
 │   │   ├── basic-brace-formatting.plan.md
 │   │   ├── basic-brace-formatting.tdd.md
 │   │   ├── indent-formatting.tdd.md
@@ -41,212 +41,215 @@ RootFormatter/
 │   │   ├── normalize-indent.tdd.md
 │   │   ├── spacing.plan.md
 │   │   └── spacing.tdd.md
-│   └── DELETION_LOG.md       # лог удалённого кода и рефакторинга (2026-12-11)
-├── RootFormatter/            # CLI-утилита (исполняемый файл)
+│   └── DELETION_LOG.md       # log of deleted code and refactoring (2026-12-11)
+├── Documentation/
+│   └── ru/
+│       └── README.ru.md      # Russian translation of the README
+├── RootFormatter/            # CLI utility (executable)
 │   ├── CMakeLists.txt
 │   └── src/main.cpp
-├── RootFormatterLib/         # статическая библиотека ядра форматирования
+├── RootFormatterLib/         # static formatting core library
 │   ├── CMakeLists.txt
 │   └── src/
-│       ├── Cli/              # разбор аргументов командной строки (CommandLine)
-│       ├── FileReader/       # чтение файлов (FileReader)
-│       ├── FileWriter/       # запись файлов (FileWriter)
-│       ├── Formatter/        # ядро форматирования (Formatter, BraceLayout, Spacing,
+│       ├── Cli/              # command-line argument parsing (CommandLine)
+│       ├── FileReader/       # file reading (FileReader)
+│       ├── FileWriter/       # file writing (FileWriter)
+│       ├── Formatter/        # formatting core (Formatter, BraceLayout, Spacing,
 │       │                     IndentDetection, LineEndings, TextEdits)
-│       ├── Logger/           # логгирование spdlog (Logger, макросы LOG_*)
-│       ├── Settings/         # YAML-настройки (Settings)
-│       ├── Tools/            # утилиты (Tools::print_exceptions)
-│       └── TS/               # обёртки над tree-sitter C API (Types, NodeUtils, SpanSet)
-├── RootFormatterTests/       # unit-тесты Google Test
+│       ├── Logger/           # spdlog logging (Logger, LOG_* macros)
+│       ├── Settings/         # YAML settings (Settings)
+│       ├── Tools/            # utilities (Tools::print_exceptions)
+│       └── TS/               # wrappers over the tree-sitter C API (Types, NodeUtils, SpanSet)
+├── RootFormatterTests/       # Google Test unit tests
 │   ├── CMakeLists.txt
 │   └── src/
-│       ├── Formatter/        # тесты форматирования (бракеты, отступы, интервалы,
-│       │                     окончания строк, настройки, идемпотентность, устойчивость)
+│       ├── Formatter/        # formatting tests (braces, indentation, spacing,
+│       │                     line endings, settings, idempotency, robustness)
 │       ├── CliTests.cpp
 │       ├── FileReaderTests.cpp
 │       ├── SettingsTests.cpp
 │       ├── SpanSetTests.cpp
 │       ├── TextEditsTests.cpp
 │       └── TestEnvironment.cpp
-├── RootFormatterIntegrationTests/  # интеграционные тесты CLI
+├── RootFormatterIntegrationTests/  # CLI integration tests
 │   ├── CMakeLists.txt
 │   └── src/CliIntegrationTests.cpp
-└── TestSupport/              # вспомогательные утилиты для тестов
+└── TestSupport/              # helper utilities for tests
     ├── TestPrint.h
     └── TestUtils.h
 ```
 
-## 3. Зависимости
+## 3. Dependencies
 
-| Пакет | Источник | Назначение |
-|-------|----------|------------|
-| `boost` | vcpkg | Утилиты: Boost.ProgramOptions (`Cli/CommandLine.cpp`), Boost.Algorithm и Boost.Range (`Formatter`, `IndentDetection`, `Spacing`, `TextEdits`, `SpanSet`) |
-| `spdlog` | vcpkg | Логгирование (запись в `RF.log`, уровень trace) |
-| `gtest` | vcpkg | Unit-тесты |
-| `tree-sitter` | vcpkg | C API tree-sitter |
-| `tree-sitter-cpp` | FetchContent (github, tag v0.23.4) | Грамматика C++ для tree-sitter |
-| `yaml-cpp` | vcpkg | Парсинг YAML-конфигурации (`Settings::FromString` / `FromFile`) |
-| `unofficial-tree-sitter` | vcpkg CMake-пакет | `find_package(unofficial-tree-sitter CONFIG REQUIRED)` в корневом CMakeLists.txt |
+| Package | Source | Purpose |
+|---------|--------|---------|
+| `boost` | vcpkg | Utilities: Boost.ProgramOptions (`Cli/CommandLine.cpp`), Boost.Algorithm and Boost.Range (`Formatter`, `IndentDetection`, `Spacing`, `TextEdits`, `SpanSet`) |
+| `spdlog` | vcpkg | Logging (writes to `RF.log`, trace level) |
+| `gtest` | vcpkg | Unit tests |
+| `tree-sitter` | vcpkg | tree-sitter C API |
+| `tree-sitter-cpp` | FetchContent (GitHub, tag v0.23.4) | C++ grammar for tree-sitter |
+| `yaml-cpp` | vcpkg | YAML configuration parsing (`Settings::FromString` / `FromFile`) |
+| `unofficial-tree-sitter` | vcpkg CMake package | `find_package(unofficial-tree-sitter CONFIG REQUIRED)` in the root CMakeLists.txt |
 
-**Важно:** `tree-sitter-cpp` подтягивается через `FetchContent` напрямую из GitHub (не через vcpkg), поэтому при сборке требуется интернет-соединение в первый раз.
+**Important:** `tree-sitter-cpp` is pulled in via `FetchContent` directly from GitHub (not through vcpkg), so an internet connection is required on the first build.
 
-## 4. Инструкции по сборке
+## 4. Build Instructions
 
-### Предварительные требования
+### Prerequisites
 
 - **CMake 3.13+**
-- **Ninja** (генератор по умолчанию, зафиксирован в CMakeCache)
+- **Ninja** (default generator, pinned in CMakeCache)
 - **MSVC 14.29** (Visual Studio 2019 Enterprise, x64)
-- **vcpkg** — уже подключён как git-сабмодуль в папке `vcpkg/` (команда `vcpkg integrate install` **не требуется**)
-- Пакеты `boost`, `spdlog`, `gtest`, `tree-sitter`, `yaml-cpp` уже установлены в `vcpkg_installed/`
+- **vcpkg** - already wired in as a git submodule in `vcpkg/` (`vcpkg integrate install` is **not** required)
+- The packages `boost`, `spdlog`, `gtest`, `tree-sitter`, `yaml-cpp` are already installed in `vcpkg_installed/`
 
-### Сборка (рекомендуемый workflow)
+### Build (recommended workflow)
 
-Все команды выполняются из корня репозитория. Две поддерживаемые сборочные директории:
+All commands are run from the repository root. Two supported build directories:
 
-1. `out/build/Debug` — рекомендуемая (существующая структура).
-2. `build/` — альтернативная (там уже лежит зафиксированный `CMakeCache.txt`).
+1. `out/build/Debug` - recommended (existing structure).
+2. `build/` - alternative (a pinned `CMakeCache.txt` already lives there).
 
 ```cmd
-:: Клонирование (с сабмодулем vcpkg)
+:: Clone (with the vcpkg submodule)
 git clone --recursive https://github.com/<user>/RootFormatter.git
 cd RootFormatter
 
-:: Конфигурация CMake (из корня репозитория, build-папка — out/build/Debug)
+:: Configure CMake (from the repository root, build directory out/build/Debug)
 cmake -S . -B out/build/Debug -G Ninja -DCMAKE_BUILD_TYPE=Debug
     -DCMAKE_TOOLCHAIN_FILE=vcpkg\scripts\buildsystems\vcpkg.cmake
 
-:: Сборка всех целей
+:: Build all targets
 cmake --build out/build/Debug
 
-:: Запуск unit-тестов
+:: Run unit tests
 cd out/build/Debug\RootFormatterTests
 RootFormatterTests.exe
 
-:: Запуск интеграционных тестов
+:: Run integration tests
 cd out/build/Debug\RootFormatterIntegrationTests
 RootFormatterIntegrationTests.exe
 ```
 
-### Проверка сборки (обязательно)
+### Build Verification (mandatory)
 
-При проверке сборки всегда выполняйте **чистую сборку** — инкрементальная сборка может скрыть ошибки из устаревших артефактов:
+When verifying the build, always perform a **clean build** - an incremental build may hide errors caused by stale artifacts:
 
 ```cmd
-:: Вариант 1: флаг --clean-first
+:: Option 1: the --clean-first flag
 cmake --build out/build/Debug --clean-first
 
-:: Вариант 2: удалить сборочную директорию и переконфигурировать
+:: Option 2: delete the build directory and reconfigure
 rmdir /s /q out\build\Debug
 cmake -S . -B out/build/Debug -G Ninja -DCMAKE_BUILD_TYPE=Debug
     -DCMAKE_TOOLCHAIN_FILE=vcpkg\scripts\buildsystems\vcpkg.cmake
 cmake --build out/build/Debug
 ```
 
-### Артефакты сборки
+### Build Artifacts
 
-- `out/build/Debug/RootFormatter/RootFormatter.exe` — CLI-утилита
-- `out/build/Debug/RootFormatterLib/RootFormatterLib.lib` — статическая библиотека
-- `out/build/Debug/RootFormatterTests/RootFormatterTests.exe` — unit-тестовый раннер
-- `out/build/Debug/RootFormatterIntegrationTests/RootFormatterIntegrationTests.exe` — интеграционный тестовый раннер
-- `out/build/Debug/RootFormatter/fmtd.dll`, `spdlogd.dll` — DLL-зависимости
-- `out/build/Debug/vcpkg_installed/` — локальные установленные пакеты vcpkg (app-local deps)
+- `out/build/Debug/RootFormatter/RootFormatter.exe` - CLI utility
+- `out/build/Debug/RootFormatterLib/RootFormatterLib.lib` - static library
+- `out/build/Debug/RootFormatterTests/RootFormatterTests.exe` - unit test runner
+- `out/build/Debug/RootFormatterIntegrationTests/RootFormatterIntegrationTests.exe` - integration test runner
+- `out/build/Debug/RootFormatter/fmtd.dll`, `spdlogd.dll` - DLL dependencies
+- `out/build/Debug/vcpkg_installed/` - locally installed vcpkg packages (app-local deps)
 
-### Известные проблемы со сборкой
+### Known Build Issues
 
-1. **Линковка:** в истории коммитов есть записи "dll зло" и "Пытаюсь побороть линковку" — проблемы с линковкой DLL могут повторяться при смене инструментария.
-2. **tree-sitter-cpp:** скачивается через FetchContent из GitHub. Если нет интернета — сборка упадёт на этапе `FetchContent_Populate`.
-3. **Тесты:** `RootFormatterTests.exe` требует, чтобы DLL (`fmtd.dll`, `spdlogd.dll`) были рядом с exe — запускайте из сборочной директории, а не копируя exe в другое место.
+1. **Linking:** the commit history contains entries "dll зло" and "Пытаюсь побороть линковку" - DLL linking problems may recur when the toolchain changes.
+2. **tree-sitter-cpp:** downloaded via FetchContent from GitHub. Without internet access the build fails at the `FetchContent_Populate` step.
+3. **Tests:** `RootFormatterTests.exe` requires the DLLs (`fmtd.dll`, `spdlogd.dll`) to be next to the exe - run it from the build directory instead of copying the exe elsewhere.
 
-## 5. CLI: интерфейс командной строки
+## 5. CLI: Command-Line Interface
 
-Исполняемый файл `RootFormatter.exe` принимает следующие аргументы:
+The `RootFormatter.exe` executable accepts the following arguments:
 
-| Опция | Описание |
-|-------|----------|
-| `-h, --help` | Показать справку и выйти с кодом 0 |
-| `-v, --version` | Показать версию и выйти с кодом 0 |
-| `-s, --settings <file>` | YAML-файл настроек форматирования (необязательно) |
-| `-o, --output <file>` | Выходной файл (по умолчанию stdout) |
-| `<input>` | Входной C++ исходный файл (позиционный аргумент, обязательный) |
+| Option | Description |
+|--------|-------------|
+| `-h, --help` | Show help and exit with code 0 |
+| `-v, --version` | Show version and exit with code 0 |
+| `-s, --settings <file>` | YAML formatting settings file (optional) |
+| `-o, --output <file>` | Output file (stdout by default) |
+| `<input>` | Input C++ source file (positional argument, required) |
 
-Коды возврата: `0` — успех, `1` — ошибка (отсутствует входной файл, неверные аргументы, ошибка парсинга/форматирования, неудачная запись вывода).
+Return codes: `0` - success, `1` - error (missing input file, invalid arguments, parsing/formatting error, failed output write).
 
-Пример:
+Example:
 ```cmd
 RootFormatter --settings config/format.example.yaml -o out.cpp input.cpp
 ```
 
-Если `--settings` не передан, используются значения по умолчанию: отступ в 4 пробела, расположение скобок не меняется (`leave`), окончания строк сохраняются как в исходнике (`keep`), промежутки между токенами не меняются (keep).
+If `--settings` is not passed, defaults are used: 4-space indentation, brace placement unchanged (`leave`), line endings preserved from the source (`keep`), token spacing unchanged (keep).
 
-## 6. Настройки: YAML-конфигурация
+## 6. Settings: YAML Configuration
 
-Пример конфигурации: `config/format.example.yaml`.
+Example configuration: `config/format.example.yaml`.
 
 ```yaml
 Indent:
   Style: Spaces        # Spaces | Tabs | Keep | Normalize
   Size: 4
-  NamespaceIndent: Leave   # Leave | Indent | NoIndent — отступы внутри блоков namespace
+  NamespaceIndent: Leave   # Leave | Indent | NoIndent - indentation inside namespace blocks
 Braces:
   Style: Attach        # Leave | Attach | Allman
   SingleLine: Leave    # Leave | Attach | Allman
 LineEndings: Keep      # Lf | Crlf | Keep | Normalize
 Spacing:
-  AroundOperators: true      # true | false | отсутствует (keep)
-  AfterComma: true           # true | false | отсутствует (keep)
-  BeforeKeywordParens: true  # true | false | отсутствует (keep)
+  AroundOperators: true      # true | false | omitted (keep)
+  AfterComma: true           # true | false | omitted (keep)
+  BeforeKeywordParens: true  # true | false | omitted (keep)
 ```
 
-- `Indent.Style` — символ отступа: пробелы, табуляции, оставить как есть, или нормализовать по тексту файла.
-- `Indent.Size` — число символов на один уровень отступа (1–16; дефолт 4). При `Tabs` — `Size` табов на уровень.
-- `Indent.NamespaceIndent` — поведение отступов внутри блоков namespace: `Leave` (не трогать), `Indent` (добавить отступ), `NoIndent` (убрать отступ).
-- `Braces.Style` — расположение скобок многострочных блоков: `Leave` (не трогать), `Attach` (скобка на строке заголовка), `Allman` (скобка на отдельной строке).
-- `Braces.SingleLine` — однострочные блоки вида `header { ... }`: `Leave`, `Attach` (разбить, скобки на строке заголовка), `Allman` (разбить, `{` с переносом).
-- `LineEndings` — `Lf`, `Crlf`, `Keep` (сохранить исходное), `Normalize` (привести к наиболее частому в файле).
-- Ключи `Spacing` — три состояния: отсутствует (keep), `true` (канонический вид), `false` (обратное действие — сжатие). Меняются только горизонтальные пробелы между токенами на одной строке; содержимое строковых литералов, комментариев и препроцессорных директив не трогается.
+- `Indent.Style` - indentation character: spaces, tabs, keep as is, or normalize from the file text.
+- `Indent.Size` - number of characters per indentation level (1-16; default 4). With `Tabs` - `Size` tabs per level.
+- `Indent.NamespaceIndent` - indentation behavior inside namespace blocks: `Leave` (do not touch), `Indent` (add indentation), `NoIndent` (remove indentation).
+- `Braces.Style` - brace placement for multi-line blocks: `Leave` (do not touch), `Attach` (brace on the header line), `Allman` (brace on its own line).
+- `Braces.SingleLine` - single-line blocks of the form `header { ... }`: `Leave`, `Attach` (split, braces on the header line), `Allman` (split, `{` moved to a new line).
+- `LineEndings` - `Lf`, `Crlf`, `Keep` (preserve the source), `Normalize` (convert to the most frequent in the file).
+- `Spacing` keys - three states: omitted (keep), `true` (canonical form), `false` (reverse action - collapse). Only horizontal whitespace between tokens on the same line is changed; the contents of string literals, comments, and preprocessor directives are left untouched.
 
-Содержимое многострочных токенов (raw string, блочные комментарии) не конвертируется: переводы строк внутри них сохраняются как в исходнике.
+The contents of multi-line tokens (raw strings, block comments) are not converted: line breaks inside them are preserved as in the source.
 
-## 7. Стандарты кода (CRITICAL)
+## 7. Code Standards (CRITICAL)
 
-### Immutability (неизменяемость)
+### Immutability
 
-Создавайте новые объекты, не мутируйте существующие:
+Create new objects, do not mutate existing ones:
 
 ```cpp
-// ПРАВИЛЬНО
+// CORRECT
 auto updated = std::move(original);
 updated.name = "New";
 
-// НЕПРАВИЛЬНО
-original.name = "New";  // мутация
+// WRONG
+original.name = "New";  // mutation
 ```
 
-### Обработка ошибок
+### Error Handling
 
-- Все исключения оборачиваются через `std::throw_with_nested` (см. `Formatter.cpp`)
-- Используйте `try/catch` с понятными сообщениями
-- Не пускайте исключения в деструкторы
+- All exceptions are wrapped via `std::throw_with_nested` (see `Formatter.cpp`)
+- Use `try/catch` with clear messages
+- Never let exceptions escape from destructors
 
-### Именование
+### Naming
 
-- Классы: `PascalCase` (`Formatter`, `FileReader`, `Logger`)
-- Функции/переменные: `snake_case` (`print_exceptions`, `m_parser`, `m_logger`)
-- Пространства имён: `PascalCase` (`Logging`, `Tools`, `TS`)
-- Макросы логгирования: `LOG_*` в верхнем регистре
+- Classes: `PascalCase` (`Formatter`, `FileReader`, `Logger`)
+- Functions/variables: `snake_case` (`print_exceptions`, `m_parser`, `m_logger`)
+- Namespaces: `PascalCase` (`Logging`, `Tools`, `TS`)
+- Logging macros: `LOG_*` in uppercase
 
-### Комментарии (JavaDoc-стиль, английский язык)
+### Comments (JavaDoc style, English)
 
-- Все комментарии в коде пишутся на английском языке.
-- Пишите комментарии только там, где они действительно нужны — важные участки кода, публичный API, сложная или неочевидная логика. Не комментируйте всё подряд.
-- Для документирования классов, пространств имён, функций и публичных интерфейсов используйте JavaDoc-стиль блочных комментариев `/** ... */`.
-- В таких комментариях укажите `@brief` (краткое описание), `@param <имя>` (описание параметра), `@return` (описание результата), `@throws <исключение>` (описание) по необходимости.
-- Внутренние пояснения внутри функций оставляйте как однострочные `//` комментарии только для неочевидного кода.
-- Не дублируйте в комментариях то, что очевидно из имени переменной или функции.
+- All code comments are written in English.
+- Write comments only where they are really needed - important code sections, public API, complex or non-obvious logic. Do not comment everything.
+- To document classes, namespaces, functions, and public interfaces, use JavaDoc-style block comments `/** ... */`.
+- In such comments include `@brief` (short description), `@param <name>` (parameter description), `@return` (result description), `@throws <exception>` (description) as needed.
+- Leave internal explanations inside functions as single-line `//` comments only for non-obvious code.
+- Do not repeat in comments what is already obvious from a variable or function name.
 
 ```cpp
-// ПРАВИЛЬНО
+// CORRECT
 /**
  * @brief Formats a brace block according to the given style.
  * @param node tree-sitter parse tree node.
@@ -255,49 +258,50 @@ original.name = "New";  // мутация
  */
 void formatBraces(const TS::Node& node, const FormatSettings& settings);
 
-// НЕПРАВИЛЬНО — лишний комментарий к очевидному коду
+// WRONG - redundant comment on obvious code
 int x = 0;  // initialize x to zero
 ```
 
-### Стиль
+### Style
 
-- `#pragma once` вместо include guard
-- `final` на классах, которые не наследуются
-- Удалённые конструкторы/операторы для утилитных классов (`= delete`)
-- `[[nodiscard]]` на функциях, возвращающих важные значения
-- Комментарии `TODO(4rtemTrickster):` — отмечают Known Issues
+- `#pragma once` instead of include guards
+- `final` on classes that are not inherited from
+- Deleted constructors/operators for utility classes (`= delete`)
+- `[[nodiscard]]` on functions returning important values
+- `TODO(4rtemTrickster):` comments mark Known Issues
 
-### Алгоритмы: Boost вместо std
+### Algorithms: Boost Instead of std
 
-Для обхода диапазонов и работы с контейнерами предпочитайте алгоритмы Boost
-(`boost::algorithm::*`, `boost::range::*`) их аналогам из `<algorithm>`:
+For iterating over ranges and working with containers, prefer Boost algorithms
+(`boost::algorithm::*`, `boost::range::*`) over their `<algorithm>` counterparts:
 
 ```cpp
-// ПРАВИЛЬНО
+// CORRECT
 boost::range::sort(values);
 boost::algorithm::all_of(values, predicate);
 boost::algorithm::any_of(values, predicate);
 
-// НЕПРАВИЛЬНО
+// WRONG
 std::sort(values.begin(), values.end());
 std::all_of(values.begin(), values.end(), predicate);
 std::any_of(values.begin(), values.end(), predicate);
 ```
 
-Исключение: числовые утилиты без подходящего аналога в подключённых Boost-модулях
-(`std::gcd`, `std::min`, `std::clamp` и т.п.) остаются из std.
+Exception: numeric utilities without a suitable counterpart in the enabled Boost
+modules (`std::gcd`, `std::min`, `std::clamp`, etc.) stay with std.
 
-**Примечание:** модуль `Tools` (`Tools.cpp`) больше не содержит `print_tree()` и не использует
-`<boost/range/algorithm/replace.hpp>` — оба удалены в рефакторинге 2026-12-11 (см.
-`docs/DELETION_LOG.md`). `Tools::print_exceptions()` — единственная оставшаяся функция.
+**Note:** the `Tools` module (`Tools.cpp`) no longer contains `print_tree()` and
+no longer uses `<boost/range/algorithm/replace.hpp>` - both were removed in the
+2026-12-11 refactoring (see `docs/DELETION_LOG.md`). `Tools::print_exceptions()`
+is the only remaining function.
 
-### Тестовые данные: raw string literals
+### Test Data: Raw String Literals
 
-Строки тестовых данных, содержащие переводы строк, задаются raw string
-литералами `R"()"`, а не обычными строками с `\n`:
+Test data strings containing line breaks are written as raw string literals
+`R"()"`, not as regular strings with `\n`:
 
 ```cpp
-// ПРАВИЛЬНО
+// CORRECT
 FormatCase{"NestedBlocks", R"(void f() {
 if (x) {
 y();
@@ -305,29 +309,29 @@ y();
 }
 )", ...};
 
-// НЕПРАВИЛЬНО
+// WRONG
 FormatCase{"NestedBlocks", "void f() {\nif (x) {\ny();\n}\n}\n", ...};
 ```
 
-Исключение: кейсы, где escape-последовательность является сутью теста или
-надёжно не выражается raw string (`\r\n` для CRLF, `\t`, `\0`, строки из
-одних пробелов или с хвостовыми пробелами). В них остаётся обычный литерал.
-Если содержимое включает `)"`, используется свой разделитель, например
+Exception: cases where the escape sequence is the point of the test or cannot
+be reliably expressed as a raw string (`\r\n` for CRLF, `\t`, `\0`, strings
+consisting only of spaces or with trailing spaces). Those keep a regular
+literal. If the content includes `)"`, use a custom delimiter, e.g.
 `R"CPP(...)CPP"`.
 
-## 8. Тестирование
+## 8. Testing
 
-### Текущее состояние
+### Current State
 
-- **Фреймворк:** Google Test (через vcpkg)
-- **Unit-тесты:** `RootFormatterTests` — 373/373 тестов PASS (по состоянию на чистую сборку 2026-12-13)
-- **Интеграционные тесты:** `RootFormatterIntegrationTests` — 17/17 тестов PASS
-- **Покрытие:** unit-тесты покрывают Formatter (бракеты, отступы, интервалы, окончания строк, настройки, идемпотентность, устойчивость к большим и битым входам), FileReader, Settings, SpanSet, TextEdits, CLI
+- **Framework:** Google Test (via vcpkg)
+- **Unit tests:** `RootFormatterTests` - 373/373 tests PASS (as of a clean build on 2026-12-13)
+- **Integration tests:** `RootFormatterIntegrationTests` - 17/17 tests PASS
+- **Coverage:** unit tests cover Formatter (braces, indentation, spacing, line endings, settings, idempotency, robustness against large and malformed inputs), FileReader, Settings, SpanSet, TextEdits, CLI
 
-### Как запускать тесты
+### How to Run Tests
 
 ```cmd
-:: Из директории с тестовым exe (чтобы DLL были рядом)
+:: From the test exe directory (so the DLLs are nearby)
 cd out/build/Debug\RootFormatterTests
 RootFormatterTests.exe
 
@@ -335,18 +339,18 @@ cd out/build/Debug\RootFormatterIntegrationTests
 RootFormatterIntegrationTests.exe
 ```
 
-### Конвенции параметризованных тестов Gtest
+### Gtest Parameterized Test Conventions
 
-Все параметризованные тесты пишутся на механизмах Google Test:
+All parameterized tests are written with Google Test facilities:
 
-- Если набор тестов можно параметризовать (одинаковая логика, разные входные данные), он должен быть параметризован через `TEST_P`/`INSTANTIATE_TEST_SUITE_P` — не дублировать почти идентичные `TEST_F`/`TEST`.
-- Параметризация — через `TEST_P` и `INSTANTIATE_TEST_SUITE_P` (не через ручные циклы или макросы вне gtest).
-- Общий функционал для группы тестов — через Gtest-фикстуру (базовый класс, наследуемый от `::testing::Test` или от `FormatterTestSupport<::testing::TestWithParam<Param>>`).
-- Параметризованные тесты выводят **имя тестового кейса**, а не его порядковый номер — через `::testing::PrintToStringParamName()` в `INSTANTIATE_TEST_SUITE_P`.
-- Имя кейса задаётся через алиас `using test_case_name = std::string;` (определён в `TestSupport/TestPrint.h`), а не через `std::string` напрямую.
-- При указании имени теста в описании тестового кейса используется алиас `test_case_name("...")`, а не сырая строка `"..."`.
+- If a test suite can be parameterized (same logic, different inputs), it must be parameterized via `TEST_P`/`INSTANTIATE_TEST_SUITE_P` - do not duplicate nearly identical `TEST_F`/`TEST`.
+- Parameterization is done via `TEST_P` and `INSTANTIATE_TEST_SUITE_P` (not via manual loops or macros outside gtest).
+- Shared functionality for a group of tests goes through a Gtest fixture (a base class inheriting from `::testing::Test` or from `FormatterTestSupport<::testing::TestWithParam<Param>>`).
+- Parameterized tests print the **test case name**, not its index - via `::testing::PrintToStringParamName()` in `INSTANTIATE_TEST_SUITE_P`.
+- The case name is defined via the alias `using test_case_name = std::string;` (declared in `TestSupport/TestPrint.h`), not via `std::string` directly.
+- When specifying the test name in a test case description, use the alias `test_case_name("...")`, not a raw string `"..."`.
 
-Пример (уже используется в репозитории):
+Example (already used in the repository):
 
 ```cpp
 class FormatterBraceStyleTest : public FormatterParamTest<FormatSettingsCase> {};
@@ -367,38 +371,41 @@ INSTANTIATE_TEST_SUITE_P(BraceStyle, FormatterBraceStyleTest, ::testing::Values
 ::testing::PrintToStringParamName());
 ```
 
-## 9. Workflow разработки
+## 9. Development Workflow
 
-Разработка ведётся через TDD-планы в `docs/plans/` (по одному на срез функциональности):
+Development is driven by TDD plans in `docs/plans/` (one per feature slice):
 
-- `basic-brace-formatting.*` — базовое форматирование фигурных скобок
-- `spacing.*` — нормализация пробелов
-- `indent-formatting.*`, `line-endings.*`, `normalize-indent.*` — отступы и окончания строк
+- `basic-brace-formatting.*` - basic curly brace formatting
+- `spacing.*` - whitespace normalization
+- `indent-formatting.*`, `line-endings.*`, `normalize-indent.*` - indentation and line endings
 
-Перед внесением изменений убедитесь, что проект собирается (чистая сборка, `--clean-first`), и следуйте стандартам кода из раздела 7.
+Before making changes, make sure the project builds (clean build, `--clean-first`) and follow the code standards from section 7.
 
-## 10. Правила работы с git
+## 10. Git Rules
 
-### Коммиты
-- **Коммиты делает только человек (пользователь).** Агент не имеет права самостоятельно создавать коммиты, даже после завершения реализации или прохождения всех тестов.
-- Агент может подготовить изменения (отредактировать файлы, запустить сборку и тесты), но фиксацию в git оставляет за пользователем.
-- Перед коммитом пользователь сам проверяет `git diff`, убеждается в отсутствии секретов и запускает тесты.
+### Commits
+- **Only a human (the user) makes commits.** The agent is not allowed to create commits on its own, even after finishing an implementation or passing all tests.
+- The agent may prepare changes (edit files, run the build and tests), but leaves committing to git to the user.
+- Before committing, the user reviews `git diff`, checks for secrets, and runs the tests.
 
-## 11. Документация и логи
+## 11. Documentation and Logs
 
-- `AGENTS.md` — этот файл, инструкция для агентов и разработчиков.
-- `README.md` — краткое описание проекта, ссылка на AGENTS.md, описание CLI и настроек.
-- `config/format.example.yaml` — пример YAML-конфигурации.
-- `docs/plans/` — планы и TDD-отчёты по срезам разработки.
-- `docs/DELETION_LOG.md` — лог удалённого кода и рефакторинга (что удалено, зачем, влияние на тесты, откат).
-- `RF.log` — файл лога spdlog (уровень trace, rotating file sink, 3 файла по 1 МБ).
+- `AGENTS.md` - this file, instructions for agents and developers.
+- `README.md` - brief project description, link to AGENTS.md, CLI and settings overview.
+- `Documentation/ru/README.ru.md` - Russian translation of the README.
+- `config/format.example.yaml` - example YAML configuration.
+- `docs/plans/` - plans and TDD reports for development slices.
+- `docs/DELETION_LOG.md` - log of deleted code and refactoring (what was removed, why, impact on tests, rollback).
+- `RF.log` - spdlog log file (trace level, rotating file sink, 3 files of 1 MB each).
 
-## 11. Контакты и автор
+Public documentation is maintained in English; Russian-language documentation lives under `Documentation/ru/`.
 
-- **Автор:** 4rtemTrickster
-- **Год:** 2025
-- **Лицензия:** MIT
+## 12. Contacts and Author
+
+- **Author:** 4rtemTrickster
+- **Year:** 2025
+- **License:** MIT
 
 ---
 
-> **Примечание для агентов:** этот проект на ранней стадии разработки. Основная работа — развитие форматирования C++ кода, добавление CLI и конфигурации, покрытие тестами. Перед внесением изменений убедитесь, что проект собирается, и следуйте стандартам кода из раздела 7.
+> **Note for agents:** this project is at an early stage of development. The main work is evolving C++ formatting, adding CLI and configuration, and covering it with tests. Before making changes, make sure the project builds, and follow the code standards from section 7.

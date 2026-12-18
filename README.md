@@ -1,118 +1,120 @@
 # RootFormatter
 
-Форматтер исходного кода C++ на базе [tree-sitter](https://tree-sitter.github.io/tree-sitter/).
+A C++ source code formatter built on [tree-sitter](https://tree-sitter.github.io/tree-sitter/).
 
-## Сборка
+Russian version: [Documentation/ru/README.ru.md](Documentation/ru/README.ru.md).
 
-Инструкции по сборке и зависимости описаны в [AGENTS.md](AGENTS.md).
+## Building
 
-## Использование
+Build instructions and dependencies are described in [AGENTS.md](AGENTS.md).
+
+## Usage
 
 ```text
 RootFormatter [options] <input>
 ```
 
-| Опция | Описание |
-|-------|----------|
-| `-h, --help` | Показать справку |
-| `-v, --version` | Показать версию |
-| `-s, --settings <file>` | YAML-файл настроек форматирования |
-| `-o, --output <file>` | Выходной файл (по умолчанию stdout) |
-| `<input>` | Входной C++ файл |
+| Option | Description |
+|--------|-------------|
+| `-h, --help` | Show help |
+| `-v, --version` | Show version |
+| `-s, --settings <file>` | YAML formatting settings file |
+| `-o, --output <file>` | Output file (stdout by default) |
+| `<input>` | Input C++ file |
 
-### Настройки
+### Settings
 
-Пример конфигурации: [config/format.example.yaml](config/format.example.yaml)
+Example configuration: [config/format.example.yaml](config/format.example.yaml)
 
 ```yaml
 Indent:
   Style: Spaces        # Spaces | Tabs | Keep | Normalize
   Size: 4
-  NamespaceIndent: Leave   # Leave | Indent | NoIndent — отступы внутри блоков namespace
+  NamespaceIndent: Leave   # Leave | Indent | NoIndent - indentation inside namespace blocks
 Braces:
   Style: Attach        # Leave | Attach | Allman
   SingleLine: Leave    # Leave | Attach | Allman
 LineEndings: Keep      # Lf | Crlf | Keep | Normalize
 Spacing:
-  AroundOperators: true      # true | false | отсутствует (keep)
-  AfterComma: true           # true | false | отсутствует (keep)
-  BeforeKeywordParens: true  # true | false | отсутствует (keep)
+  AroundOperators: true      # true | false | omitted (keep)
+  AfterComma: true           # true | false | omitted (keep)
+  BeforeKeywordParens: true  # true | false | omitted (keep)
 ```
 
-`Indent.Size` задаёт число символов на один уровень отступа: `2` — это два
-пробела при `Style: Spaces` или две табуляции при `Style: Tabs`.
-`style: keep` оставляет ведущие отступы как в исходном файле (включая
-смешанные табы и пробелы). При `keep` хвостовые пробелы срезаются, пустые
-строки остаются пустыми.
+`Indent.Size` sets the number of characters per indentation level: `2` means
+two spaces with `Style: Spaces` or two tabs with `Style: Tabs`.
+`style: keep` preserves leading indentation from the source file (including
+mixed tabs and spaces). With `keep`, trailing whitespace is trimmed and empty
+lines stay empty.
 
-`style: normalize` определяет отступ по самому файлу: символ (пробелы или
-табы) выбирается по наиболее частому ведущему whitespace непустых строк,
-а размер — по наиболее частому шагу роста отступа (если шагов роста нет —
-как НОД ширин), но не больше технического предела (16 символов). Смешанные
-отступы вида `"\t  "` при определении не учитываются. Если чистых
-отступов в файле нет, используются пробелы с заданным `indent.size`.
+`style: normalize` derives indentation from the file itself: the character
+(spaces or tabs) is chosen from the most frequent leading whitespace of
+non-empty lines, and the size from the most frequent indentation step (if
+there are no steps, as the GCD of widths), but no more than a technical limit
+(16 characters). Mixed indentation such as `"\t  "` is ignored during
+detection. If the file has no clean indentation, spaces with the configured
+`indent.size` are used.
 
-`Keep` не отключает переносы скобок: если `Braces.Style` или
-`Braces.SingleLine` вставляют новые строки (перенос скобки, разбиение
-однострочного блока), вид отступа определяется по тексту так же, как при
-`Normalize` (fallback — пробелы с заданным `Indent.Size`), и файл
-переиндентируется им. Если новые строки не появляются (например, `Attach`
-только склеивает), отступы сохраняются как есть.
+`Keep` does not disable brace line breaks: if `Braces.Style` or
+`Braces.SingleLine` insert new lines (moving a brace, splitting a single-line
+block), the indentation style is derived from the text the same way as with
+`Normalize` (falling back to spaces with the configured `Indent.Size`), and
+the file is re-indented with it. If no new lines appear (for example,
+`Attach` only joins lines), indentation is left as is.
 
-Важно: при `style: tabs` размер отступа теперь тоже применяется — ранее
-всегда был один таб на уровень, теперь `size` табов на уровень (дефолт
-`size: 4` → четыре таба на уровень).
+Note: with `style: tabs` the indentation size is now applied as well - there
+used to be always one tab per level, now it is `size` tabs per level (default
+`size: 4` means four tabs per level).
 
-`Braces.Style` управляет расположением скобок многострочных конструкций,
-`Braces.SingleLine` — однострочных блоков вида `header { ... }`:
+`Braces.Style` controls brace placement for multi-line constructs,
+`Braces.SingleLine` for single-line blocks of the form `header { ... }`:
 
-| Значение | `Braces.Style` | `Braces.SingleLine` |
-|----------|----------------|----------------------|
-| `Leave` | не трогать | не трогать |
-| `Attach` | скобка на строке заголовка (`} else {`) | разбить блок, скобки на строке заголовка |
-| `Allman` | скобка на отдельной строке (`else` тоже) | разбить блок, скобка с переносом |
+| Value | `Braces.Style` | `Braces.SingleLine` |
+|-------|----------------|---------------------|
+| `Leave` | leave as is | leave as is |
+| `Attach` | brace on the header line (`} else {`) | split the block, braces on the header line |
+| `Allman` | brace on its own line (`else` too) | split the block, brace moved to a new line |
 
-`LineEndings` управляет окончаниями строк:
+`LineEndings` controls line endings:
 
-| Значение | Поведение |
-|----------|-----------|
-| `Lf` | все строки заканчиваются `\n` |
-| `Crlf` | все строки заканчиваются `\r\n` |
-| `Keep` | сохранить окончания исходника; однородный файл сохраняет свой стиль целиком, смешанный — построчно |
-| `Normalize` | привести к наиболее частому окончанию в исходнике (при ничьей — `\n`) |
+| Value | Behavior |
+|-------|----------|
+| `Lf` | every line ends with `\n` |
+| `Crlf` | every line ends with `\r\n` |
+| `Keep` | preserve the source endings; a uniform file keeps its style entirely, a mixed one is preserved line by line |
+| `Normalize` | convert to the most frequent ending in the source (`\n` on a tie) |
 
-### Пробелы (`Spacing`)
+### Spacing
 
-Каждый ключ необязателен и работает в трёх состояниях: **отсутствует** —
-ничего не менять (keep), **`true`** — привести к каноническому виду,
-**`false`** — обратное действие (сжать пробелы).
+Every key is optional and has three states: **omitted** - change nothing
+(keep), **`true`** - normalize to the canonical form, **`false`** - the reverse
+action (collapse spaces).
 
-| Ключ | `true` | `false` | Отсутствует |
-|------|--------|---------|-------------|
-| `AroundOperators` | `a + b`, `x = 1`, `x ? 1 : 2`; унарные и доступ приклеены (`-x`, `*p`, `++i`, `p->x`, `A::b`) | `a+b`, `x=1`, `x?1:2`; унарные и доступ приклеены | не трогать |
-| `AfterComma` | `f(a, b)`, `std::map<int, int>`; перед запятой пробела нет; после `;` в заголовке `for` — пробел | `f(a,b)`; `for(int i=0;i<n;++i)` | не трогать |
-| `BeforeKeywordParens` | `if (x)`, `for (...)`, `while (x)`, `switch (x)`, `catch (...)` | `if(x)`, `for(...)` | не трогать |
+| Key | `true` | `false` | Omitted |
+|-----|--------|---------|---------|
+| `AroundOperators` | `a + b`, `x = 1`, `x ? 1 : 2`; unary operators and member access stay attached (`-x`, `*p`, `++i`, `p->x`, `A::b`) | `a+b`, `x=1`, `x?1:2`; unary operators and member access stay attached | leave as is |
+| `AfterComma` | `f(a, b)`, `std::map<int, int>`; no space before the comma; a space after `;` in a `for` header | `f(a,b)`; `for(int i=0;i<n;++i)` | leave as is |
+| `BeforeKeywordParens` | `if (x)`, `for (...)`, `while (x)`, `switch (x)`, `catch (...)` | `if(x)`, `for(...)` | leave as is |
 
-Меняются только горизонтальные пробелы между токенами на одной строке:
-переводы строк не вставляются и не удаляются. Содержимое строковых
-литералов (включая raw string), символьных литералов, комментариев и
-директив препроцессора не трогается. При сжатии пробелов соседние токены не
-сливаются в другой токен (`a - -b` не станет `a--b`), а рядом с `<`/`>`
-пробел сохраняется, чтобы сравнение не превратилось в template-id
+Only horizontal whitespace between tokens on the same line is changed: line
+breaks are neither inserted nor removed. The contents of string literals
+(including raw strings), character literals, comments, and preprocessor
+directives are left untouched. When collapsing spaces, adjacent tokens do not
+merge into a different token (`a - -b` does not become `a--b`), and a space is
+kept around `<`/`>` so that a comparison does not turn into a template-id
 (`a < b > c`).
 
-Содержимое многострочных токенов (`raw string` литералы, блочные
-комментарии) не конвертируется: переводы строк внутри них сохраняются как в
-исходнике, иначе изменилось бы значение строкового литерала.
+The contents of multi-line tokens (raw string literals, block comments) are
+not converted: line breaks inside them are preserved as in the source,
+otherwise the value of a string literal would change.
 
-Если `--settings` не передан, используются значения по умолчанию: отступ в 4
-пробела, расположение скобок не меняется, окончания строк сохраняются как в
-исходнике.
+If `--settings` is not passed, defaults are used: 4-space indentation, brace
+placement unchanged, and line endings preserved from the source.
 
 ```cmd
 RootFormatter --settings config/format.example.yaml input.cpp
 ```
 
-## Лицензия
+## License
 
 MIT
