@@ -31,7 +31,7 @@
 - **CMake 3.13+**
 - **Ninja** (генератор по умолчанию, зафиксирован в CMakeCache)
 - **MSVC 14.29** (Visual Studio 2019 Enterprise, x64)
-- **vcpkg** — уже подключён как git-сабмодуль в папке `vcpkg/` (команда `vcpkg integrate install` **не требуется**)
+- **vcpkg** — уже подключён как git-сабмодуль в папке `Vendor/vcpkg/` (команда `vcpkg integrate install` **не требуется**)
 - Пакеты `boost`, `spdlog`, `gtest`, `tree-sitter` уже установлены в `vcpkg_installed/`
 
 ### Сборка (рекомендуемый workflow)
@@ -45,7 +45,7 @@ cd RootFormatter
 
 :: Конфигурация CMake (из корня репозитория, build-папка — out/build/Debug)
 cmake -S . -B out/build/Debug -G Ninja -DCMAKE_BUILD_TYPE=Debug
-    -DCMAKE_TOOLCHAIN_FILE=vcpkg\scripts\buildsystems\vcpkg.cmake
+    -DCMAKE_TOOLCHAIN_FILE=Vendor\vcpkg\scripts\buildsystems\vcpkg.cmake
 
 :: Сборка всех целей
 cmake --build out/build/Debug
@@ -66,7 +66,7 @@ cmake --build out/build/Debug --clean-first
 :: Вариант 2: удалить сборочную директорию и переконфигурировать
 rmdir /s /q out\build\Debug
 cmake -S . -B out/build/Debug -G Ninja -DCMAKE_BUILD_TYPE=Debug
-    -DCMAKE_TOOLCHAIN_FILE=vcpkg\scripts\buildsystems\vcpkg.cmake
+    -DCMAKE_TOOLCHAIN_FILE=Vendor\vcpkg\scripts\buildsystems\vcpkg.cmake
 cmake --build out/build/Debug
 ```
 
