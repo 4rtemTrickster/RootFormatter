@@ -281,3 +281,19 @@ TEST_F(CliIntegrationEdgeTest, UnwritableOutputFails)
     EXPECT_NE(0, run_root_formatter("-o " + quote(directory) + " " + quote(input.path()) + " > nul 2>&1"));
 }
 
+TEST_F(CliIntegrationEdgeTest, RuntimeDependencyIsDeployedNextToExecutable)
+{
+#ifdef ROOTFORMATTER_RUNTIME_DEPENDENCY
+    // vcpkg deploys the DLLs it installs, but tree-sitter-cpp is built from
+    // source, so the build itself must copy it next to the CLI. Without it a
+    // clean build produces a CLI that cannot start (0xC0000135).
+    const std::filesystem::path executable(ROOTFORMATTER_EXE_PATH);
+    const std::filesystem::path dependency = executable.parent_path() / ROOTFORMATTER_RUNTIME_DEPENDENCY;
+
+    EXPECT_TRUE(std::filesystem::exists(dependency))
+        << "Missing runtime dependency next to the CLI: " << dependency;
+#else
+    GTEST_SKIP() << "tree-sitter-cpp is not a shared library; nothing to deploy";
+#endif
+}
+

@@ -13,3 +13,5 @@ target_link_libraries(RootFormatter PUBLIC
 target_compile_definitions(RootFormatter PRIVATE
     ROOTFORMATTER_VERSION="${PROJECT_VERSION}"
 )
+
+rootformatter_deploy_runtime_dependencies(RootFormatter tree-sitter-cpp)

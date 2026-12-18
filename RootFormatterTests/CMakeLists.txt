@@ -35,3 +35,5 @@ target_link_libraries(RootFormatterTests
     GTest::gtest_main
     RootFormatterLib
 )
+
+rootformatter_deploy_runtime_dependencies(RootFormatterTests tree-sitter-cpp)
