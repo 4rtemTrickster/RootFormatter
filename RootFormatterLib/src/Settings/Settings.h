@@ -29,6 +29,16 @@ enum class LineEndingStyle
 };
 
 /**
+ * @brief Handling of the final line break at the end of file.
+ */
+enum class FinalNewlineStyle
+{
+    Keep,   // leave the end of file as is
+    Add,    // end the file with exactly one line break
+    Remove, // end the file without a line break
+};
+
+/**
  * @brief Indentation behavior inside namespace blocks.
  */
 enum class NamespaceStyle
@@ -61,6 +71,7 @@ public:
         , std::optional<bool> after_comma = std::nullopt
         , std::optional<bool> before_keyword_parens = std::nullopt
         , NamespaceStyle namespace_style = NamespaceStyle::Leave
+        , FinalNewlineStyle final_newline = FinalNewlineStyle::Keep
     );
 
     [[nodiscard]]
@@ -108,6 +119,13 @@ public:
     [[nodiscard]]
     NamespaceStyle namespace_style() const noexcept { return m_namespace_style; }
 
+    /**
+     * @brief Handling of the final line break at the end of file.
+     * @return Final newline style.
+     */
+    [[nodiscard]]
+    FinalNewlineStyle final_newline() const noexcept { return m_final_newline; }
+
     bool operator == (const Settings&) const = default;
 
 private:
@@ -121,4 +139,5 @@ private:
     std::optional<bool> m_after_comma;
     std::optional<bool> m_before_keyword_parens;
     NamespaceStyle m_namespace_style = NamespaceStyle::Leave;
+    FinalNewlineStyle m_final_newline = FinalNewlineStyle::Keep;
 };

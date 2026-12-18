@@ -8,6 +8,7 @@ Braces:
   Style: Attach        # Leave | Attach | Allman
   SingleLine: Leave    # Leave | Attach | Allman
 LineEndings: Keep      # Lf | Crlf | Keep | Normalize
+FinalNewline: Keep     # Keep | Add | Remove - end of file handling
 Spacing:
   AroundOperators: true      # true | false | absent (keep)
   AfterComma: true           # true | false | absent (keep)

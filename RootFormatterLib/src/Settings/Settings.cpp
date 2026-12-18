@@ -22,6 +22,7 @@ namespace
 constexpr std::string_view INDENT_SECTION       = "Indent";
 constexpr std::string_view BRACES_SECTION       = "Braces";
 constexpr std::string_view LINE_ENDINGS_SECTION = "LineEndings";
+constexpr std::string_view FINAL_NEWLINE_KEY    = "FinalNewline";
 constexpr std::string_view SPACING_SECTION      = "Spacing";
 constexpr std::string_view STYLE_KEY            = "Style";
 constexpr std::string_view SIZE_KEY             = "Size";
@@ -50,6 +51,9 @@ constexpr std::string_view NAMESPACE_INDENT_NO_INDENT_STYLE = "NoIndent";
 
 constexpr std::string_view LF_STYLE   = "Lf";
 constexpr std::string_view CRLF_STYLE = "Crlf";
+
+constexpr std::string_view ADD_STYLE    = "Add";
+constexpr std::string_view REMOVE_STYLE = "Remove";
 
 BraceStyle parse_brace_style(const std::string& value, const std::string_view style_name)
 {
@@ -114,6 +118,26 @@ NamespaceStyle parse_namespace_style(const std::string& value)
     }
 
     throw std::runtime_error("Unknown namespace style: " + value);
+}
+
+FinalNewlineStyle parse_final_newline_style(const std::string& value)
+{
+    if (std::string_view(value) == KEEP_STYLE)
+    {
+        return FinalNewlineStyle::Keep;
+    }
+
+    if (std::string_view(value) == ADD_STYLE)
+    {
+        return FinalNewlineStyle::Add;
+    }
+
+    if (std::string_view(value) == REMOVE_STYLE)
+    {
+        return FinalNewlineStyle::Remove;
+    }
+
+    throw std::runtime_error("Unknown final newline style: " + value);
 }
 
 // Spacing key value: absence or explicit null mean keep (nullopt).
@@ -211,6 +235,7 @@ Settings::Settings
     , std::optional<bool> after_comma
     , std::optional<bool> before_keyword_parens
     , NamespaceStyle namespace_style
+    , FinalNewlineStyle final_newline
 )
     : m_indent_style(indent_style)
     , m_indent_size(indent_size)
@@ -221,6 +246,7 @@ Settings::Settings
     , m_after_comma(after_comma)
     , m_before_keyword_parens(before_keyword_parens)
     , m_namespace_style(namespace_style)
+    , m_final_newline(final_newline)
 {
     if (0 == m_indent_size)
     {
@@ -257,6 +283,7 @@ try
     std::optional<bool> after_comma;
     std::optional<bool> before_keyword_parens;
     NamespaceStyle namespace_style     = NamespaceStyle::Leave;
+    FinalNewlineStyle final_newline    = FinalNewlineStyle::Keep;
 
     if (const YAML::Node spacing = root[std::string(SPACING_SECTION)])
     {
@@ -280,6 +307,16 @@ try
         }
 
         line_ending = parse_line_ending_style(line_endings_node.as<std::string>());
+    }
+
+    if (const YAML::Node final_newline_node = root[std::string(FINAL_NEWLINE_KEY)])
+    {
+        if (!final_newline_node.IsScalar())
+        {
+            throw std::runtime_error("'finalnewline' must be a scalar");
+        }
+
+        final_newline = parse_final_newline_style(final_newline_node.as<std::string>());
     }
 
     if (const YAML::Node braces = root[std::string(BRACES_SECTION)])
@@ -375,9 +412,9 @@ try
         warn_unknown_keys(indent, std::string(INDENT_SECTION), {STYLE_KEY, SIZE_KEY, NAMESPACE_INDENT_KEY});
     }
 
-    warn_unknown_keys(root, std::string{}, {INDENT_SECTION, BRACES_SECTION, LINE_ENDINGS_SECTION, SPACING_SECTION});
+    warn_unknown_keys(root, std::string{}, {INDENT_SECTION, BRACES_SECTION, LINE_ENDINGS_SECTION, FINAL_NEWLINE_KEY, SPACING_SECTION});
 
-    return Settings(style, size, brace_style, single_line_brace_style, line_ending, around_operators, after_comma, before_keyword_parens, namespace_style);
+    return Settings(style, size, brace_style, single_line_brace_style, line_ending, around_operators, after_comma, before_keyword_parens, namespace_style, final_newline);
 }
 catch (...)
 {

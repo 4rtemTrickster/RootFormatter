@@ -27,6 +27,7 @@ struct ValidSettingsCase
     std::optional<bool> expected_after_comma = std::nullopt;
     std::optional<bool> expected_before_keyword_parens = std::nullopt;
     NamespaceStyle expected_namespace_style = NamespaceStyle::Leave;
+    FinalNewlineStyle expected_final_newline = FinalNewlineStyle::Keep;
 };
 
 DEFINE_TEST_PARAM_PRINT_OPERATOR(ValidSettingsCase)
@@ -138,6 +139,7 @@ Braces:
   Style: Allman
   SingleLine: Attach
 LineEndings: Crlf
+FinalNewline: Remove
 Spacing:
   AroundOperators: true
   AfterComma: false
@@ -151,6 +153,8 @@ Spacing:
             , true
             , false
             , true
+            , NamespaceStyle::Leave
+            , FinalNewlineStyle::Remove
         },
         ValidSettingsCase{
               "MaxIndentSizeAccepted"
@@ -259,6 +263,51 @@ Spacing:
             , std::nullopt
             , std::nullopt
             , NamespaceStyle::NoIndent
+        },
+        ValidSettingsCase{
+              "FinalNewlineAdd"
+            , R"(FinalNewline: Add
+)"
+            , IndentStyle::Spaces
+            , Settings::DEFAULT_INDENT_SIZE
+            , BraceStyle::Leave
+            , BraceStyle::Leave
+            , LineEndingStyle::Keep
+            , std::nullopt
+            , std::nullopt
+            , std::nullopt
+            , NamespaceStyle::Leave
+            , FinalNewlineStyle::Add
+        },
+        ValidSettingsCase{
+              "FinalNewlineRemove"
+            , R"(FinalNewline: Remove
+)"
+            , IndentStyle::Spaces
+            , Settings::DEFAULT_INDENT_SIZE
+            , BraceStyle::Leave
+            , BraceStyle::Leave
+            , LineEndingStyle::Keep
+            , std::nullopt
+            , std::nullopt
+            , std::nullopt
+            , NamespaceStyle::Leave
+            , FinalNewlineStyle::Remove
+        },
+        ValidSettingsCase{
+              "FinalNewlineKeep"
+            , R"(FinalNewline: Keep
+)"
+            , IndentStyle::Spaces
+            , Settings::DEFAULT_INDENT_SIZE
+            , BraceStyle::Leave
+            , BraceStyle::Leave
+            , LineEndingStyle::Keep
+            , std::nullopt
+            , std::nullopt
+            , std::nullopt
+            , NamespaceStyle::Leave
+            , FinalNewlineStyle::Keep
         },
         ValidSettingsCase{
               "NamespaceIndentUnknownKeyIgnored"
@@ -378,6 +427,16 @@ std::vector<InvalidSettingsCase> invalid_settings_cases()
 )"
         },
         InvalidSettingsCase{
+              "UnknownFinalNewlineStyle"
+            , R"(FinalNewline: Bananas
+)"
+        },
+        InvalidSettingsCase{
+              "NonStringFinalNewlineStyle"
+            , R"(FinalNewline: 4
+)"
+        },
+        InvalidSettingsCase{
               "NonMappingSpacingSection"
             , R"(Spacing: 4
 )"
@@ -440,6 +499,7 @@ TEST_P(SettingsParseTest, ParsesDocument)
     EXPECT_EQ(settings.after_comma(), test_case.expected_after_comma);
     EXPECT_EQ(settings.before_keyword_parens(), test_case.expected_before_keyword_parens);
     EXPECT_EQ(settings.namespace_style(), test_case.expected_namespace_style);
+    EXPECT_EQ(settings.final_newline(), test_case.expected_final_newline);
 }
 
 INSTANTIATE_TEST_SUITE_P(ValidDocuments, SettingsParseTest, ::testing::ValuesIn(valid_settings_cases()),
@@ -463,6 +523,7 @@ TEST_P(SettingsFileTest, ReadsAndParsesFile)
     EXPECT_EQ(settings.after_comma(), test_case.expected_after_comma);
     EXPECT_EQ(settings.before_keyword_parens(), test_case.expected_before_keyword_parens);
     EXPECT_EQ(settings.namespace_style(), test_case.expected_namespace_style);
+    EXPECT_EQ(settings.final_newline(), test_case.expected_final_newline);
 }
 
 INSTANTIATE_TEST_SUITE_P(ValidFiles, SettingsFileTest, ::testing::ValuesIn(valid_settings_cases()),
@@ -515,6 +576,12 @@ TEST(SettingsLineEndingTest, UnknownKeyIsIgnored)
 {
     EXPECT_NO_THROW((void)Settings::FromString(R"(Banana: 1
 )"));
+}
+
+TEST(SettingsFinalNewlineTest, DefaultIsKeep)
+{
+    EXPECT_EQ(Settings{}.final_newline(), FinalNewlineStyle::Keep);
+    EXPECT_EQ(Settings::FromString("").final_newline(), FinalNewlineStyle::Keep);
 }
 
 TEST(SettingsSpacingTest, DefaultsAreKeep)
@@ -577,4 +644,5 @@ TEST(SettingsExampleConfigTest, ShippedExampleConfigParses)
     EXPECT_EQ(settings.after_comma(), std::optional<bool>(true));
     EXPECT_EQ(settings.before_keyword_parens(), std::optional<bool>(true));
     EXPECT_EQ(settings.namespace_style(), NamespaceStyle::Leave);
+    EXPECT_EQ(settings.final_newline(), FinalNewlineStyle::Keep);
 }

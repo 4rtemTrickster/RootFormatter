@@ -29,6 +29,8 @@ add_library(RootFormatterLib STATIC
     src/Formatter/IndentDetection.cpp
     src/Formatter/LineEndings.h
     src/Formatter/LineEndings.cpp
+    src/Formatter/EndOfFile.h
+    src/Formatter/EndOfFile.cpp
 
     src/Settings/Settings.h
     src/Settings/Settings.cpp

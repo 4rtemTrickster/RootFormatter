@@ -55,7 +55,7 @@ RootFormatter/
 │       ├── FileReader/       # file reading (FileReader)
 │       ├── FileWriter/       # file writing (FileWriter)
 │       ├── Formatter/        # formatting core (Formatter, BraceLayout, Spacing,
-│       │                     IndentDetection, LineEndings, TextEdits)
+│       │                     IndentDetection, LineEndings, EndOfFile, TextEdits)
 │       ├── Logger/           # spdlog logging (Logger, LOG_* macros)
 │       ├── Settings/         # YAML settings (Settings)
 │       ├── Tools/            # utilities (Tools::print_exceptions)
@@ -64,7 +64,7 @@ RootFormatter/
 │   ├── CMakeLists.txt
 │   └── src/
 │       ├── Formatter/        # formatting tests (braces, indentation, spacing,
-│       │                     line endings, settings, idempotency, robustness)
+│       │                     line endings, final newline, settings, idempotency, robustness)
 │       ├── CliTests.cpp
 │       ├── FileReaderTests.cpp
 │       ├── SettingsTests.cpp
@@ -195,6 +195,7 @@ Braces:
   Style: Attach        # Leave | Attach | Allman
   SingleLine: Leave    # Leave | Attach | Allman
 LineEndings: Keep      # Lf | Crlf | Keep | Normalize
+FinalNewline: Keep     # Keep | Add | Remove
 Spacing:
   AroundOperators: true      # true | false | omitted (keep)
   AfterComma: true           # true | false | omitted (keep)
@@ -207,6 +208,7 @@ Spacing:
 - `Braces.Style` - brace placement for multi-line blocks: `Leave` (do not touch), `Attach` (brace on the header line), `Allman` (brace on its own line).
 - `Braces.SingleLine` - single-line blocks of the form `header { ... }`: `Leave`, `Attach` (split, braces on the header line), `Allman` (split, `{` moved to a new line).
 - `LineEndings` - `Lf`, `Crlf`, `Keep` (preserve the source), `Normalize` (convert to the most frequent in the file).
+- `FinalNewline` - end of file: `Keep` (do not touch), `Add` (end with exactly one line break), `Remove` (end without a line break).
 - `Spacing` keys - three states: omitted (keep), `true` (canonical form), `false` (reverse action - collapse). Only horizontal whitespace between tokens on the same line is changed; the contents of string literals, comments, and preprocessor directives are left untouched.
 
 The contents of multi-line tokens (raw strings, block comments) are not converted: line breaks inside them are preserved as in the source.
@@ -324,7 +326,7 @@ literal. If the content includes `)"`, use a custom delimiter, e.g.
 ### Current State
 
 - **Framework:** Google Test (via vcpkg)
-- **Unit tests:** `RootFormatterTests` - 373/373 tests PASS (as of a clean build on 2026-12-13)
+- **Unit tests:** `RootFormatterTests` - 428/428 tests PASS (as of a clean build on 2026-12-18)
 - **Integration tests:** `RootFormatterIntegrationTests` - 17/17 tests PASS
 - **Coverage:** unit tests cover Formatter (braces, indentation, spacing, line endings, settings, idempotency, robustness against large and malformed inputs), FileReader, Settings, SpanSet, TextEdits, CLI
 

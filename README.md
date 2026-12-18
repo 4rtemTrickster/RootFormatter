@@ -35,6 +35,7 @@ Braces:
   Style: Attach        # Leave | Attach | Allman
   SingleLine: Leave    # Leave | Attach | Allman
 LineEndings: Keep      # Lf | Crlf | Keep | Normalize
+FinalNewline: Keep     # Keep | Add | Remove
 Spacing:
   AroundOperators: true      # true | false | omitted (keep)
   AfterComma: true           # true | false | omitted (keep)
@@ -83,6 +84,21 @@ used to be always one tab per level, now it is `size` tabs per level (default
 | `Crlf` | every line ends with `\r\n` |
 | `Keep` | preserve the source endings; a uniform file keeps its style entirely, a mixed one is preserved line by line |
 | `Normalize` | convert to the most frequent ending in the source (`\n` on a tie) |
+
+`FinalNewline` controls the end of file:
+
+| Value | Behavior |
+|-------|----------|
+| `Keep` | do not touch the end of file (default) |
+| `Add` | end with exactly one line break (trailing blank lines are removed) |
+| `Remove` | end without a line break |
+
+The line pass always terminates the last line, so with `Keep` a missing final
+newline is still added - use `Remove` to strip it. The final line break is
+never touched when it belongs to an unterminated token (a raw string or a
+comment at the end of the file): the content of the literal would change
+otherwise. An empty file stays empty. With `Remove`, a trailing
+line-continuation backslash is no longer a splice.
 
 ### Spacing
 

@@ -16,6 +16,7 @@
 #include "tree_sitter/api.h"
 
 #include "BraceLayout.h"
+#include "EndOfFile.h"
 #include "IndentDetection.h"
 #include "LineEndings.h"
 #include "Spacing.h"
@@ -126,6 +127,7 @@ Settings with_indent(const Settings& settings, const IndentStyle style, const st
         , settings.after_comma()
         , settings.before_keyword_parens()
         , settings.namespace_style()
+        , settings.final_newline()
     );
 }
 
@@ -794,6 +796,11 @@ std::string format_cpp
 
     LeaveBaseline leave_baseline;
 
+    // Terminator of the last formatted line and whether the source ends
+    // inside an atomic token: the final newline pass needs both.
+    std::string_view eof_terminator = NEW_LINE;
+    bool unterminated_token_tail = false;
+
     std::size_t line_start = 0;
     while (line_start < source_code.size())
     {
@@ -847,6 +854,13 @@ std::string format_cpp
             formatted_line.pop_back();
         }
 
+        unterminated_token_tail = unterminated_atomic_tail;
+
+        if (!unterminated_atomic_tail)
+        {
+            eof_terminator = terminator;
+        }
+
         result += LineEndings::Apply(std::move(formatted_line), terminator);
 
         if (line_end == source_code.size())
@@ -857,9 +871,26 @@ std::string format_cpp
         line_start = line_end + 1;
     }
 
+    // Final newline: the end of file is normalized after the line pass.
+    // Trailing line breaks that belong to an atomic token (unterminated
+    // literal or comment) are token content, so the end of file is left as is.
+    std::size_t trailing_breaks_start = source_code.size();
+    while (trailing_breaks_start > 0
+        && (source_code[trailing_breaks_start - 1] == '\n' || source_code[trailing_breaks_start - 1] == '\r'))
+    {
+        --trailing_breaks_start;
+    }
+
+    const bool eof_breaks_inside_token = trailing_breaks_start < source_code.size()
+        && atomic_token_spans.count_containing(static_cast<uint32_t>(trailing_breaks_start)) > 0;
+
+    if (!unterminated_token_tail && !eof_breaks_inside_token)
+    {
+        result = EndOfFile::Apply(std::move(result), settings.final_newline(), eof_terminator);
+    }
+
     return result;
 }
-
 }  // namespace
 
 std::string Formatter::format(const std::string& source_code)
