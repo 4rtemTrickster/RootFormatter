@@ -2,11 +2,20 @@
 
 #include "Formatter/FormatterTestSupport.h"
 
+namespace
+{
+
+// The expected output intentionally reorders characters: the brace and the
+// trailing comment swap places (see FormatSettingsCase::preserves_order).
+constexpr bool PRESERVES_ORDER = false;
+
+}  // namespace
+
 class FormatterBraceStyleTest : public FormatterParamTest<FormatSettingsCase> {};
 
 TEST_P(FormatterBraceStyleTest, FormatsWithSettings)
 {
-    expect_formatting(GetParam().settings, GetParam().input, GetParam().expected);
+    expect_formatting(GetParam().settings, GetParam().input, GetParam().expected, GetParam().preserves_order);
 }
 
 INSTANTIATE_TEST_SUITE_P(BraceStyle, FormatterBraceStyleTest, ::testing::Values
@@ -346,18 +355,20 @@ void f()
 )"
     },
     FormatSettingsCase{
-        test_case_name("AttachDoesNotJoinAfterMultilineBlockComment"),
+        // The brace moves before the comment start, the comment stays.
+        test_case_name("AttachJoinsBeforeMultilineBlockComment"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
         R"(void f() /* multi
    middle */
 {
 }
 )",
-        R"(void f() /* multi
+        R"(void f() { /* multi
    middle */
-{
 }
-)"
+)",
+        // The brace and the comment swap places by design.
+        PRESERVES_ORDER
     },
     FormatSettingsCase{
         test_case_name("AttachJoinsHeaderEndingWithStringContainingSlashes"),
@@ -509,6 +520,57 @@ int x;
 )"
     },
     FormatSettingsCase{
+        // The reverse of the Attach join: the brace moves below the trailing
+        // block comment, and the comment stays on the header line.
+        test_case_name("AllmanMovesOpenBraceBelowBlockComment"),
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
+        R"(void f() { /* c */
+}
+)",
+        R"(void f() /* c */
+{
+}
+)",
+        // The brace and the comment swap places by design.
+        PRESERVES_ORDER
+    },
+    FormatSettingsCase{
+        // Same for a block comment spanning several lines.
+        test_case_name("AllmanMovesOpenBraceBelowMultilineBlockComment"),
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
+        R"(void f() { /* c
+   d */
+}
+)",
+        R"(void f() /* c
+   d */
+{
+}
+)",
+        // The brace and the comment swap places by design.
+        PRESERVES_ORDER
+    },
+    FormatSettingsCase{
+        // The reverse of the Attach join: the brace moves below the trailing
+        // line comment, and the comment stays on the header line.
+        test_case_name("AllmanMovesOpenBraceBelowLineComment"),
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Allman),
+        R"(void f() {
+if (x) { // c
+}
+}
+)",
+        R"(void f()
+{
+    if (x) // c
+    {
+    }
+}
+)",
+        // The brace and the comment swap places by design.
+        PRESERVES_ORDER
+    },
+    FormatSettingsCase{
         test_case_name("SingleLineAllmanDoesNotExpandEmptyBlock"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Allman),
         R"(void f() {}
@@ -528,8 +590,9 @@ int x;
 )"
     },
     FormatSettingsCase{
-        // Known limitation (L2): no joining happens after a line with //.
-        "AttachDoesNotJoinAfterLineComment",
+        // The trailing line comment does not block the join: the brace moves
+        // before the comment, the comment stays on the header line.
+        test_case_name("AttachJoinsOpenBraceBeforeLineComment"),
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
         R"(void f() {
 if (x) // c
@@ -538,11 +601,120 @@ if (x) // c
 }
 )",
         R"(void f() {
+    if (x) { // c
+    }
+}
+)",
+        // The brace and the comment swap places by design.
+        PRESERVES_ORDER
+    },
+    FormatSettingsCase{
+        // Code after the brace would move onto the comment line: no join.
+        test_case_name("AttachDoesNotJoinWhenBraceLineHasCode"),
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
+        R"(void f() {
+if (x) // c
+{ y();
+}
+}
+)",
+        R"(void f() {
     if (x) // c
+    { y();
+    }
+}
+)"
+    },
+    FormatSettingsCase{
+        // A line comment spliced with '\' continues to the next line:
+        // it is not a trailing comment of the line before the brace.
+        test_case_name("AttachDoesNotJoinAfterSplicedLineComment"),
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
+        R"(void f() // c \
+more
+{
+}
+)",
+        R"(void f() // c \
+more
+{
+}
+)"
+    },
+    FormatSettingsCase{
+        // A comment on its own line is not a trailing comment.
+        test_case_name("AttachDoesNotJoinAfterCommentOnlyLine"),
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
+        R"(void f() {
+if (x)
+// c
+{
+}
+}
+)",
+        R"(void f() {
+    if (x)
+    // c
     {
     }
 }
 )"
+    },
+    FormatSettingsCase{
+        // The brace must not move inside the line comment preceding the block.
+        test_case_name("AttachDoesNotJoinBlockCommentAfterLineComment"),
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
+        R"(void f() // x
+/* c */
+{
+}
+)",
+        R"(void f() // x
+/* c */
+{
+}
+)"
+    },
+    FormatSettingsCase{
+        // The brace must not move into the comment found by the walk back.
+        test_case_name("AttachDoesNotJoinBlockCommentAfterCommentOnlyLine"),
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
+        R"(void f()
+// note
+/* c */
+{
+}
+)",
+        R"(void f()
+// note
+/* c */
+{
+}
+)"
+    },
+    FormatSettingsCase{
+        // The last "code" character before the line comment is a block
+        // comment tail: the brace must not move inside it.
+        test_case_name("AttachDoesNotJoinAfterBlockCommentTail"),
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
+        R"(int x = 0; /* start
+end */ // hmm
+{
+}
+)",
+        R"(int x = 0; /* start
+end */ // hmm
+{
+}
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("AttachJoinsBeforeLineCommentCrlf"),
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
+        "void f() {\r\nif (x) // c\r\n{\r\n}\r\n}\r\n",
+        "void f() {\r\n    if (x) { // c\r\n    }\r\n}\r\n",
+        // The brace and the comment swap places by design.
+        PRESERVES_ORDER
     },
     FormatSettingsCase{
         test_case_name("AttachDoesNotJoinBlockAfterSemicolon"),

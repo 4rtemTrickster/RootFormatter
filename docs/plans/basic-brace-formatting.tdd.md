@@ -41,8 +41,9 @@
 | 11 | Повторный прогон не меняет результат, в т.ч. при обоих параметрах сразу | `FormatterIdempotencyTest` (6 новых кейсов стилей скобок) | unit | PASS |
 | 12 | CLI применяет `braces.style`/`single_line` из YAML | `CliIntegrationFormatTest` (`AllmanBraces`, `SingleLineAttach`, `SingleLineAllman`) | integration | PASS |
 | 13 | `{` не склеивается через `\`-перенос и внутрь продолжения макроса | `AttachDoesNotJoinAfterLineSplice`, `AttachDoesNotJoinBraceIntoMacroContinuation` | unit | PASS |
-| 14 | `{` не склеивается с последней строкой многострочного комментария, но склеивается с заголовком, содержащим `//` в строке | `AttachDoesNotJoinAfterMultilineBlockComment`, `AttachJoinsHeaderEndingWithStringContainingSlashes` | unit | PASS |
+| 14 | `{` склеивается с заголовком, содержащим `//` в строке | `AttachJoinsHeaderEndingWithStringContainingSlashes` | unit | PASS |
 | 15 | Attach с CRLF, single_line для enum/struct/do-while | `AttachCrlfInput`, `SingleLineAttachEnum`, `SingleLineAttachStruct`, `SingleLineAttachDoWhile`, `SingleLineAllmanDoWhile` | unit | PASS |
+| 16 | `{` переносится перед заканчивающим строку комментарием (Attach) и ниже него (Allman), комментарий остаётся | `AttachJoinsOpenBraceBeforeLineComment`, `AttachJoinsBeforeMultilineBlockComment`, `AllmanMovesOpenBraceBelowLineComment`, `AllmanMovesOpenBraceBelowBlockComment`, `AllmanMovesOpenBraceBelowMultilineBlockComment` | unit | PASS |
 
 ## Ревью
 
@@ -61,11 +62,12 @@
 - M1: общие хелперы вынесены в `RootFormatterLib/src/TS/NodeUtils.h/.cpp`.
 - L1: `apply_edits` принимает вектор правок по значению.
 - L5: повторный парсинг только когда текст действительно изменился.
+- L2 (позже): `{` переносится перед заканчивающим строку комментарием, а в
+  Allman - ниже него; комментарий остаётся на месте
+  (`AttachJoinsOpenBraceBeforeLineComment`, `AllmanMovesOpenBraceBelowLineComment`).
 
 Не исправлено, задокументировано:
 
-- L2: `{` не переносится перед строкой, заканчивающейся `//`-комментарием
-  (склейка сделала бы скобку частью комментария).
 - L4: `BraceLayout::Apply*` рассчитаны на вход не больше 4 ГиБ; проверка
   размера выполняется в `Formatter::format`.
 - L6: завышенный отступ в цепочках `else if` — существовавшая до этого диффа

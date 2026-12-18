@@ -130,9 +130,12 @@ Settings with_indent(const Settings& settings, const IndentStyle style, const st
 }
 
 // Starts of lines in formatted that were absent in original: their first token
-// was not at the line start in the source. The formatter preserves the sequence
-// of non-whitespace characters, so lines align by it and all differences
-// reduce to whitespace (brace and spacing passes change only that).
+// was not at the line start in the source. Apart from an opening brace moved
+// before a trailing comment, the formatter preserves the sequence of
+// non-whitespace characters, so lines align by it and all differences reduce to
+// whitespace (brace and spacing passes change only that). The brace-comment
+// swap can desynchronize the alignment of later lines: only the indent choice
+// for inserted lines under NamespaceIndent Leave depends on this detection.
 std::vector<std::size_t> detect_inserted_line_starts
 (
       const std::string& original

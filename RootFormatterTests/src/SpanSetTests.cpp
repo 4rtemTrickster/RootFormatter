@@ -58,6 +58,71 @@ TEST(SpanSetTest, CountCoveringIncludesSpanStart)
     EXPECT_EQ(spans.count_covering(4), 0);
 }
 
+TEST(SpanSetTest, FindCoveringReturnsTheSpanAtPosition)
+{
+    TS::SpanSet spans;
+    spans.add({10, 12});
+    spans.add({1, 5});
+    spans.finalize();
+
+    const std::optional<TS::ByteSpan> at_start = spans.find_covering(1);
+    ASSERT_TRUE(at_start.has_value());
+    EXPECT_EQ(at_start->start, 1u);
+    EXPECT_EQ(at_start->end, 5u);
+
+    const std::optional<TS::ByteSpan> inside = spans.find_covering(3);
+    ASSERT_TRUE(inside.has_value());
+    EXPECT_EQ(inside->start, 1u);
+    EXPECT_EQ(inside->end, 5u);
+
+    const std::optional<TS::ByteSpan> second = spans.find_covering(11);
+    ASSERT_TRUE(second.has_value());
+    EXPECT_EQ(second->start, 10u);
+    EXPECT_EQ(second->end, 12u);
+
+    EXPECT_FALSE(spans.find_covering(0).has_value());
+    EXPECT_FALSE(spans.find_covering(5).has_value());
+    EXPECT_FALSE(spans.find_covering(12).has_value());
+}
+
+TEST(SpanSetTest, FindCoveringWorksBeforeFinalize)
+{
+    TS::SpanSet spans;
+    spans.add({2, 6});
+
+    const std::optional<TS::ByteSpan> inside = spans.find_covering(4);
+    ASSERT_TRUE(inside.has_value());
+    EXPECT_EQ(inside->start, 2u);
+    EXPECT_EQ(inside->end, 6u);
+
+    EXPECT_FALSE(spans.find_covering(6).has_value());
+}
+
+TEST(SpanSetTest, FindCoveringReturnsInnermostSpanConsistently)
+{
+    TS::SpanSet spans;
+    spans.add({1, 5});
+    spans.add({2, 4});
+
+    const std::optional<TS::ByteSpan> before = spans.find_covering(3);
+    ASSERT_TRUE(before.has_value());
+    EXPECT_EQ(before->start, 2u);
+    EXPECT_EQ(before->end, 4u);
+
+    spans.finalize();
+
+    const std::optional<TS::ByteSpan> after = spans.find_covering(3);
+    ASSERT_TRUE(after.has_value());
+    EXPECT_EQ(after->start, 2u);
+    EXPECT_EQ(after->end, 4u);
+
+    // The inner span is behind: the outer covering span is still found.
+    const std::optional<TS::ByteSpan> outer = spans.find_covering(4);
+    ASSERT_TRUE(outer.has_value());
+    EXPECT_EQ(outer->start, 1u);
+    EXPECT_EQ(outer->end, 5u);
+}
+
 TEST(SpanSetTest, AddAfterFinalizeThrows)
 {
     TS::SpanSet spans;

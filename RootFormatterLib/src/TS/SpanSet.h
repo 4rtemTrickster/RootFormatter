@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <iterator>
+#include <optional>
 #include <stdexcept>
 #include <vector>
 
@@ -23,7 +24,7 @@ struct ByteSpan
  * @brief A set of byte spans with sorted boundaries:
  * nesting counts and span-end checks in O(log n).
  * The count_containing/count_covering/ends_at queries require finalize();
- * contains_start_in works by linear search before finalize().
+ * contains_start_in and find_covering also work before finalize() (linear search).
  */
 class SpanSet final
 {
@@ -69,7 +70,55 @@ public:
         boost::range::sort(m_starts);
         boost::range::sort(m_ends);
 
+        m_sorted_spans = m_spans;
+        boost::range::sort(m_sorted_spans, [](const ByteSpan& lhs, const ByteSpan& rhs) { return lhs.start < rhs.start; });
+
         m_finalized = true;
+    }
+
+    /**
+     * @brief The innermost span covering position (start <= position < end), if any.
+     * With non-overlapping spans the lookup after finalize() is O(log n);
+     * before finalize() a linear search is used, like contains_start_in.
+     * @param position Position to check.
+     * @return The innermost covering span, if any.
+     */
+    [[nodiscard]]
+    std::optional<ByteSpan> find_covering(const uint32_t position) const
+    {
+        if (!m_finalized)
+        {
+            // The innermost covering span: same result as the sorted lookup.
+            std::optional<ByteSpan> covering;
+            for (const ByteSpan& span : m_spans)
+            {
+                if (span.start <= position && position < span.end && (!covering || span.start > covering->start))
+                {
+                    covering = span;
+                }
+            }
+
+            return covering;
+        }
+
+        auto it = boost::range::upper_bound(m_sorted_spans, position,
+        [](const uint32_t value, const ByteSpan& span)
+        {
+            return value < span.start;
+        });
+
+        // Nested spans may hide the covering one behind a closer start.
+        while (it != m_sorted_spans.begin())
+        {
+            --it;
+
+            if (position < it->end)
+            {
+                return *it;
+            }
+        }
+
+        return std::nullopt;
     }
 
     /**
@@ -153,6 +202,7 @@ public:
 
 private:
     std::vector<ByteSpan> m_spans;
+    std::vector<ByteSpan> m_sorted_spans;
     std::vector<uint32_t> m_starts;
     std::vector<uint32_t> m_ends;
     bool m_finalized = false;

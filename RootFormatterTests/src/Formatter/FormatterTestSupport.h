@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 
+#include <boost/range/algorithm/sort.hpp>
 #include <ostream>
 #include <string>
 
@@ -23,6 +24,15 @@ inline std::string strip_whitespace(const std::string& text)
         }
     }
 
+    return result;
+}
+
+/// Removes all whitespace and sorts the characters: an output that
+/// intentionally reorders characters still must not lose or duplicate any.
+inline std::string sorted_non_whitespace(const std::string& text)
+{
+    std::string result = strip_whitespace(text);
+    boost::range::sort(result);
     return result;
 }
 
@@ -48,13 +58,31 @@ protected:
         EXPECT_EQ(expected, format_source(expected));
     }
 
-    void expect_formatting(const Settings& settings, const std::string& input, const std::string& expected)
+    /// @param preserves_order false when the expected output intentionally
+    ///        reorders characters (e.g. an opening brace moved before a
+    ///        trailing line comment).
+    void expect_formatting
+    (
+          const Settings& settings
+        , const std::string& input
+        , const std::string& expected
+        , const bool preserves_order = true
+    )
     {
         Formatter formatter(settings);
         const std::string actual = formatter.format(input);
 
         EXPECT_EQ(expected, actual);
-        EXPECT_EQ(strip_whitespace(input), strip_whitespace(actual));
+
+        if (preserves_order)
+        {
+            EXPECT_EQ(strip_whitespace(input), strip_whitespace(actual));
+        }
+        else
+        {
+            EXPECT_EQ(sorted_non_whitespace(input), sorted_non_whitespace(actual));
+        }
+
         EXPECT_EQ(expected, formatter.format(expected));
     }
 };
@@ -86,6 +114,9 @@ struct FormatSettingsCase
     Settings settings;
     std::string input;
     std::string expected;
+    /// False when the expected output intentionally reorders characters
+    /// (e.g. an opening brace moved before a trailing line comment).
+    bool preserves_order = true;
 };
 
 inline std::ostream& operator << (std::ostream& stream, const FormatSettingsCase& test_case)
