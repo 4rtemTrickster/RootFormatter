@@ -23,12 +23,12 @@ bool is_pure(const std::string_view text, const char expected)
     return boost::algorithm::all_of(text, [expected](const char ch) { return ch == expected; });
 }
 
-/// Размер отступа по ширинам строк одного символа.
-/// Ширины сортируются: результат не зависит от порядка строк в файле.
-/// Основной сигнал — наиболее частый шаг роста отступа между соседними
-/// ширинами: выравненные продолжения и прочие неструктурные отступы дают
-/// одиночные шаги, а не систематические. Если шага нет (все отступы равны),
-/// берётся НОД ширин. Результат ограничен максимумом indent.size.
+// Indent size from widths of single-character indents.
+// Widths are sorted: the result does not depend on line order in the file.
+// The main signal is the most common indent growth step between adjacent
+// widths: aligned continuations and other non-structural indents produce
+// isolated steps instead of systematic ones. If there is no step (all equal),
+// the GCD of widths is used. The result is capped at indent.size.
 std::size_t detect_size(std::vector<std::size_t> widths)
 {
     if (widths.empty())
@@ -101,7 +101,7 @@ std::optional<DetectedIndent> Detect(const std::string_view source_code)
 
         std::string_view line = source_code.substr(line_start, line_end - line_start);
 
-        // CRLF: '\r' не относится к отступу и не делает строку непустой.
+        // CRLF: '\r' is not part of the indent and does not make the line non-empty.
         if (!line.empty() && line.back() == '\r')
         {
             line.remove_suffix(1);
@@ -117,8 +117,8 @@ std::optional<DetectedIndent> Detect(const std::string_view source_code)
         {
             const std::string_view indent = line.substr(0, indent_length);
 
-            // Продолжения блочных комментариев (" * ...", " */") не отражают
-            // структуру кода и часто имеют минимальный отступ.
+            // Block comment continuations (" * ...", " */") do not reflect
+            // the code structure and often have minimal indent.
             if (line[indent_length] != '*')
             {
                 if (is_pure(indent, ' '))
@@ -135,7 +135,7 @@ std::optional<DetectedIndent> Detect(const std::string_view source_code)
         line_start = line_end + 1;
     }
 
-    // Ничья голосов или полное отсутствие чистых отступов: стиль не определён.
+    // Tie in votes or no pure indents at all: the style is undetermined.
     if (space_widths.size() == tab_widths.size())
     {
         return std::nullopt;
@@ -152,4 +152,6 @@ std::optional<DetectedIndent> Detect(const std::string_view source_code)
 }
 
 }  // namespace IndentDetection
+
+
 

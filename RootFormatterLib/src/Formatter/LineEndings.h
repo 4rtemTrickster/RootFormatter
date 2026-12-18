@@ -13,33 +13,61 @@ enum class LineEnding
     Crlf,
 };
 
-/// Сводка окончаний строк исходного текста.
+/**
+ * @brief Line ending summary of the source text.
+ */
 struct DetectedEndings
 {
-    /// Наиболее частое окончание; при ничьей — LF.
+    /**
+     * @brief Most common ending; LF on a tie.
+     */
     LineEnding dominant = LineEnding::Lf;
+    /**
+     * @brief Whether at least one CRLF ending was seen.
+     */
     bool has_crlf = false;
-    /// Одиночный LF (не вторая половина CRLF).
+    /**
+     * @brief Whether a lone LF exists (not the second half of CRLF).
+     */
     bool has_lf = false;
 };
 
-/// Считает окончания строк по исходному тексту.
+/**
+ * @brief Counts line endings in the source text.
+ * @param source_code C++ source text.
+ * @return Line ending summary.
+ */
 [[nodiscard]]
 DetectedEndings Detect(std::string_view source_code);
 
-/// Терминатор строки по настройке и сводке исходника.
-/// keep: строка сохраняет своё окончание; если файл однородный, его стиль
-/// сохраняется целиком, включая строки, вставленные форматированием.
+/**
+ * @brief Line terminator for a line given the setting and the source summary.
+ * @param line Source text line.
+ * @param detected Line ending summary of the source.
+ * @param style Line ending style (Lf / Crlf / Keep / Normalize).
+ * @return Line terminator. keep: the line keeps its own ending; if the file
+ * is uniform, its style is preserved entirely, including lines inserted
+ * by the formatter.
+ */
 [[nodiscard]]
 std::string_view Terminator(std::string_view line, const DetectedEndings& detected, LineEndingStyle style);
 
-/// Окончание, которое строка имела в тексте ("\r\n", если оканчивалась на CR).
+/**
+ * @brief The ending the line had in the text ("\r\n" if it ended with CR).
+ * @param line Source text line.
+ * @return The line's own ending.
+ */
 [[nodiscard]]
 std::string_view OwnTerminator(std::string_view line);
 
-/// Заменяет завершающий LF каждой строки текста на terminator.
-/// Содержимое строк не трогается: '\n' в нём может быть только окончанием
-/// строки, потому что форматирование идёт построчно.
+/**
+ * @brief Replaces the trailing LF of every line with terminator.
+ * @param text Text to process.
+ * @param terminator Line terminator ("\n" or "\r\n").
+ * @return Text with line endings replaced. Line content is not touched:
+ * any '\n' in it can only be a line ending, because formatting
+ * is done line by line.
+ */
 [[nodiscard]]
 std::string Apply(std::string text, std::string_view terminator);
 

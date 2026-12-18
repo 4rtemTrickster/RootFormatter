@@ -65,8 +65,8 @@ std::string_view Terminator
         return detected.dominant == LineEnding::Crlf ? CRLF_TEXT : LF_TEXT;
 
     case LineEndingStyle::Keep:
-        // Однородный файл сохраняет стиль целиком: вставленные форматированием
-        // строки тоже получают его окончание.
+        // A uniform file keeps its style entirely: lines inserted by
+        // the formatter also get its ending.
         if (detected.has_crlf && !detected.has_lf)
         {
             return CRLF_TEXT;
@@ -77,7 +77,7 @@ std::string_view Terminator
             return LF_TEXT;
         }
 
-        // Смешанный файл: каждая строка сохраняет своё окончание.
+        // Mixed file: each line keeps its own ending.
         return OwnTerminator(line);
     }
 

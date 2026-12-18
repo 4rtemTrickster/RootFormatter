@@ -46,7 +46,7 @@ TEST_F(FormatterUnterminatedLiteralTest, UnterminatedRawStringIsNotCompleted)
     const std::string input = "const char* s = R\"(abc";
     const std::string formatted = format_source(input);
 
-    // Перевод строки не дописывается внутрь незакрытого литерала.
+    // A newline is not appended inside an unterminated literal.
     EXPECT_EQ(formatted.find("abc\n"), std::string::npos);
     ASSERT_FALSE(formatted.empty());
     EXPECT_EQ(formatted.back(), 'c');
@@ -76,8 +76,8 @@ TEST_F(FormatterDeepNestingTest, DeeplyNestedBracesStayFastAndBounded)
     constexpr int DEPTH = 500;
     constexpr long long TIME_BUDGET_MS = 5000;
 
-    // Уровень отступа ограничен Formatter::MAX_INDENT_LEVELS (100), поэтому
-    // строка не может быть длиннее предела отступа плюс небольшой хвост.
+    // The indent level is capped at Formatter::MAX_INDENT_LEVELS (100), so
+    // a line cannot be longer than the indent cap plus a small tail.
     constexpr std::size_t MAX_EXPECTED_LINE_LENGTH = 100 * Settings::DEFAULT_INDENT_SIZE + 8;
 
     std::string input;

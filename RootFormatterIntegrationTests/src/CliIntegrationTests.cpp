@@ -18,7 +18,7 @@
 namespace
 {
 
-/// Общие хелперы запуска RootFormatter для интеграционных тестов.
+/// Shared helpers for launching RootFormatter in integration tests.
 class CliRunner
 {
 protected:
@@ -35,8 +35,8 @@ protected:
         std::string command = quote(executable) + " " + arguments;
 
 #ifdef _WIN32
-        // cmd /c снимает первую и последнюю кавычку, если кавычек в команде несколько.
-        // Внешняя пара кавычек принимает это снятие на себя.
+        // cmd /c strips the first and last quote when the command has several quotes.
+        // The outer pair of quotes takes that stripping on itself.
         command = "\"" + command + "\"";
 #endif
 
@@ -55,7 +55,7 @@ class CliIntegrationTest : public ::testing::TestWithParam<Param>, public CliRun
 {
 };
 
-/// Непараметризованные сценарии: коды возврата и вывод в stdout.
+/// Non-parameterized scenarios: exit codes and stdout output.
 class CliIntegrationEdgeTest : public ::testing::Test, public CliRunner
 {
 };

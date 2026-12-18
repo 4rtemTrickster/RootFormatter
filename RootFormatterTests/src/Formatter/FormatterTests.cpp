@@ -539,9 +539,9 @@ if (y) {
 )"
     },
     FormatCase{
-        // Известное ограничение: при несбалансированных скобках в ветках
-        // #if/#else tree-sitter восстанавливается эвристически, и первая ветка
-        // остаётся без отступа. Поведение закреплено, чтобы изменения были видны.
+        // Known limitation: with unbalanced braces in #if/#else
+        // branches tree-sitter recovers heuristically, and the first branch
+        // stays unindented. The behavior is pinned so changes stay visible.
         test_case_name("UnbalancedIfDefBranchesArePinned"),
         R"(void f() {
 #if A

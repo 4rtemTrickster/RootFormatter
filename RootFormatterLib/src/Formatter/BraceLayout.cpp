@@ -20,7 +20,7 @@ namespace
 
 using Edit = TextEdits::Edit;
 
-// Типы узлов tree-sitter, у которых фигурные скобки являются частью узла.
+// tree-sitter node types whose braces are part of the node.
 constexpr const char* COMPOUND_STATEMENT     = "compound_statement";
 constexpr const char* FIELD_DECLARATION_LIST = "field_declaration_list";
 constexpr const char* DECLARATION_LIST       = "declaration_list";
@@ -103,18 +103,18 @@ std::size_t line_end_of(const std::string& source, const std::size_t position)
     return newline == NOT_FOUND ? source.size() : newline;
 }
 
-/// Позиция скобки — первая непробельная на строке.
+// The brace position is the first non-space on the line.
 bool is_at_line_start(const std::string& source, const std::size_t position)
 {
     return is_space_between(source, line_start_of(source, position), position);
 }
 
-/// После скобки до конца строки только пробелы или комментарий.
+// After the brace only spaces or a comment until the line end.
 bool is_at_line_end(const std::string& source, const std::size_t position)
 {
     const std::size_t line_end = line_end_of(source, position);
 
-    // Скобка на позиции перевода строки: после неё ничего нет.
+    // The brace is at the newline position: nothing follows it.
     if (line_end <= position)
     {
         return true;
@@ -137,8 +137,8 @@ bool is_at_line_end(const std::string& source, const std::size_t position)
         return false;
     }
 
-    // После закрытия блочного комментария допустимы только пробелы:
-    // иначе на строке со скобкой остаётся код.
+    // After the block comment closes only spaces are allowed:
+    // otherwise code remains on the brace line.
     const std::size_t comment_end = tail.find(BLOCK_COMMENT_END, BLOCK_COMMENT_START.size());
     if (comment_end == std::string_view::npos)
     {
@@ -154,7 +154,7 @@ struct PreviousLine
     std::size_t content_end = 0;
 };
 
-/// Предыдущая непустая строка перед line_start.
+// Previous non-empty line before line_start.
 std::optional<PreviousLine> previous_line(const std::string& source, const std::size_t line_start)
 {
     if (line_start == 0)
@@ -192,9 +192,9 @@ std::string_view line_content(const std::string& source, const PreviousLine& lin
     return std::string_view(source.data() + line.start, line.content_end - line.start);
 }
 
-/// Можно ли приклеить открывающую скобку к предыдущей строке.
-/// Склейка запрещена, если предыдущая строка продолжается через '\',
-/// заканчивается комментарием или находится внутри макроса.
+// Whether the opening brace can be attached to the previous line.
+// Joining is forbidden if the previous line continues with '\',
+// ends with a comment or is inside a macro.
 bool can_join_opening
 (
       const std::string& source
@@ -281,9 +281,9 @@ void collect_brace_pairs(const TSNode root, std::vector<BracePair>& pairs)
     }
 }
 
-/// Собирает диапазоны комментариев и аргументов препроцессора одним обходом:
-/// проверки «внутри ли позиция» затем работают за O(log n) вместо подъёма
-/// по родителям (ts_node_parent переспускается от корня на каждый шаг).
+// Collects comment and preprocessor argument spans in one traversal:
+// "is the position inside" checks then run in O(log n) instead of walking
+// up parents (ts_node_parent descends from the root on every step).
 void collect_context_spans
 (
       const TSNode root
@@ -325,7 +325,7 @@ void collect_context_spans
     preproc_arg_spans.finalize();
 }
 
-/// while относится к do-while, а не к обычному while-циклу.
+// The while belongs to do-while, not to a plain while loop.
 bool is_do_while_keyword(const TSNode root, const uint32_t position)
 {
     for (TSNode node = TS::find_node_at(root, position); !ts_node_is_null(node); node = ts_node_parent(node))
@@ -362,7 +362,7 @@ bool starts_with_keyword(const std::string& source, const std::size_t position, 
     return after == source.size() || !is_identifier_char(source[after]);
 }
 
-/// Позиция ключевого слова else/catch/while сразу после close на той же строке.
+// Position of the else/catch/while keyword right after close on the same line.
 std::optional<std::size_t> chain_keyword_after(const std::string& source, const std::size_t close)
 {
     const std::size_t line_end = line_end_of(source, close);
@@ -403,7 +403,7 @@ bool has_content_between(const std::string& source, const BracePair& pair)
     return false;
 }
 
-/// Склеивает close с else/catch/while, стоящим в начале следующей строки.
+// Joins close with else/catch/while that starts the next line.
 void add_chain_join_edit
 (
       const std::string& source
@@ -474,7 +474,7 @@ void collect_multiline_edits
             continue;
         }
 
-        // Открывающая скобка: только на границе строки.
+        // Opening brace: only at a line boundary.
         const bool open_at_start = is_at_line_start(source, pair.open);
         const bool open_at_end = is_at_line_end(source, pair.open);
 
@@ -494,7 +494,7 @@ void collect_multiline_edits
             }
         }
 
-        // Закрывающая скобка: только в начале строки.
+        // Closing brace: only at the line start.
         if (!is_at_line_start(source, pair.close))
         {
             continue;
@@ -546,8 +546,8 @@ void collect_single_line_edits
         }
         else
         {
-            // Открывающая скобка на своей строке склеивается с заголовком:
-            // стиль attach обещает скобки на строке заголовка.
+            // The opening brace on its own line is joined with the header:
+            // the attach style promises braces on the header line.
             if (is_at_line_start(source, pair.open))
             {
                 const auto previous = previous_line(source, line_start_of(source, pair.open));
@@ -603,4 +603,6 @@ LayoutResult ApplySingleLineStyle(const std::string& source_code, const TSNode r
 }
 
 }  // namespace BraceLayout
+
+
 

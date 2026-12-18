@@ -21,9 +21,9 @@ target_include_directories(RootFormatterTests PUBLIC
     ${PROJECT_SOURCE_DIR}/TestSupport
 )
 
-# Путь к корню репозитория нужен тестам, которые читают поставляемые файлы
-# (например, config/format.example.yaml). CMake-путь приводится к прямым слешам,
-# чтобы обратные слеши Windows не стали escape-последовательностями в литерале.
+# The repository root path is needed by tests that read shipped files
+# (e.g. config/format.example.yaml). The CMake path is converted to forward slashes
+# so that Windows backslashes do not become escape sequences in the literal.
 file(TO_CMAKE_PATH "${PROJECT_SOURCE_DIR}" ROOTFORMATTER_SOURCE_DIR_FOR_TEST)
 target_compile_definitions(RootFormatterTests PRIVATE
     ROOTFORMATTER_SOURCE_DIR="${ROOTFORMATTER_SOURCE_DIR_FOR_TEST}"

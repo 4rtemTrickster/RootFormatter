@@ -24,7 +24,7 @@ using TS::SpanSet;
 using TextEdits::Edit;
 
 //////////////////////////////////////////////////////////////////////////////
-// Типы узлов tree-sitter.
+// tree-sitter node types.
 //////////////////////////////////////////////////////////////////////////////
 
 constexpr const char* COMMENT            = "comment";
@@ -78,8 +78,8 @@ bool is_preproc_node(const std::string_view type)
     return type.substr(0, PREPROC_PREFIX.size()) == PREPROC_PREFIX;
 }
 
-/// Контейнерные директивы (#if/#ifdef/#else/#elif...): их тело - обычный код,
-/// который форматируется. Пропускаются только строки самих директив.
+// Container directives (#if/#ifdef/#else/#elif...): their body is regular code
+// that gets formatted. Only the directive lines themselves are skipped.
 bool is_preproc_container(const std::string_view type)
 {
     return type.starts_with("preproc_if")
@@ -87,7 +87,7 @@ bool is_preproc_container(const std::string_view type)
         || type.starts_with("preproc_elif");
 }
 
-/// Токены, содержимое которых форматтер не имеет права менять.
+// Tokens whose content the formatter must not change.
 bool is_atomic_token(const std::string_view type)
 {
     return type == COMMENT
@@ -101,11 +101,11 @@ bool is_atomic_token(const std::string_view type)
 }
 
 //////////////////////////////////////////////////////////////////////////////
-// Сбор диапазонов, которые нельзя трогать.
+// Collecting spans that must not be touched.
 //////////////////////////////////////////////////////////////////////////////
 
-/// Строки директив препроцессора в [begin, end): строка с '#' в первом
-/// непробельном символе и продолжения, заканчивающиеся на '\'.
+// Preprocessor directive lines in [begin, end): a line with '#' as the first
+// non-space character, plus continuations ending with '\'.
 void add_directive_line_spans
 (
       const std::string_view source
@@ -185,7 +185,7 @@ void collect_skip_spans(const std::string_view source, const TSNode root, SpanSe
 }
 
 //////////////////////////////////////////////////////////////////////////////
-// Правки промежутков.
+// Gap edits.
 //////////////////////////////////////////////////////////////////////////////
 
 bool is_gap_space(const char ch)
@@ -199,8 +199,8 @@ bool is_identifier_char(const char ch)
     return std::isalnum(value) != 0 || value == '_';
 }
 
-/// Промежуток состоит только из горизонтальных пробелов и не задевает
-/// содержимое атомарных токенов или препроцессора.
+// The gap consists only of horizontal spaces and does not touch
+// the content of atomic tokens or the preprocessor.
 bool is_editable_gap(const std::string& source, const std::size_t begin, const std::size_t end, const SpanSet& skip_spans)
 {
     if (begin > end || end > source.size())
@@ -224,7 +224,7 @@ bool is_editable_gap(const std::string& source, const std::size_t begin, const s
         ;
 }
 
-/// Пары символов, которые при склейке образуют другой токен.
+// Character pairs that form a different token when joined.
 bool would_merge_tokens(const char left, const char right)
 {
     if (is_identifier_char(left) && is_identifier_char(right))
@@ -232,7 +232,7 @@ bool would_merge_tokens(const char left, const char right)
         return true;
     }
 
-    // pp-number: цифра и '.' сливаются в один числовой токен.
+    // pp-number: a digit and '.' merge into one numeric token.
     if ((std::isdigit(static_cast<unsigned char>(left)) != 0 && right == '.')
         || (left == '.' && std::isdigit(static_cast<unsigned char>(right)) != 0))
     {
@@ -257,8 +257,8 @@ bool would_merge_tokens(const char left, const char right)
     return false;
 }
 
-/// Добавляет правку промежутка [begin, end): ровно один пробел или пусто.
-/// Уже совпадающий с желаемым текст правкой не становится.
+// Adds an edit for the gap [begin, end): exactly one space or nothing.
+// Text that already matches the target gets no edit.
 void add_gap_edit
 (
       const std::string& source
@@ -276,7 +276,7 @@ void add_gap_edit
 
     std::string text = want_space ? " " : "";
 
-    // Склейка не должна менять токенизацию: a - -b не станет a--b.
+    // Joining must not change tokenization: a - -b must not become a--b.
     if (!want_space && begin > 0 && end < source.size()
         && would_merge_tokens(source[begin - 1], source[end]))
     {
@@ -291,9 +291,9 @@ void add_gap_edit
     edits.push_back({begin, end, std::move(text)});
 }
 
-/// Нормализует промежутки вокруг одного оператора.
-/// Угловые скобки при сжатии сохраняют пробел: a < b > c не должно
-/// превратиться в потенциально неоднозначное a<b>c.
+// Normalizes gaps around a single operator.
+// Angle brackets keep a space when compacting: a < b > c must not
+// turn into the potentially ambiguous a<b>c.
 void add_operator_gap_edits
 (
       const std::string& source
@@ -320,7 +320,7 @@ void add_operator_gap_edits
 }
 
 //////////////////////////////////////////////////////////////////////////////
-// Запятые и точки с запятой в заголовке for.
+// Commas and semicolons in the for header.
 //////////////////////////////////////////////////////////////////////////////
 
 bool is_closing_token(const std::string_view type)
@@ -337,8 +337,8 @@ bool is_block_node(const std::string_view type)
         ;
 }
 
-/// Точка с запятой принадлежит заголовку for, а не вложенной конструкции
-/// (например, телу лямбды в заголовке): поднимаемся от токена до for_statement.
+// A semicolon belongs to the for header, not to a nested construct
+// (e.g. a lambda body in the header): walk up from the token to for_statement.
 bool is_header_separator(const TSNode for_node, const uint32_t position)
 {
     for (TSNode node = TS::find_node_at(for_node, position); !ts_node_is_null(node); node = ts_node_parent(node))
@@ -399,7 +399,7 @@ void collect_comma_edits
             collect_for_semicolon_edits(source, node, want_space, skip_spans, edits);
         }
 
-        // operator, содержит запятую как часть имени: не трогаем.
+        // operator, contains a comma as part of its name: do not touch.
         const bool inside_operator_name = type == OPERATOR_NAME;
 
         const uint32_t child_count = ts_node_child_count(node);
@@ -439,8 +439,8 @@ void collect_comma_edits
     }
 }
 
-/// Точки с запятой заголовка for: пробел после (если дальше не ';' и не ')'),
-/// ничего перед. Заголовок ограничен скобками самого for_statement.
+// For header semicolons: a space after (unless followed by ';' or ')'),
+// nothing before. The header is bounded by the for_statement parens.
 void collect_for_semicolon_edits
 (
       const std::string& source
@@ -516,7 +516,7 @@ void collect_for_semicolon_edits
 }
 
 //////////////////////////////////////////////////////////////////////////////
-// Обход дерева.
+// Tree traversal.
 //////////////////////////////////////////////////////////////////////////////
 
 bool is_operator_node(const std::string_view type)
@@ -530,7 +530,7 @@ bool is_operator_node(const std::string_view type)
         ;
 }
 
-/// Оператор приклеивается к операнду: !x, -x, *p, &x, ++i, i--.
+// The operator sticks to its operand: !x, -x, *p, &x, ++i, i--.
 void collect_attached_operator_edits
 (
       const std::string& source
@@ -563,7 +563,7 @@ void collect_attached_operator_edits
     }
 }
 
-/// Доступ к члену и области видимости без пробелов: a.b, p->x, A::b.
+// Member access and scope without spaces: a.b, p->x, A::b.
 void collect_member_access_edits
 (
       const std::string& source
@@ -661,12 +661,12 @@ void collect_operator_edits
 }
 
 //////////////////////////////////////////////////////////////////////////////
-// Скобки ключевых слов.
+// Keyword parens.
 //////////////////////////////////////////////////////////////////////////////
 
-/// Позиция '(' в заголовке управляющей конструкции: прямой ребёнок
-/// (for, catch) или первый токен condition_clause / parenthesized_expression
-/// (if, while, switch, do-while).
+// Position of '(' in a control statement header: a direct child
+// (for, catch) or the first token of condition_clause / parenthesized_expression
+// (if, while, switch, do-while).
 std::optional<std::size_t> find_header_open_paren(const TSNode node)
 {
     const uint32_t child_count = ts_node_child_count(node);
@@ -757,8 +757,8 @@ void collect_keyword_paren_edits
                     --begin;
                 }
 
-                // Пробел меняем только вплотную к ключевому слову: если между
-                // ними комментарий, промежуток после него не трогаем.
+                // Only change the space right next to the keyword: if there is
+                // a comment between them, leave the gap after it alone.
                 if (begin > 0 && is_identifier_char(source[begin - 1]))
                 {
                     add_gap_edit(source, begin, *open, want_space, skip_spans, edits);
@@ -775,11 +775,11 @@ void collect_keyword_paren_edits
 }
 
 //////////////////////////////////////////////////////////////////////////////
-// Дедупликация правок.
+// Edit deduplication.
 //////////////////////////////////////////////////////////////////////////////
 
-/// Сортирует правки и выбрасывает пересекающиеся: при одинаковом диапазоне
-/// побеждает первая собранная (порядок стабилен).
+// Sorts edits and drops overlapping ones: for equal ranges
+// the first collected wins (the order is stable).
 std::vector<Edit> deduplicate(std::vector<Edit> edits)
 {
     if (edits.empty())
@@ -841,3 +841,5 @@ std::string Spacing::Apply(const std::string& source_code, const TSNode root, co
 
     return TextEdits::Apply(source_code, deduplicate(std::move(edits)));
 }
+
+

@@ -26,7 +26,7 @@ TEST(TextEditsTest, ApplySkipsOverlappingEdits)
 {
     const std::string source = "abcdefghij";
 
-    // Вторая правка пересекается с первой: она пропускается, а не портит вывод.
+    // The second edit overlaps the first: it is skipped instead of corrupting the output.
     const std::string result = TextEdits::Apply(source, {{5, 10, "X"}, {7, 8, "Y"}});
 
     EXPECT_EQ(result, "abcdeX");
@@ -58,7 +58,7 @@ TEST(TextEditsTest, ApplyKeepsAdjacentEdits)
 {
     const std::string source = "abc";
 
-    // Конец одной правки совпадает с началом следующей: обе применяются.
+    // The end of one edit matches the start of the next: both are applied.
     const std::string result = TextEdits::Apply(source, {{1, 2, "X"}, {2, 3, "Y"}});
 
     EXPECT_EQ(result, "aXY");

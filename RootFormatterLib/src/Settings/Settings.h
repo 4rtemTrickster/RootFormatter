@@ -28,16 +28,20 @@ enum class LineEndingStyle
     Normalize,
 };
 
-/// Поведение форматирования отступов внутри блоков namespace.
+/**
+ * @brief Indentation behavior inside namespace blocks.
+ */
 enum class NamespaceStyle
 {
-    Leave,    // не трогать отступ в тексте (сохранить исходный как есть)
-    Indent,   // добавить отступ внутри блока namespace
-    NoIndent, // убрать отступ внутри блока namespace
+    Leave,    // keep the text indentation as is
+    Indent,   // add indentation inside a namespace block
+    NoIndent, // remove indentation inside a namespace block
 };
 
-/// Настройки форматирования.
-/// Неизменяемый объект: настройки создаются фабриками и затем только читаются.
+/**
+ * @brief Formatting settings.
+ * Immutable object: settings are created by factories and then only read.
+ */
 class Settings final
 {
 public:
@@ -76,19 +80,31 @@ public:
     [[nodiscard]]
     LineEndingStyle line_ending() const noexcept { return m_line_ending; }
 
-    /// Пробелы вокруг операторов; nullopt — не менять (keep).
+    /**
+     * @brief Spaces around operators; nullopt means keep.
+     * @return The setting value, or nullopt to keep.
+     */
     [[nodiscard]]
     std::optional<bool> around_operators() const noexcept { return m_around_operators; }
 
-    /// Пробел после запятой; nullopt — не менять (keep).
+    /**
+     * @brief Space after a comma; nullopt means keep.
+     * @return The setting value, or nullopt to keep.
+     */
     [[nodiscard]]
     std::optional<bool> after_comma() const noexcept { return m_after_comma; }
 
-    /// Пробел перед скобкой ключевого слова; nullopt — не менять (keep).
+    /**
+     * @brief Space before a keyword paren; nullopt means keep.
+     * @return The setting value, or nullopt to keep.
+     */
     [[nodiscard]]
     std::optional<bool> before_keyword_parens() const noexcept { return m_before_keyword_parens; }
 
-    /// Поведение отступов внутри блоков namespace.
+    /**
+     * @brief Indentation behavior inside namespace blocks.
+     * @return Namespace indentation style.
+     */
     [[nodiscard]]
     NamespaceStyle namespace_style() const noexcept { return m_namespace_style; }
 

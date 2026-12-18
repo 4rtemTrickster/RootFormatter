@@ -564,8 +564,8 @@ TEST(SettingsSpacingTest, UnknownKeyIsIgnored)
 
 TEST(SettingsExampleConfigTest, ShippedExampleConfigParses)
 {
-    // Пример конфигурации должен оставаться валидным для парсера: дрейф между
-    // документацией и схемой настроек иначе остаётся незамеченным.
+    // The example config must stay valid for the parser: drift between
+    // the documentation and the settings schema would otherwise go unnoticed.
     const Settings settings = Settings::FromFile(std::filesystem::path(ROOTFORMATTER_SOURCE_DIR) / "config" / "format.example.yaml");
 
     EXPECT_EQ(settings.indent_style(), IndentStyle::Spaces);

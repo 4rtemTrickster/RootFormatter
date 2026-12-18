@@ -11,7 +11,7 @@ TSNode find_node_at(TSNode node, const uint32_t position)
         uint32_t lo = 0;
         uint32_t hi = ts_node_child_count(node);
 
-        // Дети tree-sitter упорядочены по позиции: бинарный поиск вместо линейного.
+        // tree-sitter children are ordered by position: binary search instead of linear.
         while (lo < hi)
         {
             const uint32_t mid = lo + (hi - lo) / 2;

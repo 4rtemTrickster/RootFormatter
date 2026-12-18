@@ -34,8 +34,8 @@ void write_output(const std::optional<std::filesystem::path>& output_path, const
     if (!output_path)
     {
 #ifdef _WIN32
-        // Бинарный режим: перенаправленный stdout должен совпадать с выводом
-        // в файл (-o) байт в байт, без CRLF-трансляции CRT.
+        // Binary mode: redirected stdout must match the output
+        // to a file (-o) byte for byte, without CRT CRLF translation.
         if (_setmode(_fileno(stdout), _O_BINARY) == -1)
         {
             throw std::runtime_error("Cannot switch stdout to binary mode");

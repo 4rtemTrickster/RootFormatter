@@ -19,16 +19,22 @@ struct ByteSpan
     uint32_t end   = 0;
 };
 
-/// Набор байтовых диапазонов с отсортированными границами:
-/// подсчёт вложенности и проверка закрытия диапазона за O(log n).
-/// Запросы count_containing/count_covering/ends_at требуют finalize();
-/// contains_start_in до finalize() работает линейным поиском.
+/**
+ * @brief A set of byte spans with sorted boundaries:
+ * nesting counts and span-end checks in O(log n).
+ * The count_containing/count_covering/ends_at queries require finalize();
+ * contains_start_in works by linear search before finalize().
+ */
 class SpanSet final
 {
 public:
-    /// Пустые диапазоны не добавляются: они не несут позиций и ломают подсчёт.
-    /// После finalize() границы уже отсортированы, и добавление сделало бы их
-    /// несогласованными: это ошибка использования, а не тихий неверный ответ.
+    /**
+     * @brief Adds a byte span. Empty spans are not added:
+     * they carry no positions and break counting.
+     * After finalize() the boundaries are already sorted, and adding would make them
+     * inconsistent: that is a usage error, not a silently wrong answer.
+     * @param span The span to add.
+     */
     void add(const ByteSpan span)
     {
         if (m_finalized)
@@ -44,7 +50,9 @@ public:
         m_spans.push_back(span);
     }
 
-    /// Идемпотентен: повторный вызов не дублирует границы.
+    /**
+     * @brief Idempotent: a repeated call does not duplicate boundaries.
+     */
     void finalize()
     {
         m_starts.clear();
@@ -64,12 +72,16 @@ public:
         m_finalized = true;
     }
 
-    /// Сколько диапазонов содержат position строго внутри (start < position < end).
+    /**
+     * @brief How many spans strictly contain position (start < position < end).
+     * @param position Position to check.
+     * @return Number of spans strictly containing position.
+     */
     [[nodiscard]]
     int count_containing(const uint32_t position) const
     {
-        // {start < position} минус {end <= position}: end > start всегда,
-        // поэтому второе множество вложено в первое.
+        // {start < position} minus {end <= position}: end > start always,
+        // so the second set is nested in the first.
         const auto starts_before     = boost::range::lower_bound(m_starts, position);
         const auto ends_before_or_at = boost::range::upper_bound(m_ends, position);
 
@@ -78,13 +90,22 @@ public:
         return static_cast<int>(count);
     }
 
+    /**
+     * @brief Whether some span ends exactly at position.
+     * @param position Position to check.
+     * @return true if at least one span ends at position.
+     */
     [[nodiscard]]
     bool ends_at(const uint32_t position) const
     {
         return boost::range::binary_search(m_ends, position);
     }
 
-    /// Как count_containing, но включает диапазон, начинающийся ровно в position.
+    /**
+     * @brief Like count_containing, but includes a span starting exactly at position.
+     * @param position Position to check.
+     * @return Number of spans covering position (including ones starting at position).
+     */
     [[nodiscard]]
     int count_covering(const uint32_t position) const
     {
@@ -96,8 +117,13 @@ public:
         return static_cast<int>(count);
     }
 
-    /// Есть ли среди диапазонов начинающийся строго внутри (begin, end).
-    /// До finalize() границы не отсортированы: используется линейный поиск.
+    /**
+     * @brief Whether any span starts strictly inside (begin, end).
+     * Before finalize() the boundaries are unsorted: linear search is used.
+     * @param begin Interval start (exclusive).
+     * @param end Interval end (exclusive).
+     * @return true if at least one span starts strictly inside the interval.
+     */
     [[nodiscard]]
     bool contains_start_in(const uint32_t begin, const uint32_t end) const
     {
@@ -118,6 +144,10 @@ public:
         return it != m_starts.end() && *it < end;
     }
 
+    /**
+     * @brief Returns a reference to the vector of all added spans.
+     * @return Const reference to the span vector.
+     */
     [[nodiscard]]
     const std::vector<ByteSpan>& spans() const noexcept { return m_spans; }
 

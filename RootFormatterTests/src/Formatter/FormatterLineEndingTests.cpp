@@ -99,8 +99,8 @@ return 0;
     },
     FormatSettingsCase{
           test_case_name("CrlfConvertsMultilineRawString")
-        // Содержимое raw string не конвертируется: переводы строк внутри
-        // литерала остаются исходными, иначе меняется значение строки.
+        // Raw string content is not converted: line breaks inside
+        // the literal stay as in the source, otherwise the string value changes.
         , Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Crlf)
         , "const char* s = R\"(a\n b\n)\";\n"
         , "const char* s = R\"(a\n b\n)\";\r\n"
@@ -113,8 +113,8 @@ return 0;
     },
     FormatSettingsCase{
           test_case_name("NormalizeKeepsRawStringContent")
-        // Normalize приводит к CRLF окончания строк кода, но переводы строк
-        // внутри raw string остаются частью литерала и не конвертируются.
+        // Normalize converts code line endings to CRLF, but line breaks
+        // inside a raw string remain part of the literal and are not converted.
         , Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Normalize)
         , "int a;\r\nint b;\r\nconst char* s = R\"(x\n)\";\r\n"
         , "int a;\r\nint b;\r\nconst char* s = R\"(x\n)\";\r\n"

@@ -38,8 +38,8 @@ void Logger::Init()
     spdlog::register_logger(m_logger);
 
     m_logger->set_level(spdlog::level::trace);
-    // Сброс на диск только для предупреждений и ошибок: flush на каждый trace
-    // заметно тормозит горячие пути форматирования.
+    // Flush to disk only for warnings and errors: flushing on every trace
+    // noticeably slows down the hot formatting paths.
     m_logger->flush_on(spdlog::level::warn);
 
     LOG_TRACE("Logger initialized");

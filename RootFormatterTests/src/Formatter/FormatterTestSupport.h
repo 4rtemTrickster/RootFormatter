@@ -9,7 +9,7 @@
 #include "Settings/Settings.h"
 #include "TestPrint.h"
 
-/// Убирает все пробельные символы: форматтер не имеет права менять остальное.
+/// Removes all whitespace: the formatter must not change anything else.
 inline std::string strip_whitespace(const std::string& text)
 {
     std::string result;
@@ -26,7 +26,7 @@ inline std::string strip_whitespace(const std::string& text)
     return result;
 }
 
-/// База тестов форматтера: добавляет общий хелпер format_source к любому базовому классу gtest.
+/// Formatter test base: adds the shared format_source helper to any gtest base class.
 template <typename Base>
 class FormatterTestSupport : public Base
 {
@@ -37,8 +37,8 @@ protected:
         return formatter.format(source);
     }
 
-    /// Точный результат плюс два инварианта форматтера: непробельные символы
-    /// сохраняются, а ожидаемый текст является неподвижной точкой.
+    /// Exact result plus two formatter invariants: non-whitespace characters
+    /// are preserved, and the expected text is a fixed point.
     void expect_formatting(const std::string& input, const std::string& expected)
     {
         const std::string actual = format_source(input);
@@ -59,14 +59,14 @@ protected:
     }
 };
 
-/// База для непараметризованных тестов форматтера.
+/// Base for non-parameterized formatter tests.
 using FormatterTestBase = FormatterTestSupport<::testing::Test>;
 
-/// База для параметризованных тестов форматтера.
+/// Base for parameterized formatter tests.
 template <typename Param>
 using FormatterParamTest = FormatterTestSupport<::testing::TestWithParam<Param>>;
 
-/// Параметр: исходник и ожидаемый результат его форматирования.
+/// Parameter: source code and its expected formatting result.
 struct FormatCase
 {
     test_case_name name;
@@ -79,7 +79,7 @@ inline std::ostream& operator << (std::ostream& stream, const FormatCase& test_c
     return stream << test_case.name;
 }
 
-/// Параметр: настройки, исходник и ожидаемый результат форматирования.
+/// Parameter: settings, source code and expected formatting result.
 struct FormatSettingsCase
 {
     test_case_name name;

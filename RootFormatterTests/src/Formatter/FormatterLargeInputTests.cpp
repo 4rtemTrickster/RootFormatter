@@ -60,7 +60,7 @@ TEST_F(FormatterLargeInputTest, ManySingleLineBlocksAreExpandedCorrectly)
     Formatter formatter(Settings(IndentStyle::Spaces, 4, BraceStyle::Attach, BraceStyle::Attach));
     const std::string output = formatter.format(input);
 
-    // Каждый однострочный блок раскрыт ровно в три строки, без остатков " { ... } ".
+    // Every single-line block is expanded into exactly three lines, with no " { ... } " remnants.
     EXPECT_EQ(std::string::npos, output.find("{ return "));
     EXPECT_EQ(static_cast<std::size_t>(FUNCTION_COUNT) * 3,
               static_cast<std::size_t>(boost::range::count(output, '\n')));

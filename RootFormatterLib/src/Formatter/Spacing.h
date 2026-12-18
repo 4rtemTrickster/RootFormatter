@@ -8,8 +8,13 @@
 namespace Spacing
 {
 
-/// Нормализует горизонтальные промежутки между токенами по настройкам spacing.
-/// Переводы строк не вставляет и не удаляет: строки остаются как были.
+/**
+ * @brief Normalizes horizontal gaps between tokens according to spacing settings.
+ * @param source_code C++ source text.
+ * @param root tree-sitter parse tree root node.
+ * @param settings Formatting settings.
+ * @return Formatted text. No newlines are inserted or removed.
+ */
 [[nodiscard]]
 std::string Apply(const std::string& source_code, TSNode root, const Settings& settings);
 

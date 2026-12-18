@@ -26,8 +26,8 @@ std::string Apply(const std::string& source, std::vector<Edit> edits)
     std::size_t cursor = 0;
     for (const Edit& edit : edits)
     {
-        // Пересекающиеся и выходящие за границы правки пропускаются: лучше
-        // потерять правку, чем молча испортить вывод underflow'ом.
+        // Overlapping and out-of-range edits are skipped: it is better
+        // to lose an edit than to silently corrupt the output with an underflow.
         if (edit.start < cursor || edit.end < edit.start || edit.end > source.size())
         {
             continue;

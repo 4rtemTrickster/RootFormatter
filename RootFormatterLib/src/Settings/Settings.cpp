@@ -30,7 +30,7 @@ constexpr std::string_view AROUND_OPERATORS_KEY = "AroundOperators";
 constexpr std::string_view AFTER_COMMA_KEY      = "AfterComma";
 constexpr std::string_view KEYWORD_PARENS_KEY   = "BeforeKeywordParens";
 
-/// Старое имя SIZE_KEY: поддерживается только для явной ошибки миграции.
+// Old name of SIZE_KEY: supported only to report an explicit migration error.
 constexpr std::string_view RENAMED_WIDTH_KEY = "Width";
 
 constexpr std::string_view SPACES_STYLE    = "Spaces";
@@ -42,7 +42,7 @@ constexpr std::string_view LEAVE_STYLE  = "Leave";
 constexpr std::string_view ATTACH_STYLE = "Attach";
 constexpr std::string_view ALLMAN_STYLE = "Allman";
 
-/// Ключ настройки отступов внутри блоков namespace, теперь внутри секции Indent.
+// Namespace indent setting key, now inside the Indent section.
 constexpr std::string_view NAMESPACE_INDENT_KEY             = "NamespaceIndent";
 constexpr std::string_view NAMESPACE_INDENT_LEAVE_STYLE     = "Leave";
 constexpr std::string_view NAMESPACE_INDENT_INDENT_STYLE    = "Indent";
@@ -116,7 +116,7 @@ NamespaceStyle parse_namespace_style(const std::string& value)
     throw std::runtime_error("Unknown namespace style: " + value);
 }
 
-/// Значение spacing-ключа: отсутствие или явный null означают keep (nullopt).
+// Spacing key value: absence or explicit null mean keep (nullopt).
 std::optional<bool> parse_optional_bool(const YAML::Node& node, const std::string_view key_name)
 {
     if (!node || node.IsNull())
@@ -160,10 +160,10 @@ bool equals_case_insensitive(const std::string_view lhs, const std::string_view 
     return true;
 }
 
-/// Неизвестные ключи терпимы (их можно не понимать), но ключ, отличающийся от
-/// известного только регистром, почти наверняка опечатка: молча проигнорировать
-/// его значит применить дефолты вместо настроек пользователя. Поэтому он
-/// приводит к ошибке с подсказкой.
+// Unknown keys are tolerated (they may just be not understood), but a key that
+// differs from a known one only by case is almost certainly a typo: silently
+// ignoring it means applying defaults instead of the user settings. So it
+// produces an error with a hint.
 void warn_unknown_keys
 (
       const YAML::Node& node
@@ -337,8 +337,8 @@ try
 
         if (const YAML::Node size_node = indent[std::string(SIZE_KEY)])
         {
-            // Разбираем как знаковое число, чтобы отрицательное значение
-            // давало понятную ошибку, а не переполнение при приведении к size_t.
+            // Parse as a signed number so that a negative value
+            // gives a clear error instead of overflow when cast to size_t.
             const auto parsed_size = size_node.as<std::int64_t>();
 
             if (parsed_size <= 0)
@@ -356,9 +356,9 @@ try
             size = parsed_size_t;
         }
 
-        // Старый ключ width переименован в size. Явная ошибка, а не молчаливое
-        // игнорирование, чтобы пользователь старых конфигов увидел сообщение.
-        // Регистр не важен: старая схема была строчной.
+        // The old width key was renamed to size. An explicit error instead of silent
+        // ignoring, so users of old configs see the message.
+        // Case does not matter: the old scheme was lowercase.
         for (const auto& entry : indent)
         {
             if (equals_case_insensitive(entry.first.as<std::string>(), RENAMED_WIDTH_KEY))
@@ -393,4 +393,6 @@ catch (...)
 {
     std::throw_with_nested(std::runtime_error("Cannot load settings from file: " + path.string()));
 }
+
+
 

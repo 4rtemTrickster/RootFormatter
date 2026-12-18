@@ -12,7 +12,7 @@
 namespace TestUtils
 {
 
-/// Временный файл, удаляемый при разрушении объекта.
+/// Temporary file removed when the object is destroyed.
 class TempFile final
 {
 public:
@@ -20,7 +20,7 @@ public:
     {
         static std::atomic<unsigned> counter{0};
 
-        // Метка времени + счётчик: имя не конфликтует между параллельными тестовыми процессами.
+        // Timestamp + counter: the name does not clash between parallel test processes.
         const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
         m_path = std::filesystem::temp_directory_path() /
             ("rootformatter_test_" + std::to_string(stamp) + "_" +

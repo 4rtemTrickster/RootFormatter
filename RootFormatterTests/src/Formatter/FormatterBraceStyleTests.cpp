@@ -528,7 +528,7 @@ int x;
 )"
     },
     FormatSettingsCase{
-        // Известное ограничение (L2): после строки с // склейка не выполняется.
+        // Known limitation (L2): no joining happens after a line with //.
         "AttachDoesNotJoinAfterLineComment",
         Settings(IndentStyle::Spaces, 4, BraceStyle::Attach),
         R"(void f() {
