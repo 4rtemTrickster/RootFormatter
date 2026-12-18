@@ -100,7 +100,7 @@ RootFormatter/
 - **CMake 3.13+**
 - **Ninja** (default generator, pinned in CMakeCache)
 - **MSVC 14.29** (Visual Studio 2019 Enterprise, x64)
-- **vcpkg** - already wired in as a git submodule in `vcpkg/` (`vcpkg integrate install` is **not** required)
+- **vcpkg** - already wired in as a git submodule in `Vendor/vcpkg/` (`vcpkg integrate install` is **not** required)
 - The packages `boost`, `spdlog`, `gtest`, `tree-sitter`, `yaml-cpp` are already installed in `vcpkg_installed/`
 
 ### Build (recommended workflow)
@@ -117,7 +117,7 @@ cd RootFormatter
 
 :: Configure CMake (from the repository root, build directory out/build/Debug)
 cmake -S . -B out/build/Debug -G Ninja -DCMAKE_BUILD_TYPE=Debug
-    -DCMAKE_TOOLCHAIN_FILE=vcpkg\scripts\buildsystems\vcpkg.cmake
+    -DCMAKE_TOOLCHAIN_FILE=Vendor\vcpkg\scripts\buildsystems\vcpkg.cmake
 
 :: Build all targets
 cmake --build out/build/Debug
@@ -142,7 +142,7 @@ cmake --build out/build/Debug --clean-first
 :: Option 2: delete the build directory and reconfigure
 rmdir /s /q out\build\Debug
 cmake -S . -B out/build/Debug -G Ninja -DCMAKE_BUILD_TYPE=Debug
-    -DCMAKE_TOOLCHAIN_FILE=vcpkg\scripts\buildsystems\vcpkg.cmake
+    -DCMAKE_TOOLCHAIN_FILE=Vendor\vcpkg\scripts\buildsystems\vcpkg.cmake
 cmake --build out/build/Debug
 ```
 

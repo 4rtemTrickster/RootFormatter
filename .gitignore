@@ -40,7 +40,7 @@ out/
 cmake-build-debug/
 
 # vcpkg
-vcpkg/
+Vendor/vcpkg/
 vcpkg_installed/
 
 # IDEs
