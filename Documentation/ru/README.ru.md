@@ -40,6 +40,8 @@ Spacing:
   AroundOperators: true      # true | false | отсутствует (keep)
   AfterComma: true           # true | false | отсутствует (keep)
   BeforeKeywordParens: true  # true | false | отсутствует (keep)
+  InsideParentheses: true    # true | false | отсутствует (keep)
+  InsideEmptyParentheses: false  # true | false | отсутствует (keep)
 ```
 
 `Indent.Size` задаёт число символов на один уровень отступа: `2` — это два
@@ -110,6 +112,8 @@ Spacing:
 | `AroundOperators` | `a + b`, `x = 1`, `x ? 1 : 2`; унарные и доступ приклеены (`-x`, `*p`, `++i`, `p->x`, `A::b`) | `a+b`, `x=1`, `x?1:2`; унарные и доступ приклеены | не трогать |
 | `AfterComma` | `f(a, b)`, `std::map<int, int>`; перед запятой пробела нет; после `;` в заголовке `for` — пробел | `f(a,b)`; `for(int i=0;i<n;++i)` | не трогать |
 | `BeforeKeywordParens` | `if (x)`, `for (...)`, `while (x)`, `switch (x)`, `catch (...)` | `if(x)`, `for(...)` | не трогать |
+| `InsideParentheses` | `f( a )`, `if( x )`; рядом с `,` и `;` пробел не форсируется | `f(a)`, `if(x)` | не трогать |
+| `InsideEmptyParentheses` | `f( )` | `f()` | не трогать |
 
 Меняются только горизонтальные пробелы между токенами на одной строке:
 переводы строк не вставляются и не удаляются. Содержимое строковых

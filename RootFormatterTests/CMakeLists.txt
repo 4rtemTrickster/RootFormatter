@@ -1,8 +1,6 @@
 add_executable(RootFormatterTests
-    src/TestEnvironment.cpp
     src/Formatter/FormatterTests.cpp
     src/Formatter/FormatterBraceStyleTests.cpp
-    src/Formatter/FormatterSpacingTests.cpp
     src/Formatter/FormatterIndentTests.cpp
     src/Formatter/FormatterLineEndingTests.cpp
     src/Formatter/FormatterEndOfFileTests.cpp
@@ -10,6 +8,15 @@ add_executable(RootFormatterTests
     src/Formatter/FormatterIdempotencyTests.cpp
     src/Formatter/FormatterRobustnessTests.cpp
     src/Formatter/FormatterLargeInputTests.cpp
+
+    src/Formatter/Spacing/SpacingOperatorTests.cpp
+    src/Formatter/Spacing/SpacingCommaTests.cpp
+    src/Formatter/Spacing/SpacingKeywordParenTests.cpp
+    src/Formatter/Spacing/SpacingParenthesesTests.cpp
+    src/Formatter/Spacing/SpacingPreservationTests.cpp
+    src/Formatter/Spacing/SpacingRobustnessTests.cpp
+
+    src/TestEnvironment.cpp
     src/FileReaderTests.cpp
     src/SettingsTests.cpp
     src/SpanSetTests.cpp

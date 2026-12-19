@@ -26,6 +26,8 @@ struct ValidSettingsCase
     std::optional<bool> expected_around_operators = std::nullopt;
     std::optional<bool> expected_after_comma = std::nullopt;
     std::optional<bool> expected_before_keyword_parens = std::nullopt;
+    std::optional<bool> expected_inside_parentheses = std::nullopt;
+    std::optional<bool> expected_inside_empty_parentheses = std::nullopt;
     NamespaceStyle expected_namespace_style = NamespaceStyle::Leave;
     FinalNewlineStyle expected_final_newline = FinalNewlineStyle::Keep;
 };
@@ -144,6 +146,8 @@ Spacing:
   AroundOperators: true
   AfterComma: false
   BeforeKeywordParens: true
+  InsideParentheses: false
+  InsideEmptyParentheses: true
 )"
             , IndentStyle::Tabs
             , 2
@@ -153,8 +157,41 @@ Spacing:
             , true
             , false
             , true
+            , false
+            , true
             , NamespaceStyle::Leave
             , FinalNewlineStyle::Remove
+        },
+        ValidSettingsCase{
+              "InsideParenthesesTrue"
+            , R"(Spacing:
+  InsideParentheses: true
+)"
+            , IndentStyle::Spaces
+            , Settings::DEFAULT_INDENT_SIZE
+            , BraceStyle::Leave
+            , BraceStyle::Leave
+            , LineEndingStyle::Keep
+            , std::nullopt
+            , std::nullopt
+            , std::nullopt
+            , true
+        },
+        ValidSettingsCase{
+              "InsideEmptyParenthesesFalse"
+            , R"(Spacing:
+  InsideEmptyParentheses: false
+)"
+            , IndentStyle::Spaces
+            , Settings::DEFAULT_INDENT_SIZE
+            , BraceStyle::Leave
+            , BraceStyle::Leave
+            , LineEndingStyle::Keep
+            , std::nullopt
+            , std::nullopt
+            , std::nullopt
+            , std::nullopt
+            , false
         },
         ValidSettingsCase{
               "MaxIndentSizeAccepted"
@@ -232,6 +269,8 @@ Spacing:
             , std::nullopt
             , std::nullopt
             , std::nullopt
+            , std::nullopt
+            , std::nullopt
             , NamespaceStyle::Leave
         },
         ValidSettingsCase{
@@ -244,6 +283,8 @@ Spacing:
             , BraceStyle::Leave
             , BraceStyle::Leave
             , LineEndingStyle::Keep
+            , std::nullopt
+            , std::nullopt
             , std::nullopt
             , std::nullopt
             , std::nullopt
@@ -262,6 +303,8 @@ Spacing:
             , std::nullopt
             , std::nullopt
             , std::nullopt
+            , std::nullopt
+            , std::nullopt
             , NamespaceStyle::NoIndent
         },
         ValidSettingsCase{
@@ -273,6 +316,8 @@ Spacing:
             , BraceStyle::Leave
             , BraceStyle::Leave
             , LineEndingStyle::Keep
+            , std::nullopt
+            , std::nullopt
             , std::nullopt
             , std::nullopt
             , std::nullopt
@@ -291,6 +336,8 @@ Spacing:
             , std::nullopt
             , std::nullopt
             , std::nullopt
+            , std::nullopt
+            , std::nullopt
             , NamespaceStyle::Leave
             , FinalNewlineStyle::Remove
         },
@@ -303,6 +350,8 @@ Spacing:
             , BraceStyle::Leave
             , BraceStyle::Leave
             , LineEndingStyle::Keep
+            , std::nullopt
+            , std::nullopt
             , std::nullopt
             , std::nullopt
             , std::nullopt
@@ -320,6 +369,8 @@ Spacing:
             , BraceStyle::Leave
             , BraceStyle::Leave
             , LineEndingStyle::Keep
+            , std::nullopt
+            , std::nullopt
             , std::nullopt
             , std::nullopt
             , std::nullopt
@@ -498,6 +549,8 @@ TEST_P(SettingsParseTest, ParsesDocument)
     EXPECT_EQ(settings.around_operators(), test_case.expected_around_operators);
     EXPECT_EQ(settings.after_comma(), test_case.expected_after_comma);
     EXPECT_EQ(settings.before_keyword_parens(), test_case.expected_before_keyword_parens);
+    EXPECT_EQ(settings.inside_parentheses(), test_case.expected_inside_parentheses);
+    EXPECT_EQ(settings.inside_empty_parentheses(), test_case.expected_inside_empty_parentheses);
     EXPECT_EQ(settings.namespace_style(), test_case.expected_namespace_style);
     EXPECT_EQ(settings.final_newline(), test_case.expected_final_newline);
 }
@@ -522,6 +575,8 @@ TEST_P(SettingsFileTest, ReadsAndParsesFile)
     EXPECT_EQ(settings.around_operators(), test_case.expected_around_operators);
     EXPECT_EQ(settings.after_comma(), test_case.expected_after_comma);
     EXPECT_EQ(settings.before_keyword_parens(), test_case.expected_before_keyword_parens);
+    EXPECT_EQ(settings.inside_parentheses(), test_case.expected_inside_parentheses);
+    EXPECT_EQ(settings.inside_empty_parentheses(), test_case.expected_inside_empty_parentheses);
     EXPECT_EQ(settings.namespace_style(), test_case.expected_namespace_style);
     EXPECT_EQ(settings.final_newline(), test_case.expected_final_newline);
 }
@@ -591,11 +646,15 @@ TEST(SettingsSpacingTest, DefaultsAreKeep)
     EXPECT_EQ(settings.around_operators(), std::nullopt);
     EXPECT_EQ(settings.after_comma(), std::nullopt);
     EXPECT_EQ(settings.before_keyword_parens(), std::nullopt);
+    EXPECT_EQ(settings.inside_parentheses(), std::nullopt);
+    EXPECT_EQ(settings.inside_empty_parentheses(), std::nullopt);
 
     const Settings parsed = Settings::FromString("");
     EXPECT_EQ(parsed.around_operators(), std::nullopt);
     EXPECT_EQ(parsed.after_comma(), std::nullopt);
     EXPECT_EQ(parsed.before_keyword_parens(), std::nullopt);
+    EXPECT_EQ(parsed.inside_parentheses(), std::nullopt);
+    EXPECT_EQ(parsed.inside_empty_parentheses(), std::nullopt);
 }
 
 TEST(SettingsSpacingTest, ParsesExplicitTrueAndFalse)
@@ -604,11 +663,15 @@ TEST(SettingsSpacingTest, ParsesExplicitTrueAndFalse)
   AroundOperators: true
   AfterComma: false
   BeforeKeywordParens: true
+  InsideParentheses: false
+  InsideEmptyParentheses: true
 )");
 
     EXPECT_EQ(settings.around_operators(), std::optional<bool>(true));
     EXPECT_EQ(settings.after_comma(), std::optional<bool>(false));
     EXPECT_EQ(settings.before_keyword_parens(), std::optional<bool>(true));
+    EXPECT_EQ(settings.inside_parentheses(), std::optional<bool>(false));
+    EXPECT_EQ(settings.inside_empty_parentheses(), std::optional<bool>(true));
 }
 
 TEST(SettingsSpacingTest, ExplicitNullValueIsKeep)
@@ -643,6 +706,8 @@ TEST(SettingsExampleConfigTest, ShippedExampleConfigParses)
     EXPECT_EQ(settings.around_operators(), std::optional<bool>(true));
     EXPECT_EQ(settings.after_comma(), std::optional<bool>(true));
     EXPECT_EQ(settings.before_keyword_parens(), std::optional<bool>(true));
+    EXPECT_EQ(settings.inside_parentheses(), std::optional<bool>(true));
+    EXPECT_EQ(settings.inside_empty_parentheses(), std::optional<bool>(false));
     EXPECT_EQ(settings.namespace_style(), NamespaceStyle::Leave);
     EXPECT_EQ(settings.final_newline(), FinalNewlineStyle::Keep);
 }

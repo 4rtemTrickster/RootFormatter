@@ -40,6 +40,8 @@ Spacing:
   AroundOperators: true      # true | false | omitted (keep)
   AfterComma: true           # true | false | omitted (keep)
   BeforeKeywordParens: true  # true | false | omitted (keep)
+  InsideParentheses: true    # true | false | omitted (keep)
+  InsideEmptyParentheses: false  # true | false | omitted (keep)
 ```
 
 `Indent.Size` sets the number of characters per indentation level: `2` means
@@ -111,6 +113,8 @@ action (collapse spaces).
 | `AroundOperators` | `a + b`, `x = 1`, `x ? 1 : 2`; unary operators and member access stay attached (`-x`, `*p`, `++i`, `p->x`, `A::b`) | `a+b`, `x=1`, `x?1:2`; unary operators and member access stay attached | leave as is |
 | `AfterComma` | `f(a, b)`, `std::map<int, int>`; no space before the comma; a space after `;` in a `for` header | `f(a,b)`; `for(int i=0;i<n;++i)` | leave as is |
 | `BeforeKeywordParens` | `if (x)`, `for (...)`, `while (x)`, `switch (x)`, `catch (...)` | `if(x)`, `for(...)` | leave as is |
+| `InsideParentheses` | `f( a )`, `if( x )`; not forced next to `,` and `;` | `f(a)`, `if(x)` | leave as is |
+| `InsideEmptyParentheses` | `f( )` | `f()` | leave as is |
 
 Only horizontal whitespace between tokens on the same line is changed: line
 breaks are neither inserted nor removed. The contents of string literals

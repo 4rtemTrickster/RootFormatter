@@ -126,6 +126,8 @@ Settings with_indent(const Settings& settings, const IndentStyle style, const st
         , settings.around_operators()
         , settings.after_comma()
         , settings.before_keyword_parens()
+        , settings.inside_parentheses()
+        , settings.inside_empty_parentheses()
         , settings.namespace_style()
         , settings.final_newline()
     );
@@ -973,6 +975,8 @@ try
     const bool has_spacing_passes = m_settings.around_operators().has_value()
                                  || m_settings.after_comma().has_value()
                                  || m_settings.before_keyword_parens().has_value()
+                                 || m_settings.inside_parentheses().has_value()
+                                 || m_settings.inside_empty_parentheses().has_value()
                                  ;
 
     if (has_spacing_passes)

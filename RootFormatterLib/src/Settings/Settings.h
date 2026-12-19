@@ -70,6 +70,8 @@ public:
         , std::optional<bool> around_operators = std::nullopt
         , std::optional<bool> after_comma = std::nullopt
         , std::optional<bool> before_keyword_parens = std::nullopt
+        , std::optional<bool> inside_parentheses = std::nullopt
+        , std::optional<bool> inside_empty_parentheses = std::nullopt
         , NamespaceStyle namespace_style = NamespaceStyle::Leave
         , FinalNewlineStyle final_newline = FinalNewlineStyle::Keep
     );
@@ -113,6 +115,20 @@ public:
     std::optional<bool> before_keyword_parens() const noexcept { return m_before_keyword_parens; }
 
     /**
+     * @brief Space inside non-empty round parentheses; nullopt means keep.
+     * @return The setting value, or nullopt to keep.
+     */
+    [[nodiscard]]
+    std::optional<bool> inside_parentheses() const noexcept { return m_inside_parentheses; }
+
+    /**
+     * @brief Space inside empty round parentheses; nullopt means keep.
+     * @return The setting value, or nullopt to keep.
+     */
+    [[nodiscard]]
+    std::optional<bool> inside_empty_parentheses() const noexcept { return m_inside_empty_parentheses; }
+
+    /**
      * @brief Indentation behavior inside namespace blocks.
      * @return Namespace indentation style.
      */
@@ -138,6 +154,8 @@ private:
     std::optional<bool> m_around_operators;
     std::optional<bool> m_after_comma;
     std::optional<bool> m_before_keyword_parens;
+    std::optional<bool> m_inside_parentheses;
+    std::optional<bool> m_inside_empty_parentheses;
     NamespaceStyle m_namespace_style = NamespaceStyle::Leave;
     FinalNewlineStyle m_final_newline = FinalNewlineStyle::Keep;
 };

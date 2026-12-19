@@ -460,7 +460,7 @@ void g() { x(); }
     },
     FormatSettingsCase{
         test_case_name("NamespaceLeavePreservesOriginal"),
-        Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::Leave),
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::Leave),
         R"(namespace ns {
 int x;
 }
@@ -472,7 +472,7 @@ int x;
     },
     FormatSettingsCase{
         test_case_name("NamespaceLeavePreservesExistingIndent"),
-        Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::Leave),
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::Leave),
         R"(namespace ns {
     int x;
 }
@@ -484,7 +484,7 @@ int x;
     },
     FormatSettingsCase{
         test_case_name("NamespaceIndentForcesContent"),
-        Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::Indent),
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::Indent),
         R"(namespace ns {
 int x;
 }
@@ -496,7 +496,7 @@ int x;
     },
     FormatSettingsCase{
         test_case_name("NamespaceNoIndentDoesNotIndentContent"),
-        Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::NoIndent),
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::NoIndent),
         R"(namespace ns {
 int x;
 }
@@ -508,7 +508,7 @@ int x;
     },
     FormatSettingsCase{
         test_case_name("NamespaceNoIndentNestedNamespaces"),
-        Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::NoIndent),
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::NoIndent),
         R"(namespace a {
 namespace b {
 int x;
@@ -524,7 +524,7 @@ int x;
     },
     FormatSettingsCase{
         test_case_name("NamespaceNoIndentWithFunctionBodyStillIndented"),
-        Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::NoIndent),
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::NoIndent),
         R"(namespace ns {
 void f() {
 int x;
@@ -540,7 +540,7 @@ void f() {
     },
     FormatSettingsCase{
         test_case_name("NamespaceNoIndentWithAllman"),
-        Settings(IndentStyle::Spaces, 4, BraceStyle::Allman, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::NoIndent),
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Allman, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::NoIndent),
         R"(namespace ns
 {
 int x;
@@ -554,7 +554,7 @@ int x;
     },
     FormatSettingsCase{
         test_case_name("NormalizeKeepsNamespaceNoIndent"),
-        Settings(IndentStyle::Normalize, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::NoIndent),
+        Settings(IndentStyle::Normalize, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::NoIndent),
         R"(namespace ns {
     int x;
 }
@@ -566,7 +566,7 @@ int x;
     },
     FormatSettingsCase{
         test_case_name("NamespaceLeaveIndentsInsertedLines"),
-        Settings(IndentStyle::Spaces, 4, BraceStyle::Allman, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::Leave),
+        Settings(IndentStyle::Spaces, 4, BraceStyle::Allman, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::Leave),
         R"(namespace ns {
     void f() {
         int x;
@@ -584,7 +584,7 @@ int x;
     },
     FormatSettingsCase{
         test_case_name("NamespaceLeaveKeepDetectsIndentForInsertedLines"),
-        Settings(IndentStyle::Keep, 4, BraceStyle::Allman, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::Leave),
+        Settings(IndentStyle::Keep, 4, BraceStyle::Allman, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::Leave),
         R"(namespace ns {
   void f() {
     int x;
@@ -602,7 +602,7 @@ int x;
     },
     FormatSettingsCase{
         test_case_name("NamespaceLeaveDetectsTabsForInsertedLines"),
-        Settings(IndentStyle::Keep, 4, BraceStyle::Allman, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::Leave),
+        Settings(IndentStyle::Keep, 4, BraceStyle::Allman, BraceStyle::Leave, LineEndingStyle::Keep, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, NamespaceStyle::Leave),
         "namespace ns {\n\tvoid f() {\n\t\tint x;\n\t}\n}\n",
         "namespace ns\n{\n\tvoid f()\n\t{\n\t\tint x;\n\t}\n}\n"
     }

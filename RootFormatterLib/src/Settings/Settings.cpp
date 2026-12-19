@@ -19,17 +19,19 @@
 namespace
 {
 
-constexpr std::string_view INDENT_SECTION       = "Indent";
-constexpr std::string_view BRACES_SECTION       = "Braces";
-constexpr std::string_view LINE_ENDINGS_SECTION = "LineEndings";
-constexpr std::string_view FINAL_NEWLINE_KEY    = "FinalNewline";
-constexpr std::string_view SPACING_SECTION      = "Spacing";
-constexpr std::string_view STYLE_KEY            = "Style";
-constexpr std::string_view SIZE_KEY             = "Size";
-constexpr std::string_view SINGLE_LINE_KEY      = "SingleLine";
-constexpr std::string_view AROUND_OPERATORS_KEY = "AroundOperators";
-constexpr std::string_view AFTER_COMMA_KEY      = "AfterComma";
-constexpr std::string_view KEYWORD_PARENS_KEY   = "BeforeKeywordParens";
+constexpr std::string_view INDENT_SECTION          = "Indent";
+constexpr std::string_view BRACES_SECTION          = "Braces";
+constexpr std::string_view LINE_ENDINGS_SECTION    = "LineEndings";
+constexpr std::string_view FINAL_NEWLINE_KEY       = "FinalNewline";
+constexpr std::string_view SPACING_SECTION         = "Spacing";
+constexpr std::string_view STYLE_KEY               = "Style";
+constexpr std::string_view SIZE_KEY                = "Size";
+constexpr std::string_view SINGLE_LINE_KEY         = "SingleLine";
+constexpr std::string_view AROUND_OPERATORS_KEY    = "AroundOperators";
+constexpr std::string_view AFTER_COMMA_KEY         = "AfterComma";
+constexpr std::string_view KEYWORD_PARENS_KEY      = "BeforeKeywordParens";
+constexpr std::string_view INSIDE_PARENS_KEY       = "InsideParentheses";
+constexpr std::string_view INSIDE_EMPTY_PARENS_KEY = "InsideEmptyParentheses";
 
 // Old name of SIZE_KEY: supported only to report an explicit migration error.
 constexpr std::string_view RENAMED_WIDTH_KEY = "Width";
@@ -234,6 +236,8 @@ Settings::Settings
     , std::optional<bool> around_operators
     , std::optional<bool> after_comma
     , std::optional<bool> before_keyword_parens
+    , std::optional<bool> inside_parentheses
+    , std::optional<bool> inside_empty_parentheses
     , NamespaceStyle namespace_style
     , FinalNewlineStyle final_newline
 )
@@ -245,6 +249,8 @@ Settings::Settings
     , m_around_operators(around_operators)
     , m_after_comma(after_comma)
     , m_before_keyword_parens(before_keyword_parens)
+    , m_inside_parentheses(inside_parentheses)
+    , m_inside_empty_parentheses(inside_empty_parentheses)
     , m_namespace_style(namespace_style)
     , m_final_newline(final_newline)
 {
@@ -282,6 +288,8 @@ try
     std::optional<bool> around_operators;
     std::optional<bool> after_comma;
     std::optional<bool> before_keyword_parens;
+    std::optional<bool> inside_parentheses;
+    std::optional<bool> inside_empty_parentheses;
     NamespaceStyle namespace_style     = NamespaceStyle::Leave;
     FinalNewlineStyle final_newline    = FinalNewlineStyle::Keep;
 
@@ -292,11 +300,18 @@ try
             throw std::runtime_error("'spacing' must be a YAML mapping");
         }
 
-        around_operators      = parse_optional_bool(spacing[std::string(AROUND_OPERATORS_KEY)], AROUND_OPERATORS_KEY);
-        after_comma           = parse_optional_bool(spacing[std::string(AFTER_COMMA_KEY)], AFTER_COMMA_KEY);
-        before_keyword_parens = parse_optional_bool(spacing[std::string(KEYWORD_PARENS_KEY)], KEYWORD_PARENS_KEY);
+        around_operators         = parse_optional_bool(spacing[std::string(AROUND_OPERATORS_KEY)], AROUND_OPERATORS_KEY);
+        after_comma              = parse_optional_bool(spacing[std::string(AFTER_COMMA_KEY)], AFTER_COMMA_KEY);
+        before_keyword_parens    = parse_optional_bool(spacing[std::string(KEYWORD_PARENS_KEY)], KEYWORD_PARENS_KEY);
+        inside_parentheses       = parse_optional_bool(spacing[std::string(INSIDE_PARENS_KEY)], INSIDE_PARENS_KEY);
+        inside_empty_parentheses = parse_optional_bool(spacing[std::string(INSIDE_EMPTY_PARENS_KEY)], INSIDE_EMPTY_PARENS_KEY);
 
-        warn_unknown_keys(spacing, std::string(SPACING_SECTION), {AROUND_OPERATORS_KEY, AFTER_COMMA_KEY, KEYWORD_PARENS_KEY});
+        warn_unknown_keys
+        (
+              spacing
+            , std::string(SPACING_SECTION)
+            , {AROUND_OPERATORS_KEY, AFTER_COMMA_KEY, KEYWORD_PARENS_KEY, INSIDE_PARENS_KEY, INSIDE_EMPTY_PARENS_KEY}
+        );
     }
 
     if (const YAML::Node line_endings_node = root[std::string(LINE_ENDINGS_SECTION)])
@@ -412,9 +427,34 @@ try
         warn_unknown_keys(indent, std::string(INDENT_SECTION), {STYLE_KEY, SIZE_KEY, NAMESPACE_INDENT_KEY});
     }
 
-    warn_unknown_keys(root, std::string{}, {INDENT_SECTION, BRACES_SECTION, LINE_ENDINGS_SECTION, FINAL_NEWLINE_KEY, SPACING_SECTION});
+    warn_unknown_keys
+    (
+          root
+        , std::string{}
+        , {
+              INDENT_SECTION
+            , BRACES_SECTION
+            , LINE_ENDINGS_SECTION
+            , FINAL_NEWLINE_KEY
+            , SPACING_SECTION
+        }
+    );
 
-    return Settings(style, size, brace_style, single_line_brace_style, line_ending, around_operators, after_comma, before_keyword_parens, namespace_style, final_newline);
+    return Settings
+    (
+          style
+        , size
+        , brace_style
+        , single_line_brace_style
+        , line_ending
+        , around_operators
+        , after_comma
+        , before_keyword_parens
+        , inside_parentheses
+        , inside_empty_parentheses
+        , namespace_style
+        , final_newline
+    );
 }
 catch (...)
 {

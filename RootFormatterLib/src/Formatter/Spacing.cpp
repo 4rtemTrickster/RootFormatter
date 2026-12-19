@@ -775,6 +775,134 @@ void collect_keyword_paren_edits
 }
 
 //////////////////////////////////////////////////////////////////////////////
+// Round parentheses.
+//////////////////////////////////////////////////////////////////////////////
+
+// A comma or semicolon hugs the paren: its own pass owns the gap,
+// so padding next to it would fight that pass (and break idempotency).
+// The check looks at the source text: error recovery may wrap the
+// delimiter in an ERROR node, so the token type is not reliable.
+bool is_hugging_delimiter(const char ch)
+{
+    return ch == ',' || ch == ';';
+}
+
+bool hugging_delimiter_before(const std::string& source, std::size_t position)
+{
+    while (position > 0 && is_gap_space(source[position - 1]))
+    {
+        --position;
+    }
+
+    return position > 0 && is_hugging_delimiter(source[position - 1]);
+}
+
+bool hugging_delimiter_after(const std::string& source, std::size_t position)
+{
+    while (position < source.size() && is_gap_space(source[position]))
+    {
+        ++position;
+    }
+
+    return position < source.size() && is_hugging_delimiter(source[position]);
+}
+
+// Pads or collapses the gaps right inside round parentheses:
+// f( a ) <-> f(a). Empty pairs are governed by a separate setting.
+void collect_paren_edits
+(
+      const std::string& source
+    , const TSNode root
+    , const std::optional<bool> inside
+    , const std::optional<bool> inside_empty
+    , const SpanSet& skip_spans
+    , std::vector<Edit>& edits
+)
+{
+    if (!inside && !inside_empty)
+    {
+        return;
+    }
+
+    std::vector<TSNode> pending{root};
+
+    while (!pending.empty())
+    {
+        const TSNode node = pending.back();
+        pending.pop_back();
+
+        if (ts_node_is_null(node))
+        {
+            continue;
+        }
+
+        const std::string_view type = ts_node_type(node);
+
+        if (is_atomic_token(type) || (is_preproc_node(type) && !is_preproc_container(type)))
+        {
+            continue;
+        }
+
+        // The parens of operator() belong to the operator name: do not touch.
+        if (type != OPERATOR_NAME)
+        {
+            const uint32_t child_count = ts_node_child_count(node);
+            for (uint32_t i = 0; i < child_count; ++i)
+            {
+                const TSNode child = ts_node_child(node, i);
+
+                if (ts_node_is_named(child) || ts_node_is_missing(child))
+                {
+                    continue;
+                }
+
+                const std::string_view child_type = ts_node_type(child);
+
+                if (child_type == OPEN_PAREN)
+                {
+                    const TSNode next = ts_node_next_sibling(child);
+                    if (!ts_node_is_null(next) && !ts_node_is_missing(next) && inside
+                        && std::string_view(ts_node_type(next)) != CLOSE_PAREN
+                        && !hugging_delimiter_after(source, ts_node_end_byte(child)))
+                    {
+                        add_gap_edit(source, ts_node_end_byte(child), ts_node_start_byte(next), *inside, skip_spans, edits);
+                    }
+                }
+                else if (child_type == CLOSE_PAREN)
+                {
+                    const TSNode previous = ts_node_prev_sibling(child);
+                    if (ts_node_is_null(previous) || ts_node_is_missing(previous))
+                    {
+                        continue;
+                    }
+
+                    // For an empty pair the gap is handled here, once.
+                    const bool empty = std::string_view(ts_node_type(previous)) == OPEN_PAREN;
+
+                    if (!empty && hugging_delimiter_before(source, ts_node_start_byte(child)))
+                    {
+                        continue;
+                    }
+
+                    const std::optional<bool> want = empty ? inside_empty : inside;
+
+                    if (want)
+                    {
+                        add_gap_edit(source, ts_node_end_byte(previous), ts_node_start_byte(child), *want, skip_spans, edits);
+                    }
+                }
+            }
+        }
+
+        const uint32_t child_count = ts_node_child_count(node);
+        for (uint32_t i = 0; i < child_count; ++i)
+        {
+            pending.push_back(ts_node_child(node, i));
+        }
+    }
+}
+
+//////////////////////////////////////////////////////////////////////////////
 // Edit deduplication.
 //////////////////////////////////////////////////////////////////////////////
 
@@ -823,6 +951,12 @@ std::string Spacing::Apply(const std::string& source_code, const TSNode root, co
 
     SpanSet skip_spans;
     collect_skip_spans(source_code, root, skip_spans);
+
+    // Paren padding never touches gaps owned by the comma/semicolon pass.
+    if (settings.inside_parentheses().has_value() || settings.inside_empty_parentheses().has_value())
+    {
+        collect_paren_edits(source_code, root, settings.inside_parentheses(), settings.inside_empty_parentheses(), skip_spans, edits);
+    }
 
     if (settings.around_operators().has_value())
     {

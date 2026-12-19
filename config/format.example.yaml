@@ -10,6 +10,8 @@ Braces:
 LineEndings: Keep      # Lf | Crlf | Keep | Normalize
 FinalNewline: Keep     # Keep | Add | Remove - end of file handling
 Spacing:
-  AroundOperators: true      # true | false | absent (keep)
-  AfterComma: true           # true | false | absent (keep)
-  BeforeKeywordParens: true  # true | false | absent (keep)
+  AroundOperators: true         # true | false | absent (keep)
+  AfterComma: true              # true | false | absent (keep)
+  BeforeKeywordParens: true     # true | false | absent (keep)
+  InsideParentheses: true       # true | false | absent (keep)
+  InsideEmptyParentheses: false # true | false | absent (keep)

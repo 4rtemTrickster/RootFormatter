@@ -65,6 +65,8 @@ RootFormatter/
 │   └── src/
 │       ├── Formatter/        # formatting tests (braces, indentation, spacing,
 │       │                     line endings, final newline, settings, idempotency, robustness)
+│       │   └── Spacing/      # spacing tests split by semantics (operators, commas,
+│       │                     keyword parens, parentheses, preservation, robustness)
 │       ├── CliTests.cpp
 │       ├── FileReaderTests.cpp
 │       ├── SettingsTests.cpp
@@ -200,6 +202,8 @@ Spacing:
   AroundOperators: true      # true | false | omitted (keep)
   AfterComma: true           # true | false | omitted (keep)
   BeforeKeywordParens: true  # true | false | omitted (keep)
+  InsideParentheses: true    # true | false | omitted (keep)
+  InsideEmptyParentheses: false  # true | false | omitted (keep)
 ```
 
 - `Indent.Style` - indentation character: spaces, tabs, keep as is, or normalize from the file text.
@@ -210,6 +214,7 @@ Spacing:
 - `LineEndings` - `Lf`, `Crlf`, `Keep` (preserve the source), `Normalize` (convert to the most frequent in the file).
 - `FinalNewline` - end of file: `Keep` (do not touch), `Add` (end with exactly one line break), `Remove` (end without a line break).
 - `Spacing` keys - three states: omitted (keep), `true` (canonical form), `false` (reverse action - collapse). Only horizontal whitespace between tokens on the same line is changed; the contents of string literals, comments, and preprocessor directives are left untouched.
+- `Spacing.InsideParentheses` - spaces inside non-empty round parentheses; `Spacing.InsideEmptyParentheses` - inside empty ones. Padding is not forced next to `,` and `;`: those keep their own gap rules.
 
 The contents of multi-line tokens (raw strings, block comments) are not converted: line breaks inside them are preserved as in the source.
 
@@ -326,8 +331,8 @@ literal. If the content includes `)"`, use a custom delimiter, e.g.
 ### Current State
 
 - **Framework:** Google Test (via vcpkg)
-- **Unit tests:** `RootFormatterTests` - 428/428 tests PASS (as of a clean build on 2026-12-18)
-- **Integration tests:** `RootFormatterIntegrationTests` - 17/17 tests PASS
+- **Unit tests:** `RootFormatterTests` - 463/463 tests PASS (as of a clean build on 2026-12-19)
+- **Integration tests:** `RootFormatterIntegrationTests` - 18/18 tests PASS
 - **Coverage:** unit tests cover Formatter (braces, indentation, spacing, line endings, settings, idempotency, robustness against large and malformed inputs), FileReader, Settings, SpanSet, TextEdits, CLI
 
 ### How to Run Tests
