@@ -15,7 +15,7 @@ enum class IndentStyle
 
 enum class BraceStyle
 {
-    Leave,
+    Keep,
     Attach,
     Allman,
 };
@@ -43,7 +43,7 @@ enum class FinalNewlineStyle
  */
 enum class NamespaceStyle
 {
-    Leave,    // keep the text indentation as is
+    Keep,     // keep the text indentation as is
     Indent,   // add indentation inside a namespace block
     NoIndent, // remove indentation inside a namespace block
 };
@@ -64,15 +64,15 @@ public:
     (
           IndentStyle indent_style
         , std::size_t indent_size
-        , BraceStyle brace_style = BraceStyle::Leave
-        , BraceStyle single_line_brace_style = BraceStyle::Leave
+        , BraceStyle brace_style = BraceStyle::Keep
+        , BraceStyle single_line_brace_style = BraceStyle::Keep
         , LineEndingStyle line_ending = LineEndingStyle::Keep
         , std::optional<bool> around_operators = std::nullopt
         , std::optional<bool> after_comma = std::nullopt
         , std::optional<bool> before_keyword_parens = std::nullopt
         , std::optional<bool> inside_parentheses = std::nullopt
         , std::optional<bool> inside_empty_parentheses = std::nullopt
-        , NamespaceStyle namespace_style = NamespaceStyle::Leave
+        , NamespaceStyle namespace_style = NamespaceStyle::Keep
         , FinalNewlineStyle final_newline = FinalNewlineStyle::Keep
     );
 
@@ -148,14 +148,14 @@ private:
 
     IndentStyle m_indent_style = IndentStyle::Spaces;
     std::size_t m_indent_size = DEFAULT_INDENT_SIZE;
-    BraceStyle m_brace_style = BraceStyle::Leave;
-    BraceStyle m_single_line_brace_style = BraceStyle::Leave;
+    BraceStyle m_brace_style = BraceStyle::Keep;
+    BraceStyle m_single_line_brace_style = BraceStyle::Keep;
     LineEndingStyle m_line_ending = LineEndingStyle::Keep;
     std::optional<bool> m_around_operators;
     std::optional<bool> m_after_comma;
     std::optional<bool> m_before_keyword_parens;
     std::optional<bool> m_inside_parentheses;
     std::optional<bool> m_inside_empty_parentheses;
-    NamespaceStyle m_namespace_style = NamespaceStyle::Leave;
+    NamespaceStyle m_namespace_style = NamespaceStyle::Keep;
     FinalNewlineStyle m_final_newline = FinalNewlineStyle::Keep;
 };

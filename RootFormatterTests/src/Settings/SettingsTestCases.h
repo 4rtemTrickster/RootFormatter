@@ -79,9 +79,9 @@ inline std::vector<ValidSettingsCase> valid_settings_cases()
             , make({.brace_style = BraceStyle::Allman})
         },
         ValidSettingsCase{
-              "BraceStyleLeaveExplicit"
+              "BraceStyleKeepExplicit"
             , R"(Braces:
-  Style: Leave
+  Style: Keep
 )"
             , make()
         },
@@ -190,9 +190,9 @@ Spacing:
             , make({.line_ending = LineEndingStyle::Normalize})
         },
         ValidSettingsCase{
-              "NamespaceIndentLeaveStyle"
+              "NamespaceIndentKeepStyle"
             , R"(Indent:
-  NamespaceIndent: Leave
+  NamespaceIndent: Keep
 )"
             , make()
         },
@@ -231,7 +231,7 @@ Spacing:
         ValidSettingsCase{
               "NamespaceIndentUnknownKeyIgnored"
             , R"(Indent:
-  NamespaceIndent: Leave
+  NamespaceIndent: Keep
   Banana: 1
 )"
             , make()
@@ -318,6 +318,12 @@ inline std::vector<InvalidSettingsCase> invalid_settings_cases()
 )"
         },
         InvalidSettingsCase{
+              "RemovedLeaveBraceStyle"
+            , R"(Braces:
+  Style: Leave
+)"
+        },
+        InvalidSettingsCase{
               "UnknownSingleLineBraceStyle"
             , R"(Braces:
   SingleLine: Bananas
@@ -363,6 +369,12 @@ inline std::vector<InvalidSettingsCase> invalid_settings_cases()
               "UnknownNamespaceStyle"
             , R"(Indent:
   NamespaceIndent: Bananas
+)"
+        },
+        InvalidSettingsCase{
+              "RemovedLeaveNamespaceStyle"
+            , R"(Indent:
+  NamespaceIndent: Leave
 )"
         },
         InvalidSettingsCase{

@@ -139,7 +139,7 @@ Settings with_indent(const Settings& settings, const IndentStyle style, const st
 // non-whitespace characters, so lines align by it and all differences reduce to
 // whitespace (brace and spacing passes change only that). The brace-comment
 // swap can desynchronize the alignment of later lines: only the indent choice
-// for inserted lines under NamespaceIndent Leave depends on this detection.
+// for inserted lines under NamespaceIndent Keep depends on this detection.
 std::vector<std::size_t> detect_inserted_line_starts
 (
       const std::string& original
@@ -500,7 +500,7 @@ std::string preserve_line(const std::string_view line)
 // Last preserved line inside a namespace: its actual indent and
 // computed level. Inserted lines get an indent offset
 // relative to this baseline, so they match the surroundings whatever they are.
-struct LeaveBaseline
+struct KeepBaseline
 {
     std::string prefix;
     int level = 0;
@@ -540,7 +540,7 @@ std::string format_line
     , const SpanSet& namespace_spans
     , const SpanSet& access_specifier_spans
     , const std::vector<std::size_t>& inserted_line_starts
-    , LeaveBaseline& leave_baseline
+    , KeepBaseline& keep_baseline
     , const Settings& settings
     , const Settings& inserted_settings
 )
@@ -619,11 +619,11 @@ std::string format_line
     }
 
     // The line was created by the brace pass: it has no original indent, so
-    // Leave cannot "preserve" it and such a line is formatted normally.
+    // Keep cannot "preserve" it and such a line is formatted normally.
     const bool inserted_line = !inserted_line_starts.empty()
         && boost::range::binary_search(inserted_line_starts, line_offset);
 
-    const bool leave_namespace = settings.namespace_style() == NamespaceStyle::Leave
+    const bool keep_namespace = settings.namespace_style() == NamespaceStyle::Keep
                               && namespace_spans.count_containing(position) > 0;
 
     const char first_char = content.front();
@@ -649,9 +649,9 @@ std::string format_line
         --depth;
     }
 
-    // Namespace Leave: keep the text indent, preserve the original leading whitespace.
+    // Namespace Keep: keep the text indent, preserve the original leading whitespace.
     // Indentation inside a namespace block is not recomputed.
-    if (leave_namespace && !inserted_line)
+    if (keep_namespace && !inserted_line)
     {
         int preserved_depth = depth;
         if (first_char == '}' && block_spans.ends_at(position + 1))
@@ -659,7 +659,7 @@ std::string format_line
             --preserved_depth;
         }
 
-        leave_baseline =
+        keep_baseline =
         {
               std::string(line.data(), first)
             , clamp_to_zero(preserved_depth) + continuation
@@ -687,25 +687,25 @@ std::string format_line
         return std::string(content) + '\n';
     }
 
-    // For inserted lines inside a namespace under Leave, the indent character and size
+    // For inserted lines inside a namespace under Keep, the indent character and size
     // come from the Normalize mechanism (text detection), not from the configuration:
     // other lines in this mode keep their original indent as is.
-    const Settings& line_settings = (leave_namespace && inserted_line) ? inserted_settings : settings;
+    const Settings& line_settings = (keep_namespace && inserted_line) ? inserted_settings : settings;
 
-    // Indent of an inserted line inside a namespace under Leave: offset by the level
+    // Indent of an inserted line inside a namespace under Keep: offset by the level
     // difference relative to the last preserved line.
     const auto make_line_prefix = [&](const int level) -> std::string
     {
-        if (!leave_namespace)
+        if (!keep_namespace)
         {
             return make_indent(level, line_settings);
         }
 
-        std::string prefix = leave_baseline.valid
-            ? shift_indent(leave_baseline.prefix, level - leave_baseline.level, line_settings)
+        std::string prefix = keep_baseline.valid
+            ? shift_indent(keep_baseline.prefix, level - keep_baseline.level, line_settings)
             : make_indent(level, line_settings);
 
-        leave_baseline = {prefix, level, true};
+        keep_baseline = {prefix, level, true};
         return prefix;
     };
 
@@ -796,7 +796,7 @@ std::string format_cpp
     std::string result;
     result.reserve(source_code.size());
 
-    LeaveBaseline leave_baseline;
+    KeepBaseline keep_baseline;
 
     // Terminator of the last formatted line and whether the source ends
     // inside an atomic token: the final newline pass needs both.
@@ -838,7 +838,7 @@ std::string format_cpp
             , namespace_spans
             , access_specifier_spans
             , inserted_line_starts
-            , leave_baseline
+            , keep_baseline
             , settings
             , inserted_settings
         );
@@ -910,8 +910,8 @@ try
 
     std::string formatted = source_code;
 
-    const bool has_brace_passes = m_settings.brace_style()             != BraceStyle::Leave
-                               || m_settings.single_line_brace_style() != BraceStyle::Leave
+    const bool has_brace_passes = m_settings.brace_style()             != BraceStyle::Keep
+                               || m_settings.single_line_brace_style() != BraceStyle::Keep
                                ;
 
     bool lines_inserted = false;
@@ -928,7 +928,7 @@ try
 
             TS::TreePtr tree = parse_source(m_parser.get(), formatted);
 
-            if (m_settings.brace_style() != BraceStyle::Leave)
+            if (m_settings.brace_style() != BraceStyle::Keep)
             {
                 BraceLayout::LayoutResult layout = BraceLayout::ApplyMultilineStyle
                 (
@@ -943,14 +943,14 @@ try
                 {
                     formatted = std::move(layout.source_code);
 
-                    if (m_settings.single_line_brace_style() != BraceStyle::Leave)
+                    if (m_settings.single_line_brace_style() != BraceStyle::Keep)
                     {
                         tree = parse_source(m_parser.get(), formatted);
                     }
                 }
             }
 
-            if (m_settings.single_line_brace_style() != BraceStyle::Leave)
+            if (m_settings.single_line_brace_style() != BraceStyle::Keep)
             {
                 BraceLayout::LayoutResult layout = BraceLayout::ApplySingleLineStyle
                 (
@@ -995,7 +995,7 @@ try
                             || (m_settings.indent_style() == IndentStyle::Keep && lines_inserted);
 
     // The same Normalize mechanism determines the indent character and size for lines
-    // inserted by the brace passes: they have no original indent, and under Leave
+    // inserted by the brace passes: they have no original indent, and under Keep
     // they would otherwise stay at column zero.
     std::optional<IndentDetection::DetectedIndent> detected_indent;
     if (detect_indent || lines_inserted)

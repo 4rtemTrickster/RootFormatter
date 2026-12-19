@@ -41,13 +41,12 @@ constexpr std::string_view TABS_STYLE      = "Tabs";
 constexpr std::string_view KEEP_STYLE      = "Keep";
 constexpr std::string_view NORMALIZE_STYLE = "Normalize";
 
-constexpr std::string_view LEAVE_STYLE  = "Leave";
 constexpr std::string_view ATTACH_STYLE = "Attach";
 constexpr std::string_view ALLMAN_STYLE = "Allman";
 
 // Namespace indent setting key, now inside the Indent section.
 constexpr std::string_view NAMESPACE_INDENT_KEY             = "NamespaceIndent";
-constexpr std::string_view NAMESPACE_INDENT_LEAVE_STYLE     = "Leave";
+constexpr std::string_view NAMESPACE_INDENT_KEEP_STYLE      = "Keep";
 constexpr std::string_view NAMESPACE_INDENT_INDENT_STYLE    = "Indent";
 constexpr std::string_view NAMESPACE_INDENT_NO_INDENT_STYLE = "NoIndent";
 
@@ -59,9 +58,9 @@ constexpr std::string_view REMOVE_STYLE = "Remove";
 
 BraceStyle parse_brace_style(const std::string& value, const std::string_view style_name)
 {
-    if (std::string_view(value) == LEAVE_STYLE)
+    if (std::string_view(value) == KEEP_STYLE)
     {
-        return BraceStyle::Leave;
+        return BraceStyle::Keep;
     }
 
     if (std::string_view(value) == ATTACH_STYLE)
@@ -104,9 +103,9 @@ LineEndingStyle parse_line_ending_style(const std::string& value)
 
 NamespaceStyle parse_namespace_style(const std::string& value)
 {
-    if (std::string_view(value) == NAMESPACE_INDENT_LEAVE_STYLE)
+    if (std::string_view(value) == NAMESPACE_INDENT_KEEP_STYLE)
     {
-        return NamespaceStyle::Leave;
+        return NamespaceStyle::Keep;
     }
 
     if (std::string_view(value) == NAMESPACE_INDENT_INDENT_STYLE)
@@ -282,15 +281,15 @@ try
 
     IndentStyle style                  = IndentStyle::Spaces;
     std::size_t size                   = Settings::DEFAULT_INDENT_SIZE;
-    BraceStyle brace_style             = BraceStyle::Leave;
-    BraceStyle single_line_brace_style = BraceStyle::Leave;
+    BraceStyle brace_style             = BraceStyle::Keep;
+    BraceStyle single_line_brace_style = BraceStyle::Keep;
     LineEndingStyle line_ending        = LineEndingStyle::Keep;
     std::optional<bool> around_operators;
     std::optional<bool> after_comma;
     std::optional<bool> before_keyword_parens;
     std::optional<bool> inside_parentheses;
     std::optional<bool> inside_empty_parentheses;
-    NamespaceStyle namespace_style     = NamespaceStyle::Leave;
+    NamespaceStyle namespace_style     = NamespaceStyle::Keep;
     FinalNewlineStyle final_newline    = FinalNewlineStyle::Keep;
 
     if (const YAML::Node spacing = root[std::string(SPACING_SECTION)])

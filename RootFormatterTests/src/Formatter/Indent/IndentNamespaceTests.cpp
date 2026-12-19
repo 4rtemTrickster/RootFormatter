@@ -17,8 +17,8 @@ TEST_P(FormatterIndentNamespaceTest, FormatsWithSettings)
 INSTANTIATE_TEST_SUITE_P(IndentNamespace, FormatterIndentNamespaceTest, ::testing::Values
 (
     FormatSettingsCase{
-        test_case_name("NamespaceLeavePreservesOriginal"),
-        make({.namespace_style = NamespaceStyle::Leave}),
+        test_case_name("NamespaceKeepPreservesOriginal"),
+        make({.namespace_style = NamespaceStyle::Keep}),
         R"(namespace ns {
 int x;
 }
@@ -29,8 +29,8 @@ int x;
 )"
     },
     FormatSettingsCase{
-        test_case_name("NamespaceLeavePreservesExistingIndent"),
-        make({.namespace_style = NamespaceStyle::Leave}),
+        test_case_name("NamespaceKeepPreservesExistingIndent"),
+        make({.namespace_style = NamespaceStyle::Keep}),
         R"(namespace ns {
     int x;
 }
@@ -123,8 +123,8 @@ int x;
 )"
     },
     FormatSettingsCase{
-        test_case_name("NamespaceLeaveIndentsInsertedLines"),
-        make({.brace_style = BraceStyle::Allman, .namespace_style = NamespaceStyle::Leave}),
+        test_case_name("NamespaceKeepIndentsInsertedLines"),
+        make({.brace_style = BraceStyle::Allman, .namespace_style = NamespaceStyle::Keep}),
         R"(namespace ns {
     void f() {
         int x;
@@ -141,8 +141,8 @@ int x;
 )"
     },
     FormatSettingsCase{
-        test_case_name("NamespaceLeaveKeepDetectsIndentForInsertedLines"),
-        make({.indent_style = IndentStyle::Keep, .brace_style = BraceStyle::Allman, .namespace_style = NamespaceStyle::Leave}),
+        test_case_name("NamespaceKeepKeepDetectsIndentForInsertedLines"),
+        make({.indent_style = IndentStyle::Keep, .brace_style = BraceStyle::Allman, .namespace_style = NamespaceStyle::Keep}),
         R"(namespace ns {
   void f() {
     int x;
@@ -159,8 +159,8 @@ int x;
 )"
     },
     FormatSettingsCase{
-        test_case_name("NamespaceLeaveDetectsTabsForInsertedLines"),
-        make({.indent_style = IndentStyle::Keep, .brace_style = BraceStyle::Allman, .namespace_style = NamespaceStyle::Leave}),
+        test_case_name("NamespaceKeepDetectsTabsForInsertedLines"),
+        make({.indent_style = IndentStyle::Keep, .brace_style = BraceStyle::Allman, .namespace_style = NamespaceStyle::Keep}),
         "namespace ns {\n\tvoid f() {\n\t\tint x;\n\t}\n}\n",
         "namespace ns\n{\n\tvoid f()\n\t{\n\t\tint x;\n\t}\n}\n"
     }

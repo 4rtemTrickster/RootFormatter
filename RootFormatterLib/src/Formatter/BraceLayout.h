@@ -22,7 +22,7 @@ struct LayoutResult
  * @brief Rearranges braces of multiline blocks to match the given style.
  * @param source_code C++ source text.
  * @param root tree-sitter parse tree root node.
- * @param style Desired brace style (Leave / Attach / Allman).
+ * @param style Desired brace style (Keep / Attach / Allman).
  * @return The source unchanged if there is nothing to rearrange.
  */
 [[nodiscard]]
@@ -32,7 +32,7 @@ LayoutResult ApplyMultilineStyle(const std::string& source_code, TSNode root, Br
  * @brief Rearranges single-line blocks like header { ... } to match the given style.
  * @param source_code C++ source text.
  * @param root tree-sitter parse tree root node.
- * @param style Desired brace style (Leave / Attach / Allman).
+ * @param style Desired brace style (Keep / Attach / Allman).
  * @return The source unchanged if there is nothing to rearrange.
  */
 [[nodiscard]]

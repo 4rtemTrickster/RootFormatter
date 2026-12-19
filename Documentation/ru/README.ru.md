@@ -30,10 +30,10 @@ RootFormatter [options] <input>
 Indent:
   Style: Spaces        # Spaces | Tabs | Keep | Normalize
   Size: 4
-  NamespaceIndent: Leave   # Leave | Indent | NoIndent — отступы внутри блоков namespace
+  NamespaceIndent: Keep    # Keep | Indent | NoIndent — отступы внутри блоков namespace
 Braces:
-  Style: Attach        # Leave | Attach | Allman
-  SingleLine: Leave    # Leave | Attach | Allman
+  Style: Attach        # Keep | Attach | Allman
+  SingleLine: Keep     # Keep | Attach | Allman
 LineEndings: Keep      # Lf | Crlf | Keep | Normalize
 FinalNewline: Keep     # Keep | Add | Remove
 Spacing:
@@ -73,7 +73,7 @@ Spacing:
 
 | Значение | `Braces.Style` | `Braces.SingleLine` |
 |----------|----------------|----------------------|
-| `Leave` | не трогать | не трогать |
+| `Keep` | не трогать | не трогать |
 | `Attach` | скобка на строке заголовка (`} else {`) | разбить блок, скобки на строке заголовка |
 | `Allman` | скобка на отдельной строке (`else` тоже) | разбить блок, скобка с переносом |
 

@@ -3,10 +3,10 @@
 Indent:
   Style: Spaces        # Spaces | Tabs | Keep | Normalize
   Size: 4
-  NamespaceIndent: Leave   # Leave | Indent | NoIndent - indentation inside namespace blocks
+  NamespaceIndent: Keep    # Keep | Indent | NoIndent - indentation inside namespace blocks
 Braces:
-  Style: Attach        # Leave | Attach | Allman
-  SingleLine: Leave    # Leave | Attach | Allman
+  Style: Attach        # Keep | Attach | Allman
+  SingleLine: Keep     # Keep | Attach | Allman
 LineEndings: Keep      # Lf | Crlf | Keep | Normalize
 FinalNewline: Keep     # Keep | Add | Remove - end of file handling
 Spacing:

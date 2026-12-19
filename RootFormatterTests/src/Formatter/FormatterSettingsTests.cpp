@@ -47,7 +47,7 @@ TEST_F(FormatterPassInteractionTest, BraceAndSpacingPassesCompose)
           IndentStyle::Spaces
         , Settings::DEFAULT_INDENT_SIZE
         , BraceStyle::Allman
-        , BraceStyle::Leave
+        , BraceStyle::Keep
         , LineEndingStyle::Keep
         , true  // AroundOperators
     );

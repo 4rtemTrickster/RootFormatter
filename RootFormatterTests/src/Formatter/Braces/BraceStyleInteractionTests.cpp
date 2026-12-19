@@ -15,7 +15,7 @@ TEST_P(FormatterBraceStyleInteractionTest, FormatsWithSettings)
 INSTANTIATE_TEST_SUITE_P(BraceStyleInteraction, FormatterBraceStyleInteractionTest, ::testing::Values
 (
     FormatSettingsCase{
-        test_case_name("LeaveKeepsBraceLayout"),
+        test_case_name("KeepKeepsBraceLayout"),
         Settings{},
         R"(int main()
 {

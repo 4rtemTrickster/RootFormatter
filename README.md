@@ -30,10 +30,10 @@ Example configuration: [config/format.example.yaml](config/format.example.yaml)
 Indent:
   Style: Spaces        # Spaces | Tabs | Keep | Normalize
   Size: 4
-  NamespaceIndent: Leave   # Leave | Indent | NoIndent - indentation inside namespace blocks
+  NamespaceIndent: Keep    # Keep | Indent | NoIndent - indentation inside namespace blocks
 Braces:
-  Style: Attach        # Leave | Attach | Allman
-  SingleLine: Leave    # Leave | Attach | Allman
+  Style: Attach        # Keep | Attach | Allman
+  SingleLine: Keep     # Keep | Attach | Allman
 LineEndings: Keep      # Lf | Crlf | Keep | Normalize
 FinalNewline: Keep     # Keep | Add | Remove
 Spacing:
@@ -74,7 +74,7 @@ used to be always one tab per level, now it is `size` tabs per level (default
 
 | Value | `Braces.Style` | `Braces.SingleLine` |
 |-------|----------------|---------------------|
-| `Leave` | leave as is | leave as is |
+| `Keep` | keep as is | keep as is |
 | `Attach` | brace on the header line (`} else {`) | split the block, braces on the header line |
 | `Allman` | brace on its own line (`else` too) | split the block, brace moved to a new line |
 

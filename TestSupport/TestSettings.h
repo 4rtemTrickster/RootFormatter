@@ -23,15 +23,15 @@ struct Options
 {
     IndentStyle indent_style = IndentStyle::Spaces;
     std::size_t indent_size = Settings::DEFAULT_INDENT_SIZE;
-    BraceStyle brace_style = BraceStyle::Leave;
-    BraceStyle single_line_brace_style = BraceStyle::Leave;
+    BraceStyle brace_style = BraceStyle::Keep;
+    BraceStyle single_line_brace_style = BraceStyle::Keep;
     LineEndingStyle line_ending = LineEndingStyle::Keep;
     std::optional<bool> around_operators;
     std::optional<bool> after_comma;
     std::optional<bool> before_keyword_parens;
     std::optional<bool> inside_parentheses;
     std::optional<bool> inside_empty_parentheses;
-    NamespaceStyle namespace_style = NamespaceStyle::Leave;
+    NamespaceStyle namespace_style = NamespaceStyle::Keep;
     FinalNewlineStyle final_newline = FinalNewlineStyle::Keep;
 };
 
