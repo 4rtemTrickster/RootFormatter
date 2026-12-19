@@ -223,6 +223,200 @@ std::vector< int > v;
     },
 
     //////////////////////////////////////////////////////////////////////////
+    // before_angle_brackets
+    //////////////////////////////////////////////////////////////////////////
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesRemoved"),
+        make({.before_angle_brackets = false}),
+        R"(std::vector <int> v;
+)",
+        R"(std::vector<int> v;
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesAdded"),
+        make({.before_angle_brackets = true}),
+        R"(std::vector<int> v;
+)",
+        R"(std::vector <int> v;
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesCollapsedToSingleSpace"),
+        make({.before_angle_brackets = true}),
+        R"(std::vector   <int> v;
+)",
+        R"(std::vector <int> v;
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesCollapsedToNoSpace"),
+        make({.before_angle_brackets = false}),
+        R"(std::vector   <int> v;
+)",
+        R"(std::vector<int> v;
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesNestedRemoved"),
+        make({.before_angle_brackets = false}),
+        R"(std::map <std::vector <int>, int> m;
+)",
+        R"(std::map<std::vector<int>, int> m;
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesTemplateParameterListRemoved"),
+        make({.before_angle_brackets = false}),
+        R"(template <typename T> void f();
+)",
+        R"(template<typename T> void f();
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesTemplateParameterListAdded"),
+        make({.before_angle_brackets = true}),
+        R"(template<typename T> void f();
+)",
+        R"(template <typename T> void f();
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesEmptyTemplateParameterList"),
+        make({.before_angle_brackets = false}),
+        R"(template <> struct A;
+)",
+        R"(template<> struct A;
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesFunctionTemplate"),
+        make({.before_angle_brackets = false}),
+        R"(foo <bar>(x);
+)",
+        R"(foo<bar>(x);
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesCast"),
+        make({.before_angle_brackets = false}),
+        R"(auto x = static_cast <int>(y);
+)",
+        R"(auto x = static_cast<int>(y);
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesDoesNotTouchComparison"),
+        make({.before_angle_brackets = false}),
+        R"(bool r = a < b;
+)",
+        R"(bool r = a < b;
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesDoesNotTouchComparisonChain"),
+        make({.before_angle_brackets = false}),
+        R"(bool s = a < b > c;
+)",
+        R"(bool s = a < b > c;
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesDoesNotTouchInclude"),
+        make({.before_angle_brackets = true}),
+        R"(#include <map>
+)",
+        R"(#include <map>
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesDoesNotTouchDefine"),
+        make({.before_angle_brackets = false}),
+        R"(#define V vector <int>
+)",
+        R"(#define V vector <int>
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesFormatsIfBody"),
+        make({.before_angle_brackets = false}),
+        R"(#if X
+std::vector <int> v;
+#endif
+)",
+        R"(#if X
+std::vector<int> v;
+#endif
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesDoesNotTouchLambdaParameterList"),
+        make({.before_angle_brackets = true}),
+        R"(auto f = []<typename T>() { };
+)",
+        R"(auto f = []<typename T>() { };
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesDoesNotTouchOperatorName"),
+        make({.before_angle_brackets = false}),
+        R"(bool operator <(const A& a) const;
+)",
+        R"(bool operator <(const A& a) const;
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesDoesNotTouchMultiLine"),
+        make({.before_angle_brackets = false}),
+        R"(std::vector
+<int> v;
+)",
+        R"(std::vector
+<int> v;
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesKeepsComment"),
+        make({.before_angle_brackets = false}),
+        R"(std::vector /*c*/ <int> v;
+)",
+        R"(std::vector /*c*/ <int> v;
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesWithInsideAngles"),
+        make({.inside_angle_brackets = true, .before_angle_brackets = true}),
+        R"(std::vector<int> v;
+)",
+        R"(std::vector < int > v;
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesRemovedWithInsideAngles"),
+        make({.inside_angle_brackets = true, .before_angle_brackets = false}),
+        R"(std::vector <int> v;
+)",
+        R"(std::vector< int > v;
+)"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesCrlfPreserved"),
+        make({.before_angle_brackets = false}),
+        "std::vector <int> v;\r\n",
+        "std::vector<int> v;\r\n"
+    },
+    FormatSettingsCase{
+        test_case_name("BeforeAnglesKeepWhenUnset"),
+        make({}),
+        R"(std::vector <int> v;
+std::vector<int> w;
+)",
+        R"(std::vector <int> v;
+std::vector<int> w;
+)"
+    },
+
+    //////////////////////////////////////////////////////////////////////////
     // No keys set: keep
     //////////////////////////////////////////////////////////////////////////
     FormatSettingsCase{

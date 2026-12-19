@@ -35,6 +35,7 @@ struct Options
     std::optional<bool> inside_empty_braces;
     std::optional<bool> inside_angle_brackets;
     std::optional<bool> inside_empty_angle_brackets;
+    std::optional<bool> before_angle_brackets;
     NamespaceStyle namespace_style = NamespaceStyle::Keep;
     FinalNewlineStyle final_newline = FinalNewlineStyle::Keep;
 };
@@ -62,6 +63,7 @@ inline Settings make(const Options& options = {})
         , options.inside_empty_braces
         , options.inside_angle_brackets
         , options.inside_empty_angle_brackets
+        , options.before_angle_brackets
         , options.namespace_style
         , options.final_newline
     );
@@ -88,6 +90,7 @@ inline void expect_eq(const Settings& actual, const Settings& expected)
     EXPECT_EQ(actual.inside_empty_braces(), expected.inside_empty_braces());
     EXPECT_EQ(actual.inside_angle_brackets(), expected.inside_angle_brackets());
     EXPECT_EQ(actual.inside_empty_angle_brackets(), expected.inside_empty_angle_brackets());
+    EXPECT_EQ(actual.before_angle_brackets(), expected.before_angle_brackets());
     EXPECT_EQ(actual.namespace_style(), expected.namespace_style());
     EXPECT_EQ(actual.final_newline(), expected.final_newline());
 }

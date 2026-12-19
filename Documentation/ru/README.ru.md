@@ -46,6 +46,7 @@ Spacing:
   InsideEmptyBraces: false   # true | false | отсутствует (keep)
   InsideAngleBrackets: true  # true | false | отсутствует (keep)
   InsideEmptyAngleBrackets: false  # true | false | отсутствует (keep)
+  BeforeAngleBrackets: true  # true | false | отсутствует (keep)
 ```
 
 `Indent.Size` задаёт число символов на один уровень отступа: `2` — это два
@@ -122,6 +123,7 @@ Spacing:
 | `InsideEmptyBraces` | `{ }` | `{}` | не трогать |
 | `InsideAngleBrackets` | `< a >` в списках шаблонов (`vector< int >`, `template< typename T >`); рядом с `,` пробел не форсируется | `<a>` | не трогать |
 | `InsideEmptyAngleBrackets` | `template< >` | `template<>` | не трогать |
+| `BeforeAngleBrackets` | `vector <int>`, `template <typename T>` (один пробел перед `<` в списке шаблона) | `vector<int>`, `template<typename T>` | не трогать |
 
 Меняются только горизонтальные пробелы между токенами на одной строке:
 переводы строк не вставляются и не удаляются. Содержимое строковых

@@ -119,6 +119,7 @@ Spacing:
   InsideEmptyBraces: false
   InsideAngleBrackets: false
   InsideEmptyAngleBrackets: true
+  BeforeAngleBrackets: true
 )"
             , make
               ({
@@ -136,6 +137,7 @@ Spacing:
                   , .inside_empty_braces = false
                   , .inside_angle_brackets = false
                   , .inside_empty_angle_brackets = true
+                  , .before_angle_brackets = true
                   , .final_newline = FinalNewlineStyle::Remove
               })
         },
@@ -180,6 +182,20 @@ Spacing:
   InsideEmptyAngleBrackets: false
 )"
             , make({.inside_empty_angle_brackets = false})
+        },
+        ValidSettingsCase{
+              "BeforeAngleBracketsTrue"
+            , R"(Spacing:
+  BeforeAngleBrackets: true
+)"
+            , make({.before_angle_brackets = true})
+        },
+        ValidSettingsCase{
+              "BeforeAngleBracketsFalse"
+            , R"(Spacing:
+  BeforeAngleBrackets: false
+)"
+            , make({.before_angle_brackets = false})
         },
         ValidSettingsCase{
               "MaxIndentSizeAccepted"

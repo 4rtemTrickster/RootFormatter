@@ -28,6 +28,7 @@ TEST(FormatterSpacingRobustnessTest, MalformedInputDoesNotThrow)
         , .inside_empty_braces = true
         , .inside_angle_brackets = true
         , .inside_empty_angle_brackets = true
+        , .before_angle_brackets = true
     }));
 
     EXPECT_NO_THROW((void)formatter.format(R"(struct { if (x { int a=1+; )"));
@@ -48,6 +49,7 @@ TEST_P(FormatterSpacingMalformedInputTest, FormattingIsStable)
         , .inside_empty_braces = true
         , .inside_angle_brackets = true
         , .inside_empty_angle_brackets = true
+        , .before_angle_brackets = true
     }));
 
     const std::string once = formatter.format(GetParam().source);
@@ -62,6 +64,8 @@ INSTANTIATE_TEST_SUITE_P(MalformedInputs, FormatterSpacingMalformedInputTest, ::
     , SpacingMalformedInputCase{test_case_name("MissingCloseParenAfterSemicolon"), "f(;"}
     , SpacingMalformedInputCase{test_case_name("AdjacentMismatchedBrackets"), "f(){)"}
     , SpacingMalformedInputCase{test_case_name("AdjacentMismatchedBracketsReversed"), "f(}{"}
+    , SpacingMalformedInputCase{test_case_name("UnclosedTemplateParameterList"), "template <typename T"}
+    , SpacingMalformedInputCase{test_case_name("UnclosedTemplateArgumentList"), "std::vector < v;"}
 ),
 ::testing::PrintToStringParamName());
 

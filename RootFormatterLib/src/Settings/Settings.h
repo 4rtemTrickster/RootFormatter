@@ -76,6 +76,7 @@ public:
         , std::optional<bool> inside_empty_braces = std::nullopt
         , std::optional<bool> inside_angle_brackets = std::nullopt
         , std::optional<bool> inside_empty_angle_brackets = std::nullopt
+        , std::optional<bool> before_angle_brackets = std::nullopt
         , NamespaceStyle namespace_style = NamespaceStyle::Keep
         , FinalNewlineStyle final_newline = FinalNewlineStyle::Keep
     );
@@ -161,6 +162,13 @@ public:
     std::optional<bool> inside_empty_angle_brackets() const noexcept { return m_inside_empty_angle_brackets; }
 
     /**
+     * @brief Space before the opening '<' of a template list; nullopt means keep.
+     * @return The setting value, or nullopt to keep.
+     */
+    [[nodiscard]]
+    std::optional<bool> before_angle_brackets() const noexcept { return m_before_angle_brackets; }
+
+    /**
      * @brief Indentation behavior inside namespace blocks.
      * @return Namespace indentation style.
      */
@@ -192,6 +200,7 @@ private:
     std::optional<bool> m_inside_empty_braces;
     std::optional<bool> m_inside_angle_brackets;
     std::optional<bool> m_inside_empty_angle_brackets;
+    std::optional<bool> m_before_angle_brackets;
     NamespaceStyle m_namespace_style = NamespaceStyle::Keep;
     FinalNewlineStyle m_final_newline = FinalNewlineStyle::Keep;
 };

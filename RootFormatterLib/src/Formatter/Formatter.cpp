@@ -132,6 +132,7 @@ Settings with_indent(const Settings& settings, const IndentStyle style, const st
         , settings.inside_empty_braces()
         , settings.inside_angle_brackets()
         , settings.inside_empty_angle_brackets()
+        , settings.before_angle_brackets()
         , settings.namespace_style()
         , settings.final_newline()
     );
@@ -985,6 +986,7 @@ try
                                  || m_settings.inside_empty_braces().has_value()
                                  || m_settings.inside_angle_brackets().has_value()
                                  || m_settings.inside_empty_angle_brackets().has_value()
+                                 || m_settings.before_angle_brackets().has_value()
                                  ;
 
     if (has_spacing_passes)

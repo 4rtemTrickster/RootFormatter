@@ -59,5 +59,6 @@ TEST(SettingsExampleConfigTest, ShippedExampleConfigParses)
         , .inside_empty_braces = false
         , .inside_angle_brackets = true
         , .inside_empty_angle_brackets = false
+        , .before_angle_brackets = true
     }));
 }

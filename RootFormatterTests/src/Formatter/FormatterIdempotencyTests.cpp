@@ -85,5 +85,9 @@ y();
 }
 )", make({.indent_style = IndentStyle::Normalize})}
     , IdempotencyCase{test_case_name("NormalizeTabsIndent"), "int main() {\n\tif (x) {\n\t\ty();\n\t}\n}\n", make({.indent_style = IndentStyle::Normalize})}
+    , IdempotencyCase{test_case_name("BeforeAnglesRemoved"), R"(std::map <std::vector <int>, int> m;
+)", make({.after_comma = true, .before_angle_brackets = false})}
+    , IdempotencyCase{test_case_name("BeforeAnglesAdded"), R"(template<typename T> struct A;
+)", make({.before_angle_brackets = true})}
 ),
 ::testing::PrintToStringParamName());

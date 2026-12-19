@@ -302,6 +302,30 @@ void add_gap_edit
     edits.push_back({begin, end, std::move(text)});
 }
 
+// Normalizes the gap right before the token at open_position. Only the space
+// next to the name is changed: if a comment sits in between (the character
+// before the gap is not part of a name), the gap after it is left alone.
+void add_prefix_gap_edit
+(
+      const std::string& source
+    , const std::size_t open_position
+    , const bool want_space
+    , const SpanSet& skip_spans
+    , std::vector<Edit>& edits
+)
+{
+    std::size_t begin = open_position;
+    while (begin > 0 && is_gap_space(source[begin - 1]))
+    {
+        --begin;
+    }
+
+    if (begin > 0 && is_identifier_char(source[begin - 1]))
+    {
+        add_gap_edit(source, begin, open_position, want_space, skip_spans, edits);
+    }
+}
+
 // Normalizes gaps around a single operator.
 // Angle brackets keep a space when compacting: a < b > c must not
 // turn into the potentially ambiguous a<b>c.
@@ -762,18 +786,7 @@ void collect_keyword_paren_edits
 
             if (open)
             {
-                std::size_t begin = *open;
-                while (begin > 0 && is_gap_space(source[begin - 1]))
-                {
-                    --begin;
-                }
-
-                // Only change the space right next to the keyword: if there is
-                // a comment between them, leave the gap after it alone.
-                if (begin > 0 && is_identifier_char(source[begin - 1]))
-                {
-                    add_gap_edit(source, begin, *open, want_space, skip_spans, edits);
-                }
+                add_prefix_gap_edit(source, *open, want_space, skip_spans, edits);
             }
         }
 
@@ -968,6 +981,84 @@ void collect_bracket_edits
 }
 
 //////////////////////////////////////////////////////////////////////////////
+// Space before the template angle bracket.
+//////////////////////////////////////////////////////////////////////////////
+
+// Normalizes the gap between a template name (or the 'template' keyword) and
+// the opening '<' of one template list: vector <int> <-> vector<int>,
+// template <typename T> <-> template<typename T>.
+void collect_template_list_prefix_edit
+(
+      const std::string& source
+    , const TSNode list
+    , const bool want_space
+    , const SpanSet& skip_spans
+    , std::vector<Edit>& edits
+)
+{
+    const uint32_t child_count = ts_node_child_count(list);
+    for (uint32_t i = 0; i < child_count; ++i)
+    {
+        const TSNode open = ts_node_child(list, i);
+
+        if (ts_node_is_named(open) || ts_node_is_missing(open)
+            || std::string_view(ts_node_type(open)) != LESS)
+        {
+            continue;
+        }
+
+        add_prefix_gap_edit(source, ts_node_start_byte(open), want_space, skip_spans, edits);
+
+        // '<' opens the list exactly once: the remaining angle brackets
+        // belong to the inside pass.
+        break;
+    }
+}
+
+// Only template lists are governed: '<' of a comparison, of operator< or of
+// an #include is left to its own pass.
+void collect_template_prefix_edits
+(
+      const std::string& source
+    , const TSNode root
+    , const bool want_space
+    , const SpanSet& skip_spans
+    , std::vector<Edit>& edits
+)
+{
+    std::vector<TSNode> pending{root};
+
+    while (!pending.empty())
+    {
+        const TSNode node = pending.back();
+        pending.pop_back();
+
+        if (ts_node_is_null(node))
+        {
+            continue;
+        }
+
+        const std::string_view type = ts_node_type(node);
+
+        if (is_atomic_token(type) || (is_preproc_node(type) && !is_preproc_container(type)))
+        {
+            continue;
+        }
+
+        if (type == TEMPLATE_ARGUMENT_LIST || type == TEMPLATE_PARAMETER_LIST)
+        {
+            collect_template_list_prefix_edit(source, node, want_space, skip_spans, edits);
+        }
+
+        const uint32_t child_count = ts_node_child_count(node);
+        for (uint32_t i = 0; i < child_count; ++i)
+        {
+            pending.push_back(ts_node_child(node, i));
+        }
+    }
+}
+
+//////////////////////////////////////////////////////////////////////////////
 // Edit deduplication.
 //////////////////////////////////////////////////////////////////////////////
 
@@ -1057,6 +1148,11 @@ std::string Spacing::Apply(const std::string& source_code, const TSNode root, co
         , skip_spans
         , edits
     );
+
+    if (settings.before_angle_brackets().has_value())
+    {
+        collect_template_prefix_edits(source_code, root, *settings.before_angle_brackets(), skip_spans, edits);
+    }
 
     if (settings.around_operators().has_value())
     {

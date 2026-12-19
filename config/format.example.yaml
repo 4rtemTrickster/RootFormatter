@@ -19,3 +19,4 @@ Spacing:
   InsideEmptyBraces: false        # true | false | absent (keep)
   InsideAngleBrackets: true       # true | false | absent (keep)
   InsideEmptyAngleBrackets: false # true | false | absent (keep)
+  BeforeAngleBrackets: true       # true | false | absent (keep)
