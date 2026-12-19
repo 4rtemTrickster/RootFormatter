@@ -1,8 +1,9 @@
 #include <gtest/gtest.h>
 
-#include "Formatter/Spacing/SpacingTestSupport.h"
+#include "FormatterTestSupport.h"
+#include "TestSettings.h"
 
-using SpacingTest::settings;
+using TestSettings::make;
 
 class FormatterParenthesesSpacingTest : public FormatterParamTest<FormatSettingsCase> {};
 
@@ -18,7 +19,7 @@ INSTANTIATE_TEST_SUITE_P(ParenthesesSpacing, FormatterParenthesesSpacingTest, ::
     //////////////////////////////////////////////////////////////////////////
     FormatSettingsCase{
         test_case_name("ParensInsidePadded"),
-        settings({.inside_parentheses = true}),
+        make({.inside_parentheses = true}),
         R"(void f() {
 g(a, b);
 }
@@ -30,7 +31,7 @@ g(a, b);
     },
     FormatSettingsCase{
         test_case_name("ParensInsideNested"),
-        settings({.inside_parentheses = true}),
+        make({.inside_parentheses = true}),
         R"(void f() {
 g(g(a));
 }
@@ -42,7 +43,7 @@ g(g(a));
     },
     FormatSettingsCase{
         test_case_name("ParensInsideSingleSpace"),
-        settings({.inside_parentheses = true}),
+        make({.inside_parentheses = true}),
         R"(g(  a  );
 )",
         R"(g( a );
@@ -50,7 +51,7 @@ g(g(a));
     },
     FormatSettingsCase{
         test_case_name("ParensInsideIfHeader"),
-        settings({.inside_parentheses = true}),
+        make({.inside_parentheses = true}),
         R"(void f() {
 if(x) g();
 }
@@ -62,7 +63,7 @@ if(x) g();
     },
     FormatSettingsCase{
         test_case_name("ParensInsideWithKeywordParens"),
-        settings({.before_keyword_parens = true, .inside_parentheses = true}),
+        make({.before_keyword_parens = true, .inside_parentheses = true}),
         R"(void f() {
 if(x) g();
 }
@@ -74,7 +75,7 @@ if(x) g();
     },
     FormatSettingsCase{
         test_case_name("ParensInsideCast"),
-        settings({.inside_parentheses = true}),
+        make({.inside_parentheses = true}),
         R"(int y=(int)x;
 )",
         R"(int y=( int )x;
@@ -82,7 +83,7 @@ if(x) g();
     },
     FormatSettingsCase{
         test_case_name("ParensInsideKeepsComment"),
-        settings({.inside_parentheses = true}),
+        make({.inside_parentheses = true}),
         R"(g(/*c*/a);
 )",
         R"(g( /*c*/a );
@@ -90,7 +91,7 @@ if(x) g();
     },
     FormatSettingsCase{
         test_case_name("ParensInsideWithComma"),
-        settings({.after_comma = true, .inside_parentheses = true}),
+        make({.after_comma = true, .inside_parentheses = true}),
         R"(g(a,b);
 )",
         R"(g( a, b );
@@ -98,7 +99,7 @@ if(x) g();
     },
     FormatSettingsCase{
         test_case_name("ParensInsideTrailingComma"),
-        settings({.after_comma = true, .inside_parentheses = true}),
+        make({.after_comma = true, .inside_parentheses = true}),
         R"(g(a,);
 )",
         R"(g( a,);
@@ -106,7 +107,7 @@ if(x) g();
     },
     FormatSettingsCase{
         test_case_name("ParensInsideDoesNotPadForSemicolons"),
-        settings({.after_comma = true, .inside_parentheses = true}),
+        make({.after_comma = true, .inside_parentheses = true}),
         R"(void f() {
 for(;;) g();
 }
@@ -118,7 +119,7 @@ for(;;) g();
     },
     FormatSettingsCase{
         test_case_name("ParensInsideDoesNotTouchEmpty"),
-        settings({.inside_parentheses = true}),
+        make({.inside_parentheses = true}),
         R"(g( );
 h();
 )",
@@ -128,7 +129,7 @@ h();
     },
     FormatSettingsCase{
         test_case_name("ParensInsideDoesNotTouchMultiLine"),
-        settings({.inside_parentheses = true}),
+        make({.inside_parentheses = true}),
         R"(g(
 a
 );
@@ -140,7 +141,7 @@ a
     },
     FormatSettingsCase{
         test_case_name("ParensInsideDoesNotTouchString"),
-        settings({.inside_parentheses = true}),
+        make({.inside_parentheses = true}),
         R"CPP(g("( a )");
 )CPP",
         R"CPP(g( "( a )" );
@@ -148,7 +149,7 @@ a
     },
     FormatSettingsCase{
         test_case_name("ParensInsideDoesNotTouchPreprocessor"),
-        settings({.inside_parentheses = true}),
+        make({.inside_parentheses = true}),
         R"(#define M(a) g(a)
 )",
         R"(#define M(a) g(a)
@@ -160,7 +161,7 @@ a
     //////////////////////////////////////////////////////////////////////////
     FormatSettingsCase{
         test_case_name("ParensInsideCompacted"),
-        settings({.inside_parentheses = false}),
+        make({.inside_parentheses = false}),
         R"(void f() {
 g( a, b );
 }
@@ -172,7 +173,7 @@ g( a, b );
     },
     FormatSettingsCase{
         test_case_name("ParensInsideCompactedNested"),
-        settings({.inside_parentheses = false}),
+        make({.inside_parentheses = false}),
         R"(g( g( a ) );
 )",
         R"(g(g(a));
@@ -184,7 +185,7 @@ g( a, b );
     //////////////////////////////////////////////////////////////////////////
     FormatSettingsCase{
         test_case_name("EmptyParensSpaced"),
-        settings({.inside_empty_parentheses = true}),
+        make({.inside_empty_parentheses = true}),
         R"(void f() {}
 )",
         R"(void f( ) {}
@@ -192,7 +193,7 @@ g( a, b );
     },
     FormatSettingsCase{
         test_case_name("EmptyParensCompacted"),
-        settings({.inside_empty_parentheses = false}),
+        make({.inside_empty_parentheses = false}),
         R"(void f( ) {}
 )",
         R"(void f() {}
@@ -200,7 +201,7 @@ g( a, b );
     },
     FormatSettingsCase{
         test_case_name("EmptyParensDoesNotTouchNonEmpty"),
-        settings({.inside_empty_parentheses = true}),
+        make({.inside_empty_parentheses = true}),
         R"(g(a);
 )",
         R"(g(a);
@@ -208,7 +209,7 @@ g( a, b );
     },
     FormatSettingsCase{
         test_case_name("EmptyParensDoesNotTouchMultiLine"),
-        settings({.inside_empty_parentheses = true}),
+        make({.inside_empty_parentheses = true}),
         R"(g(
 );
 )",
@@ -218,7 +219,7 @@ g( a, b );
     },
     FormatSettingsCase{
         test_case_name("EmptyParensDoesNotTouchOperatorName"),
-        settings({.inside_empty_parentheses = true}),
+        make({.inside_empty_parentheses = true}),
         R"(void operator()();
 )",
         R"(void operator()( );
@@ -226,7 +227,7 @@ g( a, b );
     },
     FormatSettingsCase{
         test_case_name("BothParenSettingsTogether"),
-        settings({.inside_parentheses = true, .inside_empty_parentheses = true}),
+        make({.inside_parentheses = true, .inside_empty_parentheses = true}),
         R"(f(a);
 g();
 )",
@@ -237,7 +238,7 @@ g( );
 
     FormatSettingsCase{
         test_case_name("ParensInsideCommentOnlyIsNotEmpty"),
-        settings({.inside_parentheses = true}),
+        make({.inside_parentheses = true}),
         R"(f(/*c*/);
 )",
         R"(f( /*c*/ );
@@ -245,7 +246,7 @@ g( );
     },
     FormatSettingsCase{
         test_case_name("CommentOnlyParensIgnoreEmptySetting"),
-        settings({.inside_empty_parentheses = true}),
+        make({.inside_empty_parentheses = true}),
         R"(f(/*c*/);
 )",
         R"(f(/*c*/);
@@ -253,7 +254,7 @@ g( );
     },
     FormatSettingsCase{
         test_case_name("ParensInsideDoesNotTouchDirectiveParens"),
-        settings({.inside_parentheses = true}),
+        make({.inside_parentheses = true}),
         R"(#if (X)
 #endif
 )",
@@ -263,7 +264,7 @@ g( );
     },
     FormatSettingsCase{
         test_case_name("EmptyParensDoesNotTouchOperatorCall"),
-        settings({.inside_empty_parentheses = true}),
+        make({.inside_empty_parentheses = true}),
         R"(x.operator()( a );
 )",
         R"(x.operator()( a );
@@ -271,7 +272,7 @@ g( );
     },
     FormatSettingsCase{
         test_case_name("ParensInsideCrlfPreserved"),
-        settings({.inside_parentheses = true}),
+        make({.inside_parentheses = true}),
         "g(a);\r\n",
         "g( a );\r\n"
     },
@@ -281,7 +282,7 @@ g( );
     //////////////////////////////////////////////////////////////////////////
     FormatSettingsCase{
         test_case_name("ParensKeepWhenUnset"),
-        settings({}),
+        make({}),
         R"(g(a);
 g();
 )",

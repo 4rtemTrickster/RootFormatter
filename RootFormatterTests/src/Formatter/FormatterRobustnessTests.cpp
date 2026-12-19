@@ -5,7 +5,7 @@
 #include <cstddef>
 #include <string>
 
-#include "Formatter/FormatterTestSupport.h"
+#include "FormatterTestSupport.h"
 #include "TestPrint.h"
 
 struct MalformedInputCase

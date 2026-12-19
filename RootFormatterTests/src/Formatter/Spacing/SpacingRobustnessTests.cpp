@@ -3,7 +3,8 @@
 #include <string>
 
 #include "Formatter/Formatter.h"
-#include "Formatter/Spacing/SpacingTestSupport.h"
+#include "FormatterTestSupport.h"
+#include "TestSettings.h"
 
 /// A malformed source with its case name: parameterized robustness checks.
 struct SpacingMalformedInputCase
@@ -16,7 +17,7 @@ DEFINE_TEST_PARAM_PRINT_OPERATOR(SpacingMalformedInputCase)
 
 TEST(FormatterSpacingRobustnessTest, MalformedInputDoesNotThrow)
 {
-    Formatter formatter(SpacingTest::settings
+    Formatter formatter(TestSettings::make
     ({
           .around_operators = true
         , .after_comma = true
@@ -32,7 +33,7 @@ class FormatterSpacingMalformedInputTest : public ::testing::TestWithParam<Spaci
 
 TEST_P(FormatterSpacingMalformedInputTest, FormattingIsStable)
 {
-    Formatter formatter(SpacingTest::settings
+    Formatter formatter(TestSettings::make
     ({
           .around_operators = true
         , .after_comma = true
@@ -62,7 +63,7 @@ TEST(FormatterSpacingLargeInputTest, FormatsManyLines)
         source += "int x" + std::to_string(i) + "=1+2;\n";
     }
 
-    Formatter formatter(SpacingTest::settings({.around_operators = true}));
+    Formatter formatter(TestSettings::make({.around_operators = true}));
 
     const std::string formatted = formatter.format(source);
 

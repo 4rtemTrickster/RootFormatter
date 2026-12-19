@@ -1,40 +1,16 @@
 #include <gtest/gtest.h>
 
-#include <optional>
 #include <string>
 
 #include "Formatter/EndOfFile.h"
-#include "Formatter/FormatterTestSupport.h"
+#include "FormatterTestSupport.h"
 #include "TestPrint.h"
+#include "TestSettings.h"
+
+using TestSettings::make;
 
 namespace
 {
-
-/// Settings with everything at its default except the final newline style
-/// (and optionally the line endings and the indent style).
-Settings with_final_newline
-(
-      const FinalNewlineStyle style
-    , const LineEndingStyle endings = LineEndingStyle::Keep
-    , const IndentStyle indent_style = IndentStyle::Spaces
-)
-{
-    return Settings
-    (
-          indent_style
-        , Settings::DEFAULT_INDENT_SIZE
-        , BraceStyle::Leave
-        , BraceStyle::Leave
-        , endings
-        , std::nullopt
-        , std::nullopt
-        , std::nullopt
-        , std::nullopt
-        , std::nullopt
-        , NamespaceStyle::Leave
-        , style
-    );
-}
 
 // Parameter: final newline style, terminator, input text and expected result.
 struct EndOfFileCase
@@ -110,35 +86,35 @@ INSTANTIATE_TEST_SUITE_P(FinalNewline, FormatterEndOfFileTest, ::testing::Values
     FormatSettingsCase
     {
           test_case_name("AddEnsuresFinalNewline")
-        , with_final_newline(FinalNewlineStyle::Add)
+        , make({.final_newline = FinalNewlineStyle::Add})
         , "int x = 1;"
         , "int x = 1;\n"
     },
     FormatSettingsCase
     {
           test_case_name("AddCollapsesTrailingBlankLines")
-        , with_final_newline(FinalNewlineStyle::Add)
+        , make({.final_newline = FinalNewlineStyle::Add})
         , "int x = 1;\n\n\n"
         , "int x = 1;\n"
     },
     FormatSettingsCase
     {
           test_case_name("AddWithCrlfLineEndings")
-        , with_final_newline(FinalNewlineStyle::Add, LineEndingStyle::Crlf)
+        , make({.line_ending = LineEndingStyle::Crlf, .final_newline = FinalNewlineStyle::Add})
         , "int x = 1;"
         , "int x = 1;\r\n"
     },
     FormatSettingsCase
     {
           test_case_name("AddWithCrlfKeepsCrlf")
-        , with_final_newline(FinalNewlineStyle::Add, LineEndingStyle::Crlf)
+        , make({.line_ending = LineEndingStyle::Crlf, .final_newline = FinalNewlineStyle::Add})
         , "int x = 1;\r\n\r\n"
         , "int x = 1;\r\n"
     },
     FormatSettingsCase
     {
           test_case_name("AddSurvivesIndentNormalize")
-        , with_final_newline(FinalNewlineStyle::Add, LineEndingStyle::Keep, IndentStyle::Normalize)
+        , make({.indent_style = IndentStyle::Normalize, .final_newline = FinalNewlineStyle::Add})
         , "int x = 1;"
         , "int x = 1;\n"
     },
@@ -146,7 +122,7 @@ INSTANTIATE_TEST_SUITE_P(FinalNewline, FormatterEndOfFileTest, ::testing::Values
     FormatSettingsCase
     {
           test_case_name("AddSkipsUnterminatedRawString")
-        , with_final_newline(FinalNewlineStyle::Add)
+        , make({.final_newline = FinalNewlineStyle::Add})
         , "const char* s = R\"(abc"
         , "const char* s = R\"(abc"
     },
@@ -154,42 +130,42 @@ INSTANTIATE_TEST_SUITE_P(FinalNewline, FormatterEndOfFileTest, ::testing::Values
     FormatSettingsCase
     {
           test_case_name("AddSkipsUnterminatedRawStringWithNewlines")
-        , with_final_newline(FinalNewlineStyle::Add)
+        , make({.final_newline = FinalNewlineStyle::Add})
         , "const char* s = R\"(abc\n\n"
         , "const char* s = R\"(abc\n\n"
     },
     FormatSettingsCase
     {
           test_case_name("RemoveSkipsUnterminatedRawStringWithNewline")
-        , with_final_newline(FinalNewlineStyle::Remove)
+        , make({.final_newline = FinalNewlineStyle::Remove})
         , "const char* s = R\"(abc\n"
         , "const char* s = R\"(abc\n"
     },
     FormatSettingsCase
     {
           test_case_name("RemoveStripsFinalNewline")
-        , with_final_newline(FinalNewlineStyle::Remove)
+        , make({.final_newline = FinalNewlineStyle::Remove})
         , "int x = 1;\n"
         , "int x = 1;"
     },
     FormatSettingsCase
     {
           test_case_name("RemoveStripsCrlfWithoutDanglingCr")
-        , with_final_newline(FinalNewlineStyle::Remove)
+        , make({.final_newline = FinalNewlineStyle::Remove})
         , "int x = 1;\r\n"
         , "int x = 1;"
     },
     FormatSettingsCase
     {
           test_case_name("RemoveStripsTrailingBlankLines")
-        , with_final_newline(FinalNewlineStyle::Remove)
+        , make({.final_newline = FinalNewlineStyle::Remove})
         , "int x = 1;\n\n"
         , "int x = 1;"
     },
     FormatSettingsCase
     {
           test_case_name("RemoveMissingNewlineStaysWithout")
-        , with_final_newline(FinalNewlineStyle::Remove)
+        , make({.final_newline = FinalNewlineStyle::Remove})
         , "int x = 1;"
         , "int x = 1;"
     }

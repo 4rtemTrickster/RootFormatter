@@ -2,8 +2,11 @@
 
 #include <string>
 
-#include "Formatter/FormatterTestSupport.h"
+#include "FormatterTestSupport.h"
 #include "TestPrint.h"
+#include "TestSettings.h"
+
+using TestSettings::make;
 
 struct IdempotencyCase
 {
@@ -45,7 +48,7 @@ if (x) {
 y();
 }
 }
-)", Settings(IndentStyle::Spaces, 4, BraceStyle::Allman)}
+)", make({.brace_style = BraceStyle::Allman})}
     , IdempotencyCase{test_case_name("BraceStyleAttach"), R"(int main()
 {
     if (x)
@@ -53,34 +56,34 @@ y();
         y();
     }
 }
-)", Settings(IndentStyle::Spaces, 4, BraceStyle::Attach)}
+)", make({.brace_style = BraceStyle::Attach})}
     , IdempotencyCase{test_case_name("SingleLineAttach"), R"(int main() { return 0; }
-)", Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Attach)}
+)", make({.single_line_brace_style = BraceStyle::Attach})}
     , IdempotencyCase{test_case_name("SingleLineAllman"), R"(int main() { return 0; }
-)", Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Allman)}
+)", make({.single_line_brace_style = BraceStyle::Allman})}
     , IdempotencyCase{test_case_name("BothParametersAllmanAttach"), R"(if (a) { x(); } else { y(); }
-)", Settings(IndentStyle::Spaces, 4, BraceStyle::Allman, BraceStyle::Attach)}
+)", make({.brace_style = BraceStyle::Allman, .single_line_brace_style = BraceStyle::Attach})}
     , IdempotencyCase{test_case_name("BothParametersAttachAllman"), R"(if (a) { x(); } else { y(); }
-)", Settings(IndentStyle::Spaces, 4, BraceStyle::Attach, BraceStyle::Allman)}
+)", make({.brace_style = BraceStyle::Attach, .single_line_brace_style = BraceStyle::Allman})}
     , IdempotencyCase{test_case_name("TabsIndent"), R"(int main() {
 if (x) {
 y();
 }
 }
-)", Settings(IndentStyle::Tabs, 2)}
-    , IdempotencyCase{test_case_name("KeepIndent"), "int main() {\n\t  if (x) {\n \t y();\n  }\n}\n", Settings(IndentStyle::Keep, 4)}
+)", make({.indent_style = IndentStyle::Tabs, .indent_size = 2})}
+    , IdempotencyCase{test_case_name("KeepIndent"), "int main() {\n\t  if (x) {\n \t y();\n  }\n}\n", make({.indent_style = IndentStyle::Keep})}
     , IdempotencyCase{test_case_name("KeepWithAllman"), R"(int main() {
 if (x) {
 y();
 }
 }
-)", Settings(IndentStyle::Keep, 4, BraceStyle::Allman)}
+)", make({.indent_style = IndentStyle::Keep, .brace_style = BraceStyle::Allman})}
     , IdempotencyCase{test_case_name("NormalizeIndent"), R"(int main() {
   if (x) {
     y();
   }
 }
-)", Settings(IndentStyle::Normalize, 4)}
-    , IdempotencyCase{test_case_name("NormalizeTabsIndent"), "int main() {\n\tif (x) {\n\t\ty();\n\t}\n}\n", Settings(IndentStyle::Normalize, 4)}
+)", make({.indent_style = IndentStyle::Normalize})}
+    , IdempotencyCase{test_case_name("NormalizeTabsIndent"), "int main() {\n\tif (x) {\n\t\ty();\n\t}\n}\n", make({.indent_style = IndentStyle::Normalize})}
 ),
 ::testing::PrintToStringParamName());

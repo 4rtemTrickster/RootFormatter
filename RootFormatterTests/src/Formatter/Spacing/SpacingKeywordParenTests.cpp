@@ -1,8 +1,9 @@
 #include <gtest/gtest.h>
 
-#include "Formatter/Spacing/SpacingTestSupport.h"
+#include "FormatterTestSupport.h"
+#include "TestSettings.h"
 
-using SpacingTest::settings;
+using TestSettings::make;
 
 class FormatterKeywordParenSpacingTest : public FormatterParamTest<FormatSettingsCase> {};
 
@@ -18,7 +19,7 @@ INSTANTIATE_TEST_SUITE_P(KeywordParenSpacing, FormatterKeywordParenSpacingTest, 
     //////////////////////////////////////////////////////////////////////////
     FormatSettingsCase{
         test_case_name("KeywordParensSpaced"),
-        settings({.before_keyword_parens = true}),
+        make({.before_keyword_parens = true}),
         R"(void f() {
 if(x) g();
 while(y) h();
@@ -34,7 +35,7 @@ switch(z) {}
     },
     FormatSettingsCase{
         test_case_name("KeywordParensSpacedFor"),
-        settings({.before_keyword_parens = true}),
+        make({.before_keyword_parens = true}),
         R"(void f() {
 for(int i=0;i<n;++i) g(i);
 }
@@ -46,7 +47,7 @@ for(int i=0;i<n;++i) g(i);
     },
     FormatSettingsCase{
         test_case_name("KeywordParensSpacedCatch"),
-        settings({.before_keyword_parens = true}),
+        make({.before_keyword_parens = true}),
         R"(void f() {
 try { g(); } catch(...) {}
 }
@@ -58,7 +59,7 @@ try { g(); } catch(...) {}
     },
     FormatSettingsCase{
         test_case_name("KeywordParensSpacedIfConstexpr"),
-        settings({.before_keyword_parens = true}),
+        make({.before_keyword_parens = true}),
         R"(void f() {
 if constexpr(x) g();
 }
@@ -70,7 +71,7 @@ if constexpr(x) g();
     },
     FormatSettingsCase{
         test_case_name("KeywordParensSpacedDoWhile"),
-        settings({.before_keyword_parens = true}),
+        make({.before_keyword_parens = true}),
         R"(void f() {
 do { g(); } while(x);
 }
@@ -82,7 +83,7 @@ do { g(); } while(x);
     },
     FormatSettingsCase{
         test_case_name("KeywordParensForRangeFor"),
-        settings({.before_keyword_parens = true}),
+        make({.before_keyword_parens = true}),
         R"(void f() {
 for(int x : xs) {}
 }
@@ -94,7 +95,7 @@ for(int x : xs) {}
     },
     FormatSettingsCase{
         test_case_name("KeywordParensDoNotTouchCalls"),
-        settings({.before_keyword_parens = true}),
+        make({.before_keyword_parens = true}),
         R"(void f() {
 foo (x);
 }
@@ -106,7 +107,7 @@ foo (x);
     },
     FormatSettingsCase{
         test_case_name("KeywordParensDoNotTouchMacroDirectives"),
-        settings({.before_keyword_parens = true}),
+        make({.before_keyword_parens = true}),
         R"(#if (X)
 #endif
 )",
@@ -120,7 +121,7 @@ foo (x);
     //////////////////////////////////////////////////////////////////////////
     FormatSettingsCase{
         test_case_name("KeywordParensRemovedWhenFalse"),
-        settings({.before_keyword_parens = false}),
+        make({.before_keyword_parens = false}),
         R"(void f() {
 if (x) g();
 }

@@ -1,7 +1,21 @@
 add_executable(RootFormatterTests
-    src/Formatter/FormatterTests.cpp
-    src/Formatter/FormatterBraceStyleTests.cpp
-    src/Formatter/FormatterIndentTests.cpp
+    src/Formatter/Core/BasicIndentTests.cpp
+    src/Formatter/Core/ControlFlowIndentTests.cpp
+    src/Formatter/Core/ContinuationIndentTests.cpp
+    src/Formatter/Core/PreprocessorIndentTests.cpp
+    src/Formatter/Core/CommentAndLiteralTests.cpp
+    src/Formatter/Core/WhitespaceAndLineEndingTests.cpp
+
+    src/Formatter/Braces/BraceStyleAllmanTests.cpp
+    src/Formatter/Braces/BraceStyleAttachTests.cpp
+    src/Formatter/Braces/BraceStyleSingleLineTests.cpp
+    src/Formatter/Braces/BraceStyleInteractionTests.cpp
+
+    src/Formatter/Indent/IndentStyleTests.cpp
+    src/Formatter/Indent/IndentKeepTests.cpp
+    src/Formatter/Indent/IndentNormalizeTests.cpp
+    src/Formatter/Indent/IndentNamespaceTests.cpp
+
     src/Formatter/FormatterLineEndingTests.cpp
     src/Formatter/FormatterEndOfFileTests.cpp
     src/Formatter/FormatterSettingsTests.cpp
@@ -18,7 +32,11 @@ add_executable(RootFormatterTests
 
     src/TestEnvironment.cpp
     src/FileReaderTests.cpp
-    src/SettingsTests.cpp
+
+    src/Settings/SettingsParseTests.cpp
+    src/Settings/SettingsFileTests.cpp
+    src/Settings/SettingsAccessorTests.cpp
+
     src/SpanSetTests.cpp
     src/TextEditsTests.cpp
     src/CliTests.cpp

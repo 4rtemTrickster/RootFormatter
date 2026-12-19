@@ -63,13 +63,20 @@ RootFormatter/
 ├── RootFormatterTests/       # Google Test unit tests
 │   ├── CMakeLists.txt
 │   └── src/
-│       ├── Formatter/        # formatting tests (braces, indentation, spacing,
-│       │                     line endings, final newline, settings, idempotency, robustness)
+│       ├── Formatter/        # formatting tests (line endings, final newline,
+│       │                     # settings, idempotency, robustness, large input)
+│       │   ├── Braces/       # brace placement tests split by semantics (Allman,
+│       │   │                 # Attach, SingleLine, interaction)
+│       │   ├── Core/         # general formatting tests split by semantics (basic,
+│       │   │                 # control flow, continuation, preprocessor, comments/literals,
+│       │   │                 # whitespace and line endings)
+│       │   ├── Indent/       # indentation tests split by semantics (style, Keep,
+│       │   │                 # Normalize, namespace)
 │       │   └── Spacing/      # spacing tests split by semantics (operators, commas,
-│       │                     keyword parens, parentheses, preservation, robustness)
+│       │                     # keyword parens, parentheses, preservation, robustness)
 │       ├── CliTests.cpp
 │       ├── FileReaderTests.cpp
-│       ├── SettingsTests.cpp
+│       ├── Settings/         # YAML settings tests (parse, file, accessors) and shared case tables
 │       ├── SpanSetTests.cpp
 │       ├── TextEditsTests.cpp
 │       └── TestEnvironment.cpp
@@ -77,8 +84,10 @@ RootFormatter/
 │   ├── CMakeLists.txt
 │   └── src/CliIntegrationTests.cpp
 └── TestSupport/              # helper utilities for tests
-    ├── TestPrint.h
-    └── TestUtils.h
+    ├── FormatterTestSupport.h  # formatter test base, FormatCase/FormatSettingsCase
+    ├── TestPrint.h           # test_case_name alias, parameter print macro
+    ├── TestSettings.h        # TestSettings::make / expect_eq for Settings
+    └── TestUtils.h           # TempFile
 ```
 
 ## 3. Dependencies
@@ -331,7 +340,7 @@ literal. If the content includes `)"`, use a custom delimiter, e.g.
 ### Current State
 
 - **Framework:** Google Test (via vcpkg)
-- **Unit tests:** `RootFormatterTests` - 463/463 tests PASS (as of a clean build on 2026-12-19)
+- **Unit tests:** `RootFormatterTests` - 458/458 tests PASS (as of a clean build on 2026-12-19; six exact duplicate cases were removed in the test-suite refinement)
 - **Integration tests:** `RootFormatterIntegrationTests` - 18/18 tests PASS
 - **Coverage:** unit tests cover Formatter (braces, indentation, spacing, line endings, settings, idempotency, robustness against large and malformed inputs), FileReader, Settings, SpanSet, TextEdits, CLI
 

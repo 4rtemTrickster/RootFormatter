@@ -2,8 +2,11 @@
 
 #include <string>
 
-#include "Formatter/FormatterTestSupport.h"
+#include "FormatterTestSupport.h"
 #include "TestPrint.h"
+#include "TestSettings.h"
+
+using TestSettings::make;
 
 struct SettingsCase
 {
@@ -25,13 +28,13 @@ TEST_P(FormatterSettingsAccessorTest, ReturnsConstructedSettings)
 INSTANTIATE_TEST_SUITE_P(Values, FormatterSettingsAccessorTest, ::testing::Values
 (
       SettingsCase{test_case_name("Default"),           Settings{}}
-    , SettingsCase{test_case_name("TabsSizeTwo"),       Settings(IndentStyle::Tabs, 2)}
-    , SettingsCase{test_case_name("SpacesSizeEight"),   Settings(IndentStyle::Spaces, 8)}
-    , SettingsCase{test_case_name("KeepIndent"),        Settings(IndentStyle::Keep, 4)}
-    , SettingsCase{test_case_name("KeepSizeTwo"),       Settings(IndentStyle::Keep, 2)}
-    , SettingsCase{test_case_name("NormalizeIndent"),   Settings(IndentStyle::Normalize, 4)}
-    , SettingsCase{test_case_name("CrlfLineEndings"),   Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Crlf)}
-    , SettingsCase{test_case_name("NormalizeLineEndings"), Settings(IndentStyle::Spaces, 4, BraceStyle::Leave, BraceStyle::Leave, LineEndingStyle::Normalize)}
+    , SettingsCase{test_case_name("TabsSizeTwo"),       make({.indent_style = IndentStyle::Tabs, .indent_size = 2})}
+    , SettingsCase{test_case_name("SpacesSizeEight"),   make({.indent_size = 8})}
+    , SettingsCase{test_case_name("KeepIndent"),        make({.indent_style = IndentStyle::Keep})}
+    , SettingsCase{test_case_name("KeepSizeTwo"),       make({.indent_style = IndentStyle::Keep, .indent_size = 2})}
+    , SettingsCase{test_case_name("NormalizeIndent"),   make({.indent_style = IndentStyle::Normalize})}
+    , SettingsCase{test_case_name("CrlfLineEndings"),   make({.line_ending = LineEndingStyle::Crlf})}
+    , SettingsCase{test_case_name("NormalizeLineEndings"), make({.line_ending = LineEndingStyle::Normalize})}
 ),
 ::testing::PrintToStringParamName());
 
