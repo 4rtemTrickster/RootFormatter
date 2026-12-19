@@ -62,8 +62,13 @@ constexpr const char* PARAMETER_LIST = "parameter_list";
 constexpr const char* OPERATOR_NAME = "operator_name";
 
 constexpr const char* COMMA       = ",";
-constexpr const char* OPEN_PAREN = "(";
+constexpr const char* OPEN_PAREN  = "(";
 constexpr const char* CLOSE_PAREN = ")";
+constexpr const char* OPEN_BRACE  = "{";
+constexpr const char* CLOSE_BRACE = "}";
+
+constexpr const char* TEMPLATE_ARGUMENT_LIST  = "template_argument_list";
+constexpr const char* TEMPLATE_PARAMETER_LIST = "template_parameter_list";
 
 constexpr const char* DOT            = ".";
 constexpr const char* ARROW          = "->";
@@ -259,6 +264,9 @@ bool would_merge_tokens(const char left, const char right)
 
 // Adds an edit for the gap [begin, end): exactly one space or nothing.
 // Text that already matches the target gets no edit.
+// merge_template_closers permits joining '>' + '>' inside template angle
+// brackets: tree-sitter-cpp lexes ">>" there as two closing '>' tokens,
+// and C++11 and later accept it.
 void add_gap_edit
 (
       const std::string& source
@@ -267,6 +275,7 @@ void add_gap_edit
     , const bool want_space
     , const SpanSet& skip_spans
     , std::vector<Edit>& edits
+    , const bool merge_template_closers = false
 )
 {
     if (!is_editable_gap(source, begin, end, skip_spans))
@@ -277,8 +286,10 @@ void add_gap_edit
     std::string text = want_space ? " " : "";
 
     // Joining must not change tokenization: a - -b must not become a--b.
-    if (!want_space && begin > 0 && end < source.size()
-        && would_merge_tokens(source[begin - 1], source[end]))
+    // An empty gap has nothing to join, so it is never turned into a space.
+    if (!want_space && begin != end && begin > 0 && end < source.size()
+        && would_merge_tokens(source[begin - 1], source[end])
+        && !(merge_template_closers && source[begin - 1] == '>' && source[end] == '>'))
     {
         text = " ";
     }
@@ -775,51 +786,134 @@ void collect_keyword_paren_edits
 }
 
 //////////////////////////////////////////////////////////////////////////////
-// Round parentheses.
+// Bracket pairs: (), {} and template <>.
 //////////////////////////////////////////////////////////////////////////////
 
-// A comma or semicolon hugs the paren: its own pass owns the gap,
-// so padding next to it would fight that pass (and break idempotency).
-// The check looks at the source text: error recovery may wrap the
-// delimiter in an ERROR node, so the token type is not reliable.
-bool is_hugging_delimiter(const char ch)
+// A comma (and, next to round parentheses, a semicolon) hugs the bracket:
+// its own pass owns the gap, so padding next to it would fight that pass
+// (and break idempotency). The check looks at the source text: error
+// recovery may wrap the delimiter in an ERROR node, so the token type is
+// not reliable.
+bool is_hugging_delimiter(const char ch, const bool semicolon_hugs)
 {
-    return ch == ',' || ch == ';';
+    return ch == ',' || (semicolon_hugs && ch == ';');
 }
 
-bool hugging_delimiter_before(const std::string& source, std::size_t position)
+bool hugging_delimiter_before(const std::string& source, std::size_t position, const bool semicolon_hugs)
 {
     while (position > 0 && is_gap_space(source[position - 1]))
     {
         --position;
     }
 
-    return position > 0 && is_hugging_delimiter(source[position - 1]);
+    return position > 0 && is_hugging_delimiter(source[position - 1], semicolon_hugs);
 }
 
-bool hugging_delimiter_after(const std::string& source, std::size_t position)
+bool hugging_delimiter_after(const std::string& source, std::size_t position, const bool semicolon_hugs)
 {
     while (position < source.size() && is_gap_space(source[position]))
     {
         ++position;
     }
 
-    return position < source.size() && is_hugging_delimiter(source[position]);
+    return position < source.size() && is_hugging_delimiter(source[position], semicolon_hugs);
 }
 
-// Pads or collapses the gaps right inside round parentheses:
-// f( a ) <-> f(a). Empty pairs are governed by a separate setting.
-void collect_paren_edits
+// Pads or collapses the gaps right inside one bracket pair of the node:
+// f( a ) <-> f(a), { a } <-> {a}, < a > <-> <a>.
+// Empty pairs are governed by a separate setting.
+void collect_pair_edits
 (
       const std::string& source
-    , const TSNode root
+    , const TSNode node
+    , const std::string_view open_type
+    , const std::string_view close_type
     , const std::optional<bool> inside
     , const std::optional<bool> inside_empty
+    , const bool semicolon_hugs
+    , const bool merge_template_closers
     , const SpanSet& skip_spans
     , std::vector<Edit>& edits
 )
 {
-    if (!inside && !inside_empty)
+    const uint32_t child_count = ts_node_child_count(node);
+    for (uint32_t i = 0; i < child_count; ++i)
+    {
+        const TSNode child = ts_node_child(node, i);
+
+        if (ts_node_is_named(child) || ts_node_is_missing(child))
+        {
+            continue;
+        }
+
+        const std::string_view child_type = ts_node_type(child);
+
+        if (child_type == open_type)
+        {
+            const TSNode next = ts_node_next_sibling(child);
+            if (!ts_node_is_null(next) && !ts_node_is_missing(next) && inside
+                && std::string_view(ts_node_type(next)) != close_type
+                && !hugging_delimiter_after(source, ts_node_end_byte(child), semicolon_hugs))
+            {
+                add_gap_edit(source, ts_node_end_byte(child), ts_node_start_byte(next), *inside, skip_spans, edits);
+            }
+        }
+        else if (child_type == close_type)
+        {
+            const TSNode previous = ts_node_prev_sibling(child);
+            if (ts_node_is_null(previous) || ts_node_is_missing(previous))
+            {
+                continue;
+            }
+
+            // For an empty pair the gap is handled here, once.
+            const bool empty = std::string_view(ts_node_type(previous)) == open_type;
+
+            if (!empty && hugging_delimiter_before(source, ts_node_start_byte(child), semicolon_hugs))
+            {
+                continue;
+            }
+
+            const std::optional<bool> want = empty ? inside_empty : inside;
+
+            if (want)
+            {
+                add_gap_edit(source, ts_node_end_byte(previous), ts_node_start_byte(child), *want, skip_spans, edits, merge_template_closers);
+            }
+        }
+    }
+}
+
+enum class BracketKind
+{
+    Paren,
+    Brace,
+    Angle,
+};
+
+/**
+ * @brief Which bracket pairs to normalize and with which settings.
+ */
+struct BracketRule
+{
+    BracketKind kind;
+    std::optional<bool> inside;
+    std::optional<bool> inside_empty;
+};
+
+// Walks the tree and applies the rule to every bracket pair it governs:
+// all round parentheses (except operator()), all curly braces, or only
+// template angle brackets.
+void collect_bracket_edits
+(
+      const std::string& source
+    , const TSNode root
+    , const BracketRule& rule
+    , const SpanSet& skip_spans
+    , std::vector<Edit>& edits
+)
+{
+    if (!rule.inside && !rule.inside_empty)
     {
         return;
     }
@@ -843,55 +937,26 @@ void collect_paren_edits
             continue;
         }
 
-        // The parens of operator() belong to the operator name: do not touch.
-        if (type != OPERATOR_NAME)
+        switch (rule.kind)
         {
-            const uint32_t child_count = ts_node_child_count(node);
-            for (uint32_t i = 0; i < child_count; ++i)
+        case BracketKind::Paren:
+            // The parens of operator() belong to the operator name: do not touch.
+            if (type != OPERATOR_NAME)
             {
-                const TSNode child = ts_node_child(node, i);
-
-                if (ts_node_is_named(child) || ts_node_is_missing(child))
-                {
-                    continue;
-                }
-
-                const std::string_view child_type = ts_node_type(child);
-
-                if (child_type == OPEN_PAREN)
-                {
-                    const TSNode next = ts_node_next_sibling(child);
-                    if (!ts_node_is_null(next) && !ts_node_is_missing(next) && inside
-                        && std::string_view(ts_node_type(next)) != CLOSE_PAREN
-                        && !hugging_delimiter_after(source, ts_node_end_byte(child)))
-                    {
-                        add_gap_edit(source, ts_node_end_byte(child), ts_node_start_byte(next), *inside, skip_spans, edits);
-                    }
-                }
-                else if (child_type == CLOSE_PAREN)
-                {
-                    const TSNode previous = ts_node_prev_sibling(child);
-                    if (ts_node_is_null(previous) || ts_node_is_missing(previous))
-                    {
-                        continue;
-                    }
-
-                    // For an empty pair the gap is handled here, once.
-                    const bool empty = std::string_view(ts_node_type(previous)) == OPEN_PAREN;
-
-                    if (!empty && hugging_delimiter_before(source, ts_node_start_byte(child)))
-                    {
-                        continue;
-                    }
-
-                    const std::optional<bool> want = empty ? inside_empty : inside;
-
-                    if (want)
-                    {
-                        add_gap_edit(source, ts_node_end_byte(previous), ts_node_start_byte(child), *want, skip_spans, edits);
-                    }
-                }
+                collect_pair_edits(source, node, OPEN_PAREN, CLOSE_PAREN, rule.inside, rule.inside_empty, true, false, skip_spans, edits);
             }
+            break;
+        case BracketKind::Brace:
+            collect_pair_edits(source, node, OPEN_BRACE, CLOSE_BRACE, rule.inside, rule.inside_empty, false, false, skip_spans, edits);
+            break;
+        case BracketKind::Angle:
+            // Only template lists: '<' and '>' of comparisons and of
+            // operator< are left to the operator pass.
+            if (type == TEMPLATE_ARGUMENT_LIST || type == TEMPLATE_PARAMETER_LIST)
+            {
+                collect_pair_edits(source, node, LESS, GREATER, rule.inside, rule.inside_empty, true, true, skip_spans, edits);
+            }
+            break;
         }
 
         const uint32_t child_count = ts_node_child_count(node);
@@ -931,9 +996,22 @@ std::vector<Edit> deduplicate(std::vector<Edit> edits)
     std::size_t cursor = 0;
     for (Edit& edit : edits)
     {
-        if (!unique.empty() && edit.start < cursor)
+        if (!unique.empty())
         {
-            continue;
+            const Edit& last = unique.back();
+
+            // Zero-width insertions at one position do not overlap, so the
+            // cursor check below misses them: two passes padding the same
+            // empty gap would both be applied. Keep the first one.
+            if (edit.start == last.start && edit.end == last.end)
+            {
+                continue;
+            }
+
+            if (edit.start < cursor)
+            {
+                continue;
+            }
         }
 
         cursor = edit.end;
@@ -952,11 +1030,33 @@ std::string Spacing::Apply(const std::string& source_code, const TSNode root, co
     SpanSet skip_spans;
     collect_skip_spans(source_code, root, skip_spans);
 
-    // Paren padding never touches gaps owned by the comma/semicolon pass.
-    if (settings.inside_parentheses().has_value() || settings.inside_empty_parentheses().has_value())
-    {
-        collect_paren_edits(source_code, root, settings.inside_parentheses(), settings.inside_empty_parentheses(), skip_spans, edits);
-    }
+    // Bracket padding never touches gaps owned by the comma/semicolon pass.
+    collect_bracket_edits
+    (
+          source_code
+        , root
+        , {BracketKind::Paren, settings.inside_parentheses(), settings.inside_empty_parentheses()}
+        , skip_spans
+        , edits
+    );
+
+    collect_bracket_edits
+    (
+          source_code
+        , root
+        , {BracketKind::Brace, settings.inside_braces(), settings.inside_empty_braces()}
+        , skip_spans
+        , edits
+    );
+
+    collect_bracket_edits
+    (
+          source_code
+        , root
+        , {BracketKind::Angle, settings.inside_angle_brackets(), settings.inside_empty_angle_brackets()}
+        , skip_spans
+        , edits
+    );
 
     if (settings.around_operators().has_value())
     {

@@ -128,6 +128,10 @@ Settings with_indent(const Settings& settings, const IndentStyle style, const st
         , settings.before_keyword_parens()
         , settings.inside_parentheses()
         , settings.inside_empty_parentheses()
+        , settings.inside_braces()
+        , settings.inside_empty_braces()
+        , settings.inside_angle_brackets()
+        , settings.inside_empty_angle_brackets()
         , settings.namespace_style()
         , settings.final_newline()
     );
@@ -977,6 +981,10 @@ try
                                  || m_settings.before_keyword_parens().has_value()
                                  || m_settings.inside_parentheses().has_value()
                                  || m_settings.inside_empty_parentheses().has_value()
+                                 || m_settings.inside_braces().has_value()
+                                 || m_settings.inside_empty_braces().has_value()
+                                 || m_settings.inside_angle_brackets().has_value()
+                                 || m_settings.inside_empty_angle_brackets().has_value()
                                  ;
 
     if (has_spacing_passes)

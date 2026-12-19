@@ -42,6 +42,10 @@ Spacing:
   BeforeKeywordParens: true  # true | false | omitted (keep)
   InsideParentheses: true    # true | false | omitted (keep)
   InsideEmptyParentheses: false  # true | false | omitted (keep)
+  InsideBraces: true         # true | false | omitted (keep)
+  InsideEmptyBraces: false   # true | false | omitted (keep)
+  InsideAngleBrackets: true  # true | false | omitted (keep)
+  InsideEmptyAngleBrackets: false  # true | false | omitted (keep)
 ```
 
 `Indent.Size` sets the number of characters per indentation level: `2` means
@@ -115,6 +119,10 @@ action (collapse spaces).
 | `BeforeKeywordParens` | `if (x)`, `for (...)`, `while (x)`, `switch (x)`, `catch (...)` | `if(x)`, `for(...)` | leave as is |
 | `InsideParentheses` | `f( a )`, `if( x )`; not forced next to `,` and `;` | `f(a)`, `if(x)` | leave as is |
 | `InsideEmptyParentheses` | `f( )` | `f()` | leave as is |
+| `InsideBraces` | `{ a }`; not forced next to `,` | `{a}` | leave as is |
+| `InsideEmptyBraces` | `{ }` | `{}` | leave as is |
+| `InsideAngleBrackets` | `< a >` in template lists (`vector< int >`, `template< typename T >`); not forced next to `,` | `<a>` | leave as is |
+| `InsideEmptyAngleBrackets` | `template< >` | `template<>` | leave as is |
 
 Only horizontal whitespace between tokens on the same line is changed: line
 breaks are neither inserted nor removed. The contents of string literals

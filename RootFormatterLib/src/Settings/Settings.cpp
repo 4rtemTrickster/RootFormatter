@@ -32,6 +32,10 @@ constexpr std::string_view AFTER_COMMA_KEY         = "AfterComma";
 constexpr std::string_view KEYWORD_PARENS_KEY      = "BeforeKeywordParens";
 constexpr std::string_view INSIDE_PARENS_KEY       = "InsideParentheses";
 constexpr std::string_view INSIDE_EMPTY_PARENS_KEY = "InsideEmptyParentheses";
+constexpr std::string_view INSIDE_BRACES_KEY       = "InsideBraces";
+constexpr std::string_view INSIDE_EMPTY_BRACES_KEY = "InsideEmptyBraces";
+constexpr std::string_view INSIDE_ANGLES_KEY       = "InsideAngleBrackets";
+constexpr std::string_view INSIDE_EMPTY_ANGLES_KEY = "InsideEmptyAngleBrackets";
 
 // Old name of SIZE_KEY: supported only to report an explicit migration error.
 constexpr std::string_view RENAMED_WIDTH_KEY = "Width";
@@ -237,6 +241,10 @@ Settings::Settings
     , std::optional<bool> before_keyword_parens
     , std::optional<bool> inside_parentheses
     , std::optional<bool> inside_empty_parentheses
+    , std::optional<bool> inside_braces
+    , std::optional<bool> inside_empty_braces
+    , std::optional<bool> inside_angle_brackets
+    , std::optional<bool> inside_empty_angle_brackets
     , NamespaceStyle namespace_style
     , FinalNewlineStyle final_newline
 )
@@ -250,6 +258,10 @@ Settings::Settings
     , m_before_keyword_parens(before_keyword_parens)
     , m_inside_parentheses(inside_parentheses)
     , m_inside_empty_parentheses(inside_empty_parentheses)
+    , m_inside_braces(inside_braces)
+    , m_inside_empty_braces(inside_empty_braces)
+    , m_inside_angle_brackets(inside_angle_brackets)
+    , m_inside_empty_angle_brackets(inside_empty_angle_brackets)
     , m_namespace_style(namespace_style)
     , m_final_newline(final_newline)
 {
@@ -289,6 +301,10 @@ try
     std::optional<bool> before_keyword_parens;
     std::optional<bool> inside_parentheses;
     std::optional<bool> inside_empty_parentheses;
+    std::optional<bool> inside_braces;
+    std::optional<bool> inside_empty_braces;
+    std::optional<bool> inside_angle_brackets;
+    std::optional<bool> inside_empty_angle_brackets;
     NamespaceStyle namespace_style     = NamespaceStyle::Keep;
     FinalNewlineStyle final_newline    = FinalNewlineStyle::Keep;
 
@@ -304,12 +320,26 @@ try
         before_keyword_parens    = parse_optional_bool(spacing[std::string(KEYWORD_PARENS_KEY)], KEYWORD_PARENS_KEY);
         inside_parentheses       = parse_optional_bool(spacing[std::string(INSIDE_PARENS_KEY)], INSIDE_PARENS_KEY);
         inside_empty_parentheses = parse_optional_bool(spacing[std::string(INSIDE_EMPTY_PARENS_KEY)], INSIDE_EMPTY_PARENS_KEY);
+        inside_braces               = parse_optional_bool(spacing[std::string(INSIDE_BRACES_KEY)], INSIDE_BRACES_KEY);
+        inside_empty_braces         = parse_optional_bool(spacing[std::string(INSIDE_EMPTY_BRACES_KEY)], INSIDE_EMPTY_BRACES_KEY);
+        inside_angle_brackets       = parse_optional_bool(spacing[std::string(INSIDE_ANGLES_KEY)], INSIDE_ANGLES_KEY);
+        inside_empty_angle_brackets = parse_optional_bool(spacing[std::string(INSIDE_EMPTY_ANGLES_KEY)], INSIDE_EMPTY_ANGLES_KEY);
 
         warn_unknown_keys
         (
               spacing
             , std::string(SPACING_SECTION)
-            , {AROUND_OPERATORS_KEY, AFTER_COMMA_KEY, KEYWORD_PARENS_KEY, INSIDE_PARENS_KEY, INSIDE_EMPTY_PARENS_KEY}
+            , {
+                  AROUND_OPERATORS_KEY
+                , AFTER_COMMA_KEY
+                , KEYWORD_PARENS_KEY
+                , INSIDE_PARENS_KEY
+                , INSIDE_EMPTY_PARENS_KEY
+                , INSIDE_BRACES_KEY
+                , INSIDE_EMPTY_BRACES_KEY
+                , INSIDE_ANGLES_KEY
+                , INSIDE_EMPTY_ANGLES_KEY
+              }
         );
     }
 
@@ -451,6 +481,10 @@ try
         , before_keyword_parens
         , inside_parentheses
         , inside_empty_parentheses
+        , inside_braces
+        , inside_empty_braces
+        , inside_angle_brackets
+        , inside_empty_angle_brackets
         , namespace_style
         , final_newline
     );

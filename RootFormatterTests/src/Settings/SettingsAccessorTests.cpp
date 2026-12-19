@@ -45,6 +45,10 @@ TEST(SettingsSpacingTest, DefaultsAreKeep)
     EXPECT_EQ(settings.before_keyword_parens(), std::nullopt);
     EXPECT_EQ(settings.inside_parentheses(), std::nullopt);
     EXPECT_EQ(settings.inside_empty_parentheses(), std::nullopt);
+    EXPECT_EQ(settings.inside_braces(), std::nullopt);
+    EXPECT_EQ(settings.inside_empty_braces(), std::nullopt);
+    EXPECT_EQ(settings.inside_angle_brackets(), std::nullopt);
+    EXPECT_EQ(settings.inside_empty_angle_brackets(), std::nullopt);
 
     const Settings parsed = Settings::FromString("");
     EXPECT_EQ(parsed.around_operators(), std::nullopt);
@@ -52,6 +56,10 @@ TEST(SettingsSpacingTest, DefaultsAreKeep)
     EXPECT_EQ(parsed.before_keyword_parens(), std::nullopt);
     EXPECT_EQ(parsed.inside_parentheses(), std::nullopt);
     EXPECT_EQ(parsed.inside_empty_parentheses(), std::nullopt);
+    EXPECT_EQ(parsed.inside_braces(), std::nullopt);
+    EXPECT_EQ(parsed.inside_empty_braces(), std::nullopt);
+    EXPECT_EQ(parsed.inside_angle_brackets(), std::nullopt);
+    EXPECT_EQ(parsed.inside_empty_angle_brackets(), std::nullopt);
 }
 
 TEST(SettingsSpacingTest, ParsesExplicitTrueAndFalse)
@@ -62,6 +70,10 @@ TEST(SettingsSpacingTest, ParsesExplicitTrueAndFalse)
   BeforeKeywordParens: true
   InsideParentheses: false
   InsideEmptyParentheses: true
+  InsideBraces: true
+  InsideEmptyBraces: false
+  InsideAngleBrackets: true
+  InsideEmptyAngleBrackets: false
 )");
 
     EXPECT_EQ(settings.around_operators(), std::optional<bool>(true));
@@ -69,6 +81,10 @@ TEST(SettingsSpacingTest, ParsesExplicitTrueAndFalse)
     EXPECT_EQ(settings.before_keyword_parens(), std::optional<bool>(true));
     EXPECT_EQ(settings.inside_parentheses(), std::optional<bool>(false));
     EXPECT_EQ(settings.inside_empty_parentheses(), std::optional<bool>(true));
+    EXPECT_EQ(settings.inside_braces(), std::optional<bool>(true));
+    EXPECT_EQ(settings.inside_empty_braces(), std::optional<bool>(false));
+    EXPECT_EQ(settings.inside_angle_brackets(), std::optional<bool>(true));
+    EXPECT_EQ(settings.inside_empty_angle_brackets(), std::optional<bool>(false));
 }
 
 TEST(SettingsSpacingTest, ExplicitNullValueIsKeep)

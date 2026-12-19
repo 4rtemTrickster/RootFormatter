@@ -31,6 +31,10 @@ struct Options
     std::optional<bool> before_keyword_parens;
     std::optional<bool> inside_parentheses;
     std::optional<bool> inside_empty_parentheses;
+    std::optional<bool> inside_braces;
+    std::optional<bool> inside_empty_braces;
+    std::optional<bool> inside_angle_brackets;
+    std::optional<bool> inside_empty_angle_brackets;
     NamespaceStyle namespace_style = NamespaceStyle::Keep;
     FinalNewlineStyle final_newline = FinalNewlineStyle::Keep;
 };
@@ -54,6 +58,10 @@ inline Settings make(const Options& options = {})
         , options.before_keyword_parens
         , options.inside_parentheses
         , options.inside_empty_parentheses
+        , options.inside_braces
+        , options.inside_empty_braces
+        , options.inside_angle_brackets
+        , options.inside_empty_angle_brackets
         , options.namespace_style
         , options.final_newline
     );
@@ -76,6 +84,10 @@ inline void expect_eq(const Settings& actual, const Settings& expected)
     EXPECT_EQ(actual.before_keyword_parens(), expected.before_keyword_parens());
     EXPECT_EQ(actual.inside_parentheses(), expected.inside_parentheses());
     EXPECT_EQ(actual.inside_empty_parentheses(), expected.inside_empty_parentheses());
+    EXPECT_EQ(actual.inside_braces(), expected.inside_braces());
+    EXPECT_EQ(actual.inside_empty_braces(), expected.inside_empty_braces());
+    EXPECT_EQ(actual.inside_angle_brackets(), expected.inside_angle_brackets());
+    EXPECT_EQ(actual.inside_empty_angle_brackets(), expected.inside_empty_angle_brackets());
     EXPECT_EQ(actual.namespace_style(), expected.namespace_style());
     EXPECT_EQ(actual.final_newline(), expected.final_newline());
 }

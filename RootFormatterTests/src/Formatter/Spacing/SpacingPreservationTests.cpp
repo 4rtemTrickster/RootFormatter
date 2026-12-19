@@ -55,6 +55,18 @@ foo<bar>(x);
 )"
     },
     FormatSettingsCase{
+        test_case_name("BraceAndAngleSpacingDoNotTouchStringsAndPreprocessor"),
+        make({.inside_braces = true, .inside_angle_brackets = true}),
+        R"(const char* s="{ a } < b >";
+#include <map>
+std::vector<int> v;
+)",
+        R"(const char* s="{ a } < b >";
+#include <map>
+std::vector< int > v;
+)"
+    },
+    FormatSettingsCase{
         test_case_name("SpacingAllFlagsCanonicalInput"),
         make({.around_operators = true, .after_comma = true, .before_keyword_parens = true}),
         R"(void f() {

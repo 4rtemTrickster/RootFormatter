@@ -42,6 +42,10 @@ Spacing:
   BeforeKeywordParens: true  # true | false | отсутствует (keep)
   InsideParentheses: true    # true | false | отсутствует (keep)
   InsideEmptyParentheses: false  # true | false | отсутствует (keep)
+  InsideBraces: true         # true | false | отсутствует (keep)
+  InsideEmptyBraces: false   # true | false | отсутствует (keep)
+  InsideAngleBrackets: true  # true | false | отсутствует (keep)
+  InsideEmptyAngleBrackets: false  # true | false | отсутствует (keep)
 ```
 
 `Indent.Size` задаёт число символов на один уровень отступа: `2` — это два
@@ -114,6 +118,10 @@ Spacing:
 | `BeforeKeywordParens` | `if (x)`, `for (...)`, `while (x)`, `switch (x)`, `catch (...)` | `if(x)`, `for(...)` | не трогать |
 | `InsideParentheses` | `f( a )`, `if( x )`; рядом с `,` и `;` пробел не форсируется | `f(a)`, `if(x)` | не трогать |
 | `InsideEmptyParentheses` | `f( )` | `f()` | не трогать |
+| `InsideBraces` | `{ a }`; рядом с `,` пробел не форсируется | `{a}` | не трогать |
+| `InsideEmptyBraces` | `{ }` | `{}` | не трогать |
+| `InsideAngleBrackets` | `< a >` в списках шаблонов (`vector< int >`, `template< typename T >`); рядом с `,` пробел не форсируется | `<a>` | не трогать |
+| `InsideEmptyAngleBrackets` | `template< >` | `template<>` | не трогать |
 
 Меняются только горизонтальные пробелы между токенами на одной строке:
 переводы строк не вставляются и не удаляются. Содержимое строковых
