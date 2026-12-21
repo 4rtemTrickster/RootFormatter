@@ -49,6 +49,41 @@ enum class NamespaceStyle
 };
 
 /**
+ * @brief Spacing around pointer/reference modifiers (*, &, &&).
+ */
+enum class TypeModifierSpacing
+{
+    Keep,   // leave the source text as is
+    Left,   // int& x  - the modifier is attached to the type
+    Middle, // int & x - spaced on both sides
+    Right,  // int &x   - the modifier is attached to the name
+};
+
+/**
+ * @brief Pointer/reference modifier spacing per semantic location.
+ */
+struct TypeModifierSpacingSettings
+{
+    TypeModifierSpacing variables   = TypeModifierSpacing::Keep; // variable and field declarations
+    TypeModifierSpacing parameters  = TypeModifierSpacing::Keep; // function, lambda, template parameters
+    TypeModifierSpacing return_type = TypeModifierSpacing::Keep; // function and method return types
+
+    /**
+     * @brief Whether at least one location has a formatting style.
+     * @return True when the spacing pass should run.
+     */
+    [[nodiscard]]
+    bool has_value() const noexcept
+    {
+        return variables != TypeModifierSpacing::Keep
+            || parameters != TypeModifierSpacing::Keep
+            || return_type != TypeModifierSpacing::Keep;
+    }
+
+    bool operator == (const TypeModifierSpacingSettings&) const = default;
+};
+
+/**
  * @brief Formatting settings.
  * Immutable object: settings are created by factories and then only read.
  */
@@ -77,6 +112,7 @@ public:
         , std::optional<bool> inside_angle_brackets = std::nullopt
         , std::optional<bool> inside_empty_angle_brackets = std::nullopt
         , std::optional<bool> before_angle_brackets = std::nullopt
+        , TypeModifierSpacingSettings type_modifiers = {}
         , NamespaceStyle namespace_style = NamespaceStyle::Keep
         , FinalNewlineStyle final_newline = FinalNewlineStyle::Keep
     );
@@ -169,6 +205,13 @@ public:
     std::optional<bool> before_angle_brackets() const noexcept { return m_before_angle_brackets; }
 
     /**
+     * @brief Pointer/reference modifier spacing per semantic location.
+     * @return Modifier spacing for variables, parameters and return types.
+     */
+    [[nodiscard]]
+    TypeModifierSpacingSettings type_modifiers() const noexcept { return m_type_modifiers; }
+
+    /**
      * @brief Indentation behavior inside namespace blocks.
      * @return Namespace indentation style.
      */
@@ -201,6 +244,7 @@ private:
     std::optional<bool> m_inside_angle_brackets;
     std::optional<bool> m_inside_empty_angle_brackets;
     std::optional<bool> m_before_angle_brackets;
+    TypeModifierSpacingSettings m_type_modifiers;
     NamespaceStyle m_namespace_style = NamespaceStyle::Keep;
     FinalNewlineStyle m_final_newline = FinalNewlineStyle::Keep;
 };

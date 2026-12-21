@@ -29,6 +29,7 @@ add_executable(RootFormatterTests
     src/Formatter/Spacing/SpacingParenthesesTests.cpp
     src/Formatter/Spacing/SpacingBracesTests.cpp
     src/Formatter/Spacing/SpacingAngleBracketsTests.cpp
+    src/Formatter/Spacing/SpacingTypeModifiersTests.cpp
     src/Formatter/Spacing/SpacingPreservationTests.cpp
     src/Formatter/Spacing/SpacingRobustnessTests.cpp
 

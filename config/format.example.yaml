@@ -20,3 +20,7 @@ Spacing:
   InsideAngleBrackets: true       # true | false | absent (keep)
   InsideEmptyAngleBrackets: false # true | false | absent (keep)
   BeforeAngleBrackets: true       # true | false | absent (keep)
+  TypeModifiers:                  # Keep | Left | Middle | Right - per location
+    Variables: Keep               #   int& x | int & x | int &x
+    Parameters: Keep
+    ReturnType: Keep

@@ -120,6 +120,10 @@ Spacing:
   InsideAngleBrackets: false
   InsideEmptyAngleBrackets: true
   BeforeAngleBrackets: true
+  TypeModifiers:
+    Variables: Left
+    Parameters: Middle
+    ReturnType: Right
 )"
             , make
               ({
@@ -138,6 +142,12 @@ Spacing:
                   , .inside_angle_brackets = false
                   , .inside_empty_angle_brackets = true
                   , .before_angle_brackets = true
+                  , .type_modifiers =
+                    {
+                          .variables = TypeModifierSpacing::Left
+                        , .parameters = TypeModifierSpacing::Middle
+                        , .return_type = TypeModifierSpacing::Right
+                    }
                   , .final_newline = FinalNewlineStyle::Remove
               })
         },
@@ -196,6 +206,29 @@ Spacing:
   BeforeAngleBrackets: false
 )"
             , make({.before_angle_brackets = false})
+        },
+        ValidSettingsCase{
+              "TypeModifiersStyles"
+            , R"(Spacing:
+  TypeModifiers:
+    Variables: Left
+    Parameters: Middle
+    ReturnType: Right
+)"
+            , make({.type_modifiers =
+              {
+                    .variables = TypeModifierSpacing::Left
+                  , .parameters = TypeModifierSpacing::Middle
+                  , .return_type = TypeModifierSpacing::Right
+              }})
+        },
+        ValidSettingsCase{
+              "TypeModifiersKeep"
+            , R"(Spacing:
+  TypeModifiers:
+    Variables: Keep
+)"
+            , make({.type_modifiers = {.variables = TypeModifierSpacing::Keep}})
         },
         ValidSettingsCase{
               "MaxIndentSizeAccepted"
@@ -415,6 +448,19 @@ inline std::vector<InvalidSettingsCase> invalid_settings_cases()
               "NonBoolSpacingValue"
             , R"(Spacing:
   AroundOperators: Banana
+)"
+        },
+        InvalidSettingsCase{
+              "NonMappingTypeModifiersSection"
+            , R"(Spacing:
+  TypeModifiers: 4
+)"
+        },
+        InvalidSettingsCase{
+              "UnknownTypeModifierStyle"
+            , R"(Spacing:
+  TypeModifiers:
+    Variables: Bananas
 )"
         },
         InvalidSettingsCase{

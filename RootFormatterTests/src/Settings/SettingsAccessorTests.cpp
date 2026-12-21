@@ -106,3 +106,39 @@ TEST(SettingsSpacingTest, UnknownKeyIsIgnored)
   Banana: 1
 )"));
 }
+
+TEST(SettingsTypeModifiersTest, DefaultsAreKeep)
+{
+    const Settings settings{};
+
+    EXPECT_EQ(settings.type_modifiers().variables, TypeModifierSpacing::Keep);
+    EXPECT_EQ(settings.type_modifiers().parameters, TypeModifierSpacing::Keep);
+    EXPECT_EQ(settings.type_modifiers().return_type, TypeModifierSpacing::Keep);
+
+    const Settings parsed = Settings::FromString("");
+    EXPECT_EQ(parsed.type_modifiers().variables, TypeModifierSpacing::Keep);
+    EXPECT_EQ(parsed.type_modifiers().parameters, TypeModifierSpacing::Keep);
+    EXPECT_EQ(parsed.type_modifiers().return_type, TypeModifierSpacing::Keep);
+}
+
+TEST(SettingsTypeModifiersTest, ParsesStyles)
+{
+    const Settings settings = Settings::FromString(R"(Spacing:
+  TypeModifiers:
+    Variables: Left
+    Parameters: Middle
+    ReturnType: Right
+)");
+
+    EXPECT_EQ(settings.type_modifiers().variables, TypeModifierSpacing::Left);
+    EXPECT_EQ(settings.type_modifiers().parameters, TypeModifierSpacing::Middle);
+    EXPECT_EQ(settings.type_modifiers().return_type, TypeModifierSpacing::Right);
+}
+
+TEST(SettingsTypeModifiersTest, UnknownKeyIsIgnored)
+{
+    EXPECT_NO_THROW((void)Settings::FromString(R"(Spacing:
+  TypeModifiers:
+    Banana: Left
+)"));
+}

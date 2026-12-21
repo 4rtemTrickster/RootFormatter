@@ -47,6 +47,10 @@ Spacing:
   InsideAngleBrackets: true  # true | false | omitted (keep)
   InsideEmptyAngleBrackets: false  # true | false | omitted (keep)
   BeforeAngleBrackets: true  # true | false | omitted (keep)
+  TypeModifiers:             # Keep | Left | Middle | Right - per location
+    Variables: Keep          #   int& x | int & x | int &x
+    Parameters: Keep
+    ReturnType: Keep
 ```
 
 `Indent.Size` sets the number of characters per indentation level: `2` means
@@ -125,6 +129,25 @@ action (collapse spaces).
 | `InsideAngleBrackets` | `< a >` in template lists (`vector< int >`, `template< typename T >`); not forced next to `,` | `<a>` | leave as is |
 | `InsideEmptyAngleBrackets` | `template< >` | `template<>` | leave as is |
 | `BeforeAngleBrackets` | `vector <int>`, `template <typename T>` (one space before `<` of a template list) | `vector<int>`, `template<typename T>` | leave as is |
+
+`TypeModifiers` formats the space around pointer/reference modifiers (`*`,
+`&`, `&&`) in declarators. Each location is configured separately and takes
+one of four values: `Keep` (default), `Left` (`int& x`), `Middle`
+(`int & x`) or `Right` (`int &x`):
+
+| Location | What it covers |
+|----------|----------------|
+| `Variables` | variable and field declarations (`int& r = x;`, `struct S { int* p; };`), range-for bindings, function pointer variables |
+| `Parameters` | function, lambda and template parameters (`void f(int& x)`) |
+| `ReturnType` | function and method return types, including trailing return types (`int& f();`, `auto g() -> int&;`) |
+
+In a chain of modifiers the modifiers stay together (`int*& p`): the style
+applies to the outer edges - `Left` gives `int*& p`, `Middle` `int *& p`,
+`Right` `int *&p`. A qualifier is treated as a regular neighbour:
+`int* const p` (`Left`), `int * const p` (`Middle`), `int *const p` (`Right`).
+Casts (`(int&)x`), `sizeof`, type aliases (`using R = int&;`,
+`typedef int* ip;`) and pointer-to-member declarators (`int A::* p`) are left
+as is.
 
 Only horizontal whitespace between tokens on the same line is changed: line
 breaks are neither inserted nor removed. The contents of string literals

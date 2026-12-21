@@ -37,6 +37,10 @@ constexpr std::string_view INSIDE_EMPTY_BRACES_KEY = "InsideEmptyBraces";
 constexpr std::string_view INSIDE_ANGLES_KEY       = "InsideAngleBrackets";
 constexpr std::string_view INSIDE_EMPTY_ANGLES_KEY = "InsideEmptyAngleBrackets";
 constexpr std::string_view BEFORE_ANGLES_KEY       = "BeforeAngleBrackets";
+constexpr std::string_view TYPE_MODIFIERS_KEY      = "TypeModifiers";
+constexpr std::string_view VARIABLES_KEY           = "Variables";
+constexpr std::string_view PARAMETERS_KEY          = "Parameters";
+constexpr std::string_view RETURN_TYPE_KEY         = "ReturnType";
 
 // Old name of SIZE_KEY: supported only to report an explicit migration error.
 constexpr std::string_view RENAMED_WIDTH_KEY = "Width";
@@ -60,6 +64,10 @@ constexpr std::string_view CRLF_STYLE = "Crlf";
 
 constexpr std::string_view ADD_STYLE    = "Add";
 constexpr std::string_view REMOVE_STYLE = "Remove";
+
+constexpr std::string_view LEFT_STYLE   = "Left";
+constexpr std::string_view MIDDLE_STYLE = "Middle";
+constexpr std::string_view RIGHT_STYLE  = "Right";
 
 BraceStyle parse_brace_style(const std::string& value, const std::string_view style_name)
 {
@@ -144,6 +152,31 @@ FinalNewlineStyle parse_final_newline_style(const std::string& value)
     }
 
     throw std::runtime_error("Unknown final newline style: " + value);
+}
+
+TypeModifierSpacing parse_type_modifier_spacing(const std::string& value, const std::string_view key_name)
+{
+    if (std::string_view(value) == KEEP_STYLE)
+    {
+        return TypeModifierSpacing::Keep;
+    }
+
+    if (std::string_view(value) == LEFT_STYLE)
+    {
+        return TypeModifierSpacing::Left;
+    }
+
+    if (std::string_view(value) == MIDDLE_STYLE)
+    {
+        return TypeModifierSpacing::Middle;
+    }
+
+    if (std::string_view(value) == RIGHT_STYLE)
+    {
+        return TypeModifierSpacing::Right;
+    }
+
+    throw std::runtime_error("Unknown TypeModifiers." + std::string(key_name) + " style: " + value);
 }
 
 // Spacing key value: absence or explicit null mean keep (nullopt).
@@ -247,6 +280,7 @@ Settings::Settings
     , std::optional<bool> inside_angle_brackets
     , std::optional<bool> inside_empty_angle_brackets
     , std::optional<bool> before_angle_brackets
+    , TypeModifierSpacingSettings type_modifiers
     , NamespaceStyle namespace_style
     , FinalNewlineStyle final_newline
 )
@@ -265,6 +299,7 @@ Settings::Settings
     , m_inside_angle_brackets(inside_angle_brackets)
     , m_inside_empty_angle_brackets(inside_empty_angle_brackets)
     , m_before_angle_brackets(before_angle_brackets)
+    , m_type_modifiers(type_modifiers)
     , m_namespace_style(namespace_style)
     , m_final_newline(final_newline)
 {
@@ -309,6 +344,7 @@ try
     std::optional<bool> inside_angle_brackets;
     std::optional<bool> inside_empty_angle_brackets;
     std::optional<bool> before_angle_brackets;
+    TypeModifierSpacingSettings type_modifiers;
     NamespaceStyle namespace_style     = NamespaceStyle::Keep;
     FinalNewlineStyle final_newline    = FinalNewlineStyle::Keep;
 
@@ -330,6 +366,36 @@ try
         inside_empty_angle_brackets = parse_optional_bool(spacing[std::string(INSIDE_EMPTY_ANGLES_KEY)], INSIDE_EMPTY_ANGLES_KEY);
         before_angle_brackets       = parse_optional_bool(spacing[std::string(BEFORE_ANGLES_KEY)], BEFORE_ANGLES_KEY);
 
+        if (const YAML::Node type_modifiers_node = spacing[std::string(TYPE_MODIFIERS_KEY)])
+        {
+            if (!type_modifiers_node.IsMap())
+            {
+                throw std::runtime_error("'spacing.typemodifiers' must be a YAML mapping");
+            }
+
+            if (const YAML::Node node = type_modifiers_node[std::string(VARIABLES_KEY)])
+            {
+                type_modifiers.variables = parse_type_modifier_spacing(node.as<std::string>(), VARIABLES_KEY);
+            }
+
+            if (const YAML::Node node = type_modifiers_node[std::string(PARAMETERS_KEY)])
+            {
+                type_modifiers.parameters = parse_type_modifier_spacing(node.as<std::string>(), PARAMETERS_KEY);
+            }
+
+            if (const YAML::Node node = type_modifiers_node[std::string(RETURN_TYPE_KEY)])
+            {
+                type_modifiers.return_type = parse_type_modifier_spacing(node.as<std::string>(), RETURN_TYPE_KEY);
+            }
+
+            warn_unknown_keys
+            (
+                  type_modifiers_node
+                , std::string(SPACING_SECTION) + "." + std::string(TYPE_MODIFIERS_KEY)
+                , {VARIABLES_KEY, PARAMETERS_KEY, RETURN_TYPE_KEY}
+            );
+        }
+
         warn_unknown_keys
         (
               spacing
@@ -345,6 +411,7 @@ try
                 , INSIDE_ANGLES_KEY
                 , INSIDE_EMPTY_ANGLES_KEY
                 , BEFORE_ANGLES_KEY
+                , TYPE_MODIFIERS_KEY
               }
         );
     }
@@ -492,6 +559,7 @@ try
         , inside_angle_brackets
         , inside_empty_angle_brackets
         , before_angle_brackets
+        , type_modifiers
         , namespace_style
         , final_newline
     );

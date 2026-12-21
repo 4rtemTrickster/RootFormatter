@@ -47,6 +47,10 @@ Spacing:
   InsideAngleBrackets: true  # true | false | отсутствует (keep)
   InsideEmptyAngleBrackets: false  # true | false | отсутствует (keep)
   BeforeAngleBrackets: true  # true | false | отсутствует (keep)
+  TypeModifiers:             # Keep | Left | Middle | Right — по месту применения
+    Variables: Keep          #   int& x | int & x | int &x
+    Parameters: Keep
+    ReturnType: Keep
 ```
 
 `Indent.Size` задаёт число символов на один уровень отступа: `2` — это два
@@ -124,6 +128,25 @@ Spacing:
 | `InsideAngleBrackets` | `< a >` в списках шаблонов (`vector< int >`, `template< typename T >`); рядом с `,` пробел не форсируется | `<a>` | не трогать |
 | `InsideEmptyAngleBrackets` | `template< >` | `template<>` | не трогать |
 | `BeforeAngleBrackets` | `vector <int>`, `template <typename T>` (один пробел перед `<` в списке шаблона) | `vector<int>`, `template<typename T>` | не трогать |
+
+`TypeModifiers` форматирует пробелы вокруг модификаторов указателя/ссылки
+(`*`, `&`, `&&`) в деклараторах. Каждое место настраивается отдельно и
+принимает одно из четырёх значений: `Keep` (по умолчанию), `Left`
+(`int& x`), `Middle` (`int & x`) или `Right` (`int &x`):
+
+| Место | Что покрывает |
+|-------|---------------|
+| `Variables` | объявления переменных и полей (`int& r = x;`, `struct S { int* p; };`), привязки range-for, переменные-указатели на функции |
+| `Parameters` | параметры функций, лямбд и шаблонов (`void f(int& x)`) |
+| `ReturnType` | тип возврата функций и методов, включая trailing return (`int& f();`, `auto g() -> int&;`) |
+
+В цепочке модификаторов сами модификаторы слитны (`int*& p`): стиль
+применяется к внешним краям — `Left` даёт `int*& p`, `Middle` `int *& p`,
+`Right` `int *&p`. Квалификатор считается обычным соседним токеном:
+`int* const p` (`Left`), `int * const p` (`Middle`), `int *const p`
+(`Right`). Касты (`(int&)x`), `sizeof`, псевдонимы типов
+(`using R = int&;`, `typedef int* ip;`) и указатели на член
+(`int A::* p`) не трогаются.
 
 Меняются только горизонтальные пробелы между токенами на одной строке:
 переводы строк не вставляются и не удаляются. Содержимое строковых
