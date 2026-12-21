@@ -19,12 +19,38 @@ add_library(RootFormatterLib STATIC
 
     src/Formatter/Formatter.h
     src/Formatter/Formatter.cpp
-    src/Formatter/BraceLayout.h
-    src/Formatter/BraceLayout.cpp
+    src/Formatter/Indent/IndentSpans.h
+    src/Formatter/Indent/IndentSpans.cpp
+    src/Formatter/Indent/LineIndent.h
+    src/Formatter/Indent/LineIndent.cpp
+    src/Formatter/Indent/InsertedLines.h
+    src/Formatter/Indent/InsertedLines.cpp
+    src/Formatter/Braces/BraceLayout.h
+    src/Formatter/Braces/BraceLayout.cpp
+    src/Formatter/Braces/BraceText.h
+    src/Formatter/Braces/BraceText.cpp
+    src/Formatter/Braces/OpenBraceEdits.h
+    src/Formatter/Braces/OpenBraceEdits.cpp
+    src/Formatter/Braces/BracePairs.h
+    src/Formatter/Braces/BracePairs.cpp
     src/Formatter/TextEdits.h
     src/Formatter/TextEdits.cpp
-    src/Formatter/Spacing.h
-    src/Formatter/Spacing.cpp
+    src/Formatter/Spacing/Spacing.h
+    src/Formatter/Spacing/Spacing.cpp
+    src/Formatter/Spacing/SpacingCommon.h
+    src/Formatter/Spacing/SpacingCommon.cpp
+    src/Formatter/Spacing/SkipSpans.h
+    src/Formatter/Spacing/SkipSpans.cpp
+    src/Formatter/Spacing/CommaSpacing.h
+    src/Formatter/Spacing/CommaSpacing.cpp
+    src/Formatter/Spacing/OperatorSpacing.h
+    src/Formatter/Spacing/OperatorSpacing.cpp
+    src/Formatter/Spacing/KeywordParenSpacing.h
+    src/Formatter/Spacing/KeywordParenSpacing.cpp
+    src/Formatter/Spacing/BracketSpacing.h
+    src/Formatter/Spacing/BracketSpacing.cpp
+    src/Formatter/Spacing/TypeModifierSpacing.h
+    src/Formatter/Spacing/TypeModifierSpacing.cpp
     src/Formatter/IndentDetection.h
     src/Formatter/IndentDetection.cpp
     src/Formatter/LineEndings.h
@@ -34,6 +60,9 @@ add_library(RootFormatterLib STATIC
 
     src/Settings/Settings.h
     src/Settings/Settings.cpp
+    src/Settings/SettingsParsing.cpp
+    src/Settings/SettingsValueParsing.h
+    src/Settings/SettingsValueParsing.cpp
 
     src/Cli/CommandLine.h
     src/Cli/CommandLine.cpp

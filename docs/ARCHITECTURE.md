@@ -37,8 +37,8 @@ RootFormatter/
 │       ├── Cli/              # command-line argument parsing (CommandLine)
 │       ├── FileReader/       # file reading (FileReader)
 │       ├── FileWriter/       # file writing (FileWriter)
-│       ├── Formatter/        # formatting core (Formatter, BraceLayout, Spacing,
-│       │                     IndentDetection, LineEndings, EndOfFile, TextEdits)
+│       ├── Formatter/        # formatting core: entry points and pipeline
+│       │                     # subfolders: Braces/, Indent/, Spacing/
 │       ├── Logger/           # spdlog logging (Logger, LOG_* macros)
 │       ├── Settings/         # YAML settings (Settings)
 │       ├── Tools/            # utilities (Tools::print_exceptions)
@@ -59,7 +59,7 @@ RootFormatter/
 │       │                     # keyword parens, parentheses, preservation, robustness)
 │       ├── CliTests.cpp
 │       ├── FileReaderTests.cpp
-│       ├── Settings/         # YAML settings tests (parse, file, accessors) and shared case tables
+│       ├── Settings/         # YAML settings tests (parse, file, accessors) and shared case tables (valid/invalid)
 │       ├── SpanSetTests.cpp
 │       ├── TextEditsTests.cpp
 │       └── TestEnvironment.cpp
