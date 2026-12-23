@@ -30,7 +30,7 @@ This file holds only what is needed in every session. Details live in separate d
 
 ### Prerequisites
 
-- **CMake 3.13+**
+- **CMake 3.14+**
 - **Ninja** (default generator, pinned in CMakeCache)
 - **MSVC 14.29** (Visual Studio 2019 Enterprise, x64)
 - **vcpkg** - already wired in as a git submodule in `Vendor/vcpkg/` (`vcpkg integrate install` is **not** required)

@@ -1,6 +1,5 @@
 #include "BracePairs.h"
 
-#include <cctype>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -12,6 +11,7 @@
 
 #include "BraceText.h"
 #include "Formatter/TextEdits.h"
+#include "TS/NodeTypes.h"
 #include "TS/NodeUtils.h"
 #include "TS/SpanSet.h"
 
@@ -20,12 +20,6 @@ namespace BraceDetail
 
 namespace
 {
-
-// tree-sitter node types whose braces are part of the node.
-constexpr const char* COMPOUND_STATEMENT     = "compound_statement";
-constexpr const char* FIELD_DECLARATION_LIST = "field_declaration_list";
-constexpr const char* DECLARATION_LIST       = "declaration_list";
-constexpr const char* ENUMERATOR_LIST        = "enumerator_list";
 
 constexpr const char* DO_STATEMENT    = "do_statement";
 constexpr const char* WHILE_STATEMENT = "while_statement";
@@ -38,14 +32,6 @@ constexpr const char* CLOSE_BRACE = "}";
 constexpr const char* ELSE_KEYWORD  = "else";
 constexpr const char* CATCH_KEYWORD = "catch";
 constexpr const char* WHILE_KEYWORD = "while";
-
-bool is_block_node(const std::string_view type)
-{
-    return type == COMPOUND_STATEMENT
-        || type == FIELD_DECLARATION_LIST
-        || type == DECLARATION_LIST
-        || type == ENUMERATOR_LIST;
-}
 
 // The while belongs to do-while, not to a plain while loop.
 bool is_do_while_keyword(const TSNode root, const uint32_t position)
@@ -68,12 +54,6 @@ bool is_do_while_keyword(const TSNode root, const uint32_t position)
     return false;
 }
 
-bool is_identifier_char(const char ch)
-{
-    const unsigned char value = static_cast<unsigned char>(ch);
-    return std::isalnum(value) != 0 || value == '_';
-}
-
 bool starts_with_keyword(const std::string& source, const std::size_t position, const std::string_view keyword)
 {
     if (position + keyword.size() > source.size())
@@ -87,7 +67,7 @@ bool starts_with_keyword(const std::string& source, const std::size_t position, 
     }
 
     const std::size_t after = position + keyword.size();
-    return after == source.size() || !is_identifier_char(source[after]);
+    return after == source.size() || !TS::is_identifier_char(source[after]);
 }
 
 }  // namespace
@@ -106,7 +86,7 @@ void collect_brace_pairs(const TSNode root, std::vector<BracePair>& pairs)
             continue;
         }
 
-        if (is_block_node(ts_node_type(node)))
+        if (TS::is_block_node(ts_node_type(node)))
         {
             std::optional<std::size_t> open;
             std::optional<std::size_t> close;

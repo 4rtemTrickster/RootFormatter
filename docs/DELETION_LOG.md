@@ -1,5 +1,32 @@
 # Code Deletion Log
 
+## [2026-12-23] Refine pass: settings copy, shared node types, linear lookups
+
+### Moved / Restructured
+- `RootFormatterLib/src/Formatter/Formatter.cpp` - the free `with_indent()` that re-listed every Settings field -> `Settings::with_indent()` member (copy + two fields); a new setting can no longer be dropped silently.
+- `RootFormatterLib/src/TS/NodeTypes.h` (new) - shared block-node, atomic-token and identifier-char classification; `IndentSpans`, `SpacingCommon`, `CommaSpacing` and `BracePairs` use it instead of their local copies.
+- `TS/SpanSet.h` - `find_covering` keeps a running maximum of span ends, so the backward walk stops at the first span that can still cover.
+- `Indent/LineIndent.cpp` - `count_continuation` uses `block_spans.find_covering` instead of scanning every block span.
+
+### Behavior Fixes (each covered by a new regression test)
+- `Spacing/SpacingCommon.cpp` - `add_gap_edit` extends the gap over the whole whitespace run: a braced default argument (`S s = {}`) no longer gains one space per run.
+- `Braces/OpenBraceEdits.cpp` - `previous_line` skips blank lines, so Attach joins a brace separated from its header by an empty line.
+- `Formatter/IndentDetection.*` - lines inside multiline tokens are excluded from the indent vote: embedded code samples in raw strings no longer skew the size.
+- `FileWriter/FileWriter.cpp` - writes to `<path>.tmp` and renames it into place; a failed write no longer truncates the target.
+- `Formatter/Formatter.cpp` - whitespace-only input goes through the line pass instead of returning an empty string: spaces are trimmed, the line count is kept and `LineEndings`/`FinalNewline` apply.
+
+### Build
+- `CMakeLists.txt` - CMake 3.14 minimum (`FetchContent_MakeAvailable`), `include(CTest)`, tests only with `BUILD_TESTING`, GTest lookup next to the tests.
+- `vcpkg.json` - the Boost meta-package replaced by `boost-algorithm`, `boost-program-options`, `boost-range`.
+
+### Impact
+- Files deleted: 0
+- Dependencies removed: 1 meta-package (Boost -> the three Boost libraries actually used)
+- Tests: 611 -> 625 unit tests, 18 integration tests; all pass on a clean build
+
+### Rollback
+- `git revert` of the commit that introduced the change.
+
 ## [2026-12-19] Spacing test suite split
 
 ### Moved / Restructured

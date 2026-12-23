@@ -88,8 +88,10 @@ The line pass always terminates the last line, so with `Keep` a missing final
 newline is still added - use `Remove` to strip it. The final line break is
 never touched when it belongs to an unterminated token (a raw string or a
 comment at the end of the file): the content of the literal would change
-otherwise. An empty file stays empty. With `Remove`, a trailing
-line-continuation backslash is no longer a splice.
+otherwise. An empty file stays empty. A whitespace-only file is not empty:
+its lines are kept (the spaces are trimmed) and the line ending settings
+apply. With `Remove`, a trailing line-continuation backslash is no longer
+a splice.
 
 ## Spacing
 

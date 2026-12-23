@@ -35,6 +35,7 @@ add_executable(RootFormatterTests
 
     src/TestEnvironment.cpp
     src/FileReaderTests.cpp
+    src/FileWriterTests.cpp
 
     src/Settings/SettingsParseTests.cpp
     src/Settings/SettingsFileTests.cpp
@@ -42,6 +43,7 @@ add_executable(RootFormatterTests
 
     src/SpanSetTests.cpp
     src/TextEditsTests.cpp
+    src/IndentDetectionTests.cpp
     src/CliTests.cpp
 )
 

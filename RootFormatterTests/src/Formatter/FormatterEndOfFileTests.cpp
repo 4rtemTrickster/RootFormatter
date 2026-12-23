@@ -143,6 +143,14 @@ INSTANTIATE_TEST_SUITE_P(FinalNewline, FormatterEndOfFileTest, ::testing::Values
     },
     FormatSettingsCase
     {
+        // A whitespace-only file is not empty: Add still ends it with one break.
+          test_case_name("AddOnWhitespaceOnlyFile")
+        , make({.line_ending = LineEndingStyle::Crlf, .final_newline = FinalNewlineStyle::Add})
+        , "\n"
+        , "\r\n"
+    },
+    FormatSettingsCase
+    {
           test_case_name("RemoveStripsFinalNewline")
         , make({.final_newline = FinalNewlineStyle::Remove})
         , "int x = 1;\n"

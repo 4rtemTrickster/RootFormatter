@@ -7,6 +7,24 @@
 
 #include "FileReader/FileReader.h"
 
+namespace
+{
+
+void validate_indent_size(const std::size_t size)
+{
+    if (0 == size)
+    {
+        throw std::invalid_argument("Indent size must be positive");
+    }
+
+    if (size > Settings::MAX_INDENT_SIZE)
+    {
+        throw std::invalid_argument("Indent size is too large (max " + std::to_string(Settings::MAX_INDENT_SIZE) + ")");
+    }
+}
+
+}  // namespace
+
 Settings::Settings
 (
       IndentStyle indent_style
@@ -47,15 +65,17 @@ Settings::Settings
     , m_namespace_style(namespace_style)
     , m_final_newline(final_newline)
 {
-    if (0 == m_indent_size)
-    {
-        throw std::invalid_argument("Indent size must be positive");
-    }
+    validate_indent_size(m_indent_size);
+}
 
-    if (m_indent_size > MAX_INDENT_SIZE)
-    {
-        throw std::invalid_argument("Indent size is too large (max " + std::to_string(MAX_INDENT_SIZE) + ")");
-    }
+Settings Settings::with_indent(const IndentStyle style, const std::size_t size) const
+{
+    validate_indent_size(size);
+
+    Settings copy = *this;
+    copy.m_indent_style = style;
+    copy.m_indent_size = size;
+    return copy;
 }
 
 Settings Settings::FromFile(const std::filesystem::path& path)

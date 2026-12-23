@@ -9,6 +9,7 @@
 
 #include "tree_sitter/api.h"
 
+#include "TS/NodeTypes.h"
 #include "TS/NodeUtils.h"
 
 namespace SpacingDetail
@@ -22,15 +23,6 @@ bool is_closing_token(const std::string_view type)
     return type == ")" || type == "]" || type == "}";
 }
 
-bool is_block_node(const std::string_view type)
-{
-    return type == "compound_statement"
-        || type == "field_declaration_list"
-        || type == "declaration_list"
-        || type == "enumerator_list"
-        ;
-}
-
 // A semicolon belongs to the for header, not to a nested construct
 // (e.g. a lambda body in the header): walk up from the token to for_statement.
 bool is_header_separator(const TSNode for_node, const uint32_t position)
@@ -42,7 +34,7 @@ bool is_header_separator(const TSNode for_node, const uint32_t position)
             return true;
         }
 
-        if (is_block_node(ts_node_type(node)))
+        if (TS::is_block_node(ts_node_type(node)))
         {
             return false;
         }

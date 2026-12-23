@@ -33,4 +33,11 @@ void collect_spans
     , TS::SpanSet& access_specifier_spans
 );
 
+/**
+ * @brief Collects spans of tokens whose content must not change (comments, literals).
+ * @param root Root of the parse tree.
+ * @param atomic_token_spans Output span set; the caller finalizes it.
+ */
+void collect_atomic_token_spans(TSNode root, TS::SpanSet& atomic_token_spans);
+
 }  // namespace IndentDetail

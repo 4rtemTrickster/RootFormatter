@@ -2,10 +2,10 @@
 
 #include <algorithm>
 #include <boost/algorithm/cxx11/all_of.hpp>
-#include <boost/algorithm/cxx11/any_of.hpp>
 #include <boost/range/algorithm/binary_search.hpp>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -52,11 +52,10 @@ int count_continuation
             continue;
         }
 
-        const bool superseded_by_block = boost::algorithm::any_of(block_spans.spans(),
-        [&span, position](const ByteSpan& block)
-        {
-            return span.start < block.start && block.start < position && position < block.end;
-        });
+        // The innermost covering block has the largest start: a block starting
+        // after the continuation span supersedes it.
+        const std::optional<ByteSpan> innermost_block = block_spans.find_covering(position);
+        const bool superseded_by_block = innermost_block && span.start < innermost_block->start;
 
         if (!superseded_by_block)
         {

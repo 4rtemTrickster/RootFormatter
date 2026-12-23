@@ -37,6 +37,20 @@ return 0;
 )"
     },
     FormatSettingsCase{
+        test_case_name("AttachAcrossBlankLine"),
+        make({.brace_style = BraceStyle::Attach}),
+        R"(void f()
+
+{
+int x;
+}
+)",
+        R"(void f() {
+    int x;
+}
+)"
+    },
+    FormatSettingsCase{
         test_case_name("AttachIfElse"),
         make({.brace_style = BraceStyle::Attach}),
         R"(void f()

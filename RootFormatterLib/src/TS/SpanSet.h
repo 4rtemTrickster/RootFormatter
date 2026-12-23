@@ -1,5 +1,7 @@
 #pragma once
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <iterator>
 #include <optional>
@@ -73,6 +75,18 @@ public:
         m_sorted_spans = m_spans;
         boost::range::sort(m_sorted_spans, [](const ByteSpan& lhs, const ByteSpan& rhs) { return lhs.start < rhs.start; });
 
+        // Running maximum of the ends: find_covering uses it to stop the
+        // backward walk early instead of scanning to the first span.
+        m_max_ends.clear();
+        m_max_ends.reserve(m_sorted_spans.size());
+
+        uint32_t max_end = 0;
+        for (const ByteSpan& span : m_sorted_spans)
+        {
+            max_end = std::max(max_end, span.end);
+            m_max_ends.push_back(max_end);
+        }
+
         m_finalized = true;
     }
 
@@ -107,14 +121,29 @@ public:
             return value < span.start;
         });
 
-        // Nested spans may hide the covering one behind a closer start.
-        while (it != m_sorted_spans.begin())
+        if (it == m_sorted_spans.begin())
         {
-            --it;
+            return std::nullopt;
+        }
 
-            if (position < it->end)
+        // Spans before the first one whose prefix maximum end passes position
+        // cannot cover it: the walk stops there instead of reaching the first
+        // span. For non-overlapping spans this makes the lookup O(log n).
+        const auto first_candidate_it = boost::range::lower_bound(m_max_ends, position,
+        [](const uint32_t max_end, const uint32_t value)
+        {
+            return max_end <= value;
+        });
+        const std::size_t first_candidate = static_cast<std::size_t>(std::distance(m_max_ends.begin(), first_candidate_it));
+
+        // Nested spans may hide the covering one behind a closer start.
+        for (std::size_t index = static_cast<std::size_t>(std::distance(m_sorted_spans.begin(), it)); index > first_candidate; --index)
+        {
+            const ByteSpan& span = m_sorted_spans[index - 1];
+
+            if (position < span.end)
             {
-                return *it;
+                return span;
             }
         }
 
@@ -205,6 +234,7 @@ private:
     std::vector<ByteSpan> m_sorted_spans;
     std::vector<uint32_t> m_starts;
     std::vector<uint32_t> m_ends;
+    std::vector<uint32_t> m_max_ends;
     bool m_finalized = false;
 };
 

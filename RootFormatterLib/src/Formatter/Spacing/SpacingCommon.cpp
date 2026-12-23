@@ -10,6 +10,8 @@
 
 #include "tree_sitter/api.h"
 
+#include "TS/NodeTypes.h"
+
 namespace SpacingDetail
 {
 
@@ -44,7 +46,7 @@ bool is_editable_gap(const std::string& source, const std::size_t begin, const s
 // Character pairs that form a different token when joined.
 bool would_merge_tokens(const char left, const char right)
 {
-    if (is_identifier_char(left) && is_identifier_char(right))
+    if (TS::is_identifier_char(left) && TS::is_identifier_char(right))
     {
         return true;
     }
@@ -90,14 +92,9 @@ bool is_preproc_container(const std::string_view type)
 
 bool is_atomic_token(const std::string_view type)
 {
-    return type == COMMENT
-        || type == STRING_LITERAL
-        || type == RAW_STRING_LITERAL
-        || type == CHAR_LITERAL
-        || type == STRING_CONTENT
-        || type == RAW_STRING_CONTENT
-        || type == SYSTEM_LIB_STRING
-        ;
+    // system_lib_string (<vector> of #include) is spacing-only: the indent
+    // pass never sees it outside a preprocessor line.
+    return TS::is_atomic_token(type) || type == SYSTEM_LIB_STRING;
 }
 
 bool is_gap_space(const char ch)
@@ -105,23 +102,26 @@ bool is_gap_space(const char ch)
     return ch == ' ' || ch == '\t';
 }
 
-bool is_identifier_char(const char ch)
-{
-    const unsigned char value = static_cast<unsigned char>(ch);
-    return std::isalnum(value) != 0 || value == '_';
-}
-
 void add_gap_edit
 (
       const std::string& source
     , const std::size_t begin
-    , const std::size_t end
+    , std::size_t end
     , const bool want_space
     , const SpanSet& skip_spans
     , std::vector<Edit>& edits
     , const bool merge_template_closers
 )
 {
+    // A node can start inside the leading whitespace of the next token (a
+    // missing child gets the position before the trivia): the gap must cover
+    // the whole whitespace run, otherwise an existing space is duplicated
+    // instead of normalized.
+    while (end < source.size() && is_gap_space(source[end]))
+    {
+        ++end;
+    }
+
     if (!is_editable_gap(source, begin, end, skip_spans))
     {
         return;
@@ -161,7 +161,7 @@ void add_prefix_gap_edit
         --begin;
     }
 
-    if (begin > 0 && is_identifier_char(source[begin - 1]))
+    if (begin > 0 && TS::is_identifier_char(source[begin - 1]))
     {
         add_gap_edit(source, begin, open_position, want_space, skip_spans, edits);
     }

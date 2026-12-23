@@ -42,7 +42,7 @@ RootFormatter/
 │       ├── Logger/           # spdlog logging (Logger, LOG_* macros)
 │       ├── Settings/         # YAML settings (Settings)
 │       ├── Tools/            # utilities (Tools::print_exceptions)
-│       └── TS/               # wrappers over the tree-sitter C API (Types, NodeUtils, SpanSet)
+│       └── TS/               # wrappers over the tree-sitter C API (Types, NodeTypes, NodeUtils, SpanSet)
 ├── RootFormatterTests/       # Google Test unit tests
 │   ├── CMakeLists.txt
 │   └── src/

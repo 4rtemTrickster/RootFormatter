@@ -64,6 +64,16 @@ y<<=2;
 )"
     },
     FormatSettingsCase{
+        // The default argument node starts inside the space before '{}'
+        // (a missing child), so the gap after '=' must be normalized, not extended.
+        test_case_name("OperatorsAroundBracedDefaultArgument"),
+        make({.around_operators = true}),
+        R"(void f(S s = {});
+)",
+        R"(void f(S s = {});
+)"
+    },
+    FormatSettingsCase{
         test_case_name("OperatorsAttachUnary"),
         make({.around_operators = true}),
         R"(int a=-x;

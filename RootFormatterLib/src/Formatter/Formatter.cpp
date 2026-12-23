@@ -32,8 +32,6 @@ namespace
 using TS::ByteSpan;
 using TS::SpanSet;
 
-constexpr const char* ALL_WHITESPACE = " \t\r\n";
-
 TS::TreePtr parse_source(TSParser* const parser, const std::string& source_code)
 {
     if (source_code.size() > static_cast<std::size_t>(std::numeric_limits<uint32_t>::max()))
@@ -55,32 +53,6 @@ TS::TreePtr parse_source(TSParser* const parser, const std::string& source_code)
     }
 
     return tree;
-}
-
-// Copy of the settings with the indent style and size replaced: other fields are kept.
-Settings with_indent(const Settings& settings, const IndentStyle style, const std::size_t size)
-{
-    return Settings
-    (
-          style
-        , size
-        , settings.brace_style()
-        , settings.single_line_brace_style()
-        , settings.line_ending()
-        , settings.around_operators()
-        , settings.after_comma()
-        , settings.before_keyword_parens()
-        , settings.inside_parentheses()
-        , settings.inside_empty_parentheses()
-        , settings.inside_braces()
-        , settings.inside_empty_braces()
-        , settings.inside_angle_brackets()
-        , settings.inside_empty_angle_brackets()
-        , settings.before_angle_brackets()
-        , settings.type_modifiers()
-        , settings.namespace_style()
-        , settings.final_newline()
-    );
 }
 
 std::string format_cpp
@@ -233,11 +205,6 @@ std::string format_cpp
 std::string Formatter::format(const std::string& source_code)
 try
 {
-    if (std::string::npos == source_code.find_first_not_of(ALL_WHITESPACE))
-    {
-        return "";
-    }
-
     if (source_code.size() > static_cast<std::size_t>(std::numeric_limits<uint32_t>::max()))
     {
         throw std::runtime_error("Source file is too large");
@@ -341,21 +308,26 @@ try
     std::optional<IndentDetection::DetectedIndent> detected_indent;
     if (detect_indent || lines_inserted)
     {
-        detected_indent = IndentDetection::Detect(source_code);
+        // Raw string and comment content is excluded from the vote: embedded
+        // code samples would otherwise skew the detected size.
+        const TS::TreePtr detection_tree = parse_source(m_parser.get(), source_code);
+        TS::SpanSet atomic_token_spans;
+        IndentDetail::collect_atomic_token_spans(ts_tree_root_node(detection_tree.get()), atomic_token_spans);
+        atomic_token_spans.finalize();
+        detected_indent = IndentDetection::Detect(source_code, atomic_token_spans);
     }
 
     if (detect_indent)
     {
-        effective_settings = with_indent
+        effective_settings = m_settings.with_indent
         (
-              m_settings
-            , detected_indent ? detected_indent->style : IndentStyle::Spaces
+              detected_indent ? detected_indent->style : IndentStyle::Spaces
             , detected_indent ? detected_indent->size : m_settings.indent_size()
         );
     }
 
     const Settings inserted_settings = detected_indent
-        ? with_indent(m_settings, detected_indent->style, detected_indent->size)
+        ? m_settings.with_indent(detected_indent->style, detected_indent->size)
         : effective_settings;
 
     const std::vector<std::size_t> inserted_line_starts = lines_inserted
