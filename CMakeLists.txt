@@ -37,6 +37,8 @@ if(CMAKE_PROJECT_NAME STREQUAL RootFormatter)
     find_package(yaml-cpp CONFIG REQUIRED)
 endif()
 
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/RuntimeDependencies.cmake")
+
 add_subdirectory(RootFormatterLib)
 add_subdirectory(RootFormatter)
 add_subdirectory(RootFormatterTests)

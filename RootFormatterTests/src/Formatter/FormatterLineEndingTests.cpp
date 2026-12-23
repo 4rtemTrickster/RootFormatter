@@ -1,0 +1,114 @@
+#include <gtest/gtest.h>
+
+#include <string>
+
+#include "FormatterTestSupport.h"
+#include "TestSettings.h"
+
+using TestSettings::make;
+
+class FormatterLineEndingTest : public FormatterParamTest<FormatSettingsCase> {};
+
+TEST_P(FormatterLineEndingTest, FormatsWithSettings)
+{
+    expect_formatting(GetParam().settings, GetParam().input, GetParam().expected);
+}
+
+INSTANTIATE_TEST_SUITE_P(LineEndings, FormatterLineEndingTest, ::testing::Values
+(
+    FormatSettingsCase{
+          test_case_name("DefaultKeepsCrlf")
+        , Settings{}
+        , "int main() {\r\nreturn 0;\r\n}\r\n"
+        , "int main() {\r\n    return 0;\r\n}\r\n"
+    },
+    FormatSettingsCase{
+          test_case_name("LfConvertsCrlfInput")
+        , make({.line_ending = LineEndingStyle::Lf})
+        , "int main() {\r\nreturn 0;\r\n}\r\n"
+        , "int main() {\n    return 0;\n}\n"
+    },
+    FormatSettingsCase{
+          test_case_name("CrlfConvertsLfInput")
+        , make({.line_ending = LineEndingStyle::Crlf})
+        , "int main() {\nreturn 0;\n}\n"
+        , "int main() {\r\n    return 0;\r\n}\r\n"
+    },
+    FormatSettingsCase{
+          test_case_name("LfConvertsMixedInput")
+        , make({.line_ending = LineEndingStyle::Lf})
+        , "int a;\r\nint b;\nint c;\r\n"
+        , "int a;\nint b;\nint c;\n"
+    },
+    FormatSettingsCase{
+          test_case_name("KeepPreservesMixedLineEndings")
+        , make()
+        , "int a;\r\nint b;\nint c;\r\n"
+        , "int a;\r\nint b;\nint c;\r\n"
+    },
+    FormatSettingsCase{
+          test_case_name("NormalizeUsesMostFrequent")
+        , make({.line_ending = LineEndingStyle::Normalize})
+        , "int a;\r\nint b;\r\nint c;\n"
+        , "int a;\r\nint b;\r\nint c;\r\n"
+    },
+    FormatSettingsCase{
+          test_case_name("NormalizeUsesMostFrequentLf")
+        , make({.line_ending = LineEndingStyle::Normalize})
+        , "int a;\nint b;\nint c;\r\n"
+        , "int a;\nint b;\nint c;\n"
+    },
+    FormatSettingsCase{
+          test_case_name("NormalizeTiePrefersLf")
+        , make({.line_ending = LineEndingStyle::Normalize})
+        , "int a;\r\nint b;\n"
+        , "int a;\nint b;\n"
+    },
+    FormatSettingsCase{
+          test_case_name("KeepWithAllmanKeepsCrlf")
+        , make({.brace_style = BraceStyle::Allman})
+        , "int main() {\r\nreturn 0;\r\n}\r\n"
+        , "int main()\r\n{\r\n    return 0;\r\n}\r\n"
+    },
+    FormatSettingsCase{
+          test_case_name("KeepWithAttachKeepsCrlf")
+        , make({.brace_style = BraceStyle::Attach})
+        , "int main()\r\n{\r\nreturn 0;\r\n}\r\n"
+        , "int main() {\r\n    return 0;\r\n}\r\n"
+    },
+    FormatSettingsCase{
+          test_case_name("CrlfWithMissingFinalNewline")
+        , make({.line_ending = LineEndingStyle::Crlf})
+        , "int x = 1;"
+        , "int x = 1;\r\n"
+    },
+    FormatSettingsCase{
+          test_case_name("CrlfBlankLinesStayEmpty")
+        , make({.line_ending = LineEndingStyle::Crlf})
+        , "int a;\n\nint b;\n"
+        , "int a;\r\n\r\nint b;\r\n"
+    },
+    FormatSettingsCase{
+          test_case_name("CrlfConvertsMultilineRawString")
+        // Raw string content is not converted: line breaks inside
+        // the literal stay as in the source, otherwise the string value changes.
+        , make({.line_ending = LineEndingStyle::Crlf})
+        , "const char* s = R\"(a\n b\n)\";\n"
+        , "const char* s = R\"(a\n b\n)\";\r\n"
+    },
+    FormatSettingsCase{
+          test_case_name("KeepPreservesRawStringContentInCrlfFile")
+        , make()
+        , "const char* s = R\"(a\n b\n)\";\r\n"
+        , "const char* s = R\"(a\n b\n)\";\r\n"
+    },
+    FormatSettingsCase{
+          test_case_name("NormalizeKeepsRawStringContent")
+        // Normalize converts code line endings to CRLF, but line breaks
+        // inside a raw string remain part of the literal and are not converted.
+        , make({.line_ending = LineEndingStyle::Normalize})
+        , "int a;\r\nint b;\r\nconst char* s = R\"(x\n)\";\r\n"
+        , "int a;\r\nint b;\r\nconst char* s = R\"(x\n)\";\r\n"
+    }
+),
+::testing::PrintToStringParamName());

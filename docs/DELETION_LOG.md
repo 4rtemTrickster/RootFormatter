@@ -1,5 +1,20 @@
 # Code Deletion Log
 
+## [2026-12-19] Spacing test suite split
+
+### Moved / Restructured
+- `RootFormatterTests/src/Formatter/FormatterSpacingTests.cpp` (one 628-line file) -> `RootFormatterTests/src/Formatter/Spacing/`: `SpacingOperatorTests.cpp`, `SpacingCommaTests.cpp`, `SpacingKeywordParenTests.cpp`, `SpacingParenthesesTests.cpp`, `SpacingPreservationTests.cpp`, `SpacingRobustnessTests.cpp` and the shared `SpacingTestSupport.h`.
+- The shared helper now takes a named-field options struct instead of positional `std::optional<bool>` arguments.
+- All pre-existing cases moved with identical input/expected text; new cases cover the `InsideParentheses` and `InsideEmptyParentheses` settings.
+
+### Impact
+- Files removed: 1 (its content lives on in the new files)
+- Tests: none lost (the suite was 428 before the split and grows with the new paren cases)
+- Dependencies removed: 0
+
+### Rollback
+- `git revert` of the commit that introduced the split.
+
 ## [2026-12-11] Refactor cleanup session
 
 ### Unused Files Deleted

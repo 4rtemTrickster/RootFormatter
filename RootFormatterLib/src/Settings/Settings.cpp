@@ -1,135 +1,61 @@
 #include "Settings.h"
 
+#include <cstddef>
 #include <exception>
-#include <initializer_list>
 #include <stdexcept>
 #include <string>
-#include <string_view>
-
-#pragma warning(push, 0)
-#include <yaml-cpp/yaml.h>
-#pragma warning(pop)
 
 #include "FileReader/FileReader.h"
-#include "Logger/Logger.h"
 
-namespace
-{
-
-constexpr std::string_view INDENT_SECTION = "indent";
-constexpr std::string_view STYLE_KEY      = "style";
-constexpr std::string_view WIDTH_KEY      = "width";
-
-constexpr std::string_view SPACES_STYLE = "spaces";
-constexpr std::string_view TABS_STYLE   = "tabs";
-
-void warn_unknown_keys
+Settings::Settings
 (
-      const YAML::Node& node
-    , const std::string& section
-    , std::initializer_list<std::string_view> known_keys
+      IndentStyle indent_style
+    , std::size_t indent_size
+    , BraceStyle brace_style
+    , BraceStyle single_line_brace_style
+    , LineEndingStyle line_ending
+    , std::optional<bool> around_operators
+    , std::optional<bool> after_comma
+    , std::optional<bool> before_keyword_parens
+    , std::optional<bool> inside_parentheses
+    , std::optional<bool> inside_empty_parentheses
+    , std::optional<bool> inside_braces
+    , std::optional<bool> inside_empty_braces
+    , std::optional<bool> inside_angle_brackets
+    , std::optional<bool> inside_empty_angle_brackets
+    , std::optional<bool> before_angle_brackets
+    , TypeModifierSpacingSettings type_modifiers
+    , NamespaceStyle namespace_style
+    , FinalNewlineStyle final_newline
 )
-{
-    for (const auto& entry : node)
-    {
-        const std::string key = entry.first.as<std::string>();
-
-        bool is_known = false;
-        for (const std::string_view known_key : known_keys)
-        {
-            if (std::string_view(key) == known_key)
-            {
-                is_known = true;
-                break;
-            }
-        }
-
-        if (!is_known)
-        {
-            LOG_WARN(std::string("Unknown settings key: ") + (section.empty() ? key : section + "." + key));
-        }
-    }
-}
-
-}  // namespace
-
-Settings::Settings(IndentStyle indent_style, std::size_t indent_width)
     : m_indent_style(indent_style)
-    , m_indent_width(indent_width)
+    , m_indent_size(indent_size)
+    , m_brace_style(brace_style)
+    , m_single_line_brace_style(single_line_brace_style)
+    , m_line_ending(line_ending)
+    , m_around_operators(around_operators)
+    , m_after_comma(after_comma)
+    , m_before_keyword_parens(before_keyword_parens)
+    , m_inside_parentheses(inside_parentheses)
+    , m_inside_empty_parentheses(inside_empty_parentheses)
+    , m_inside_braces(inside_braces)
+    , m_inside_empty_braces(inside_empty_braces)
+    , m_inside_angle_brackets(inside_angle_brackets)
+    , m_inside_empty_angle_brackets(inside_empty_angle_brackets)
+    , m_before_angle_brackets(before_angle_brackets)
+    , m_type_modifiers(type_modifiers)
+    , m_namespace_style(namespace_style)
+    , m_final_newline(final_newline)
 {
-    if (0 == m_indent_width)
+    if (0 == m_indent_size)
     {
-        throw std::invalid_argument("Indent width must be positive");
-    }
-}
-
-Settings Settings::FromString(std::string_view yaml)
-try
-{
-    const YAML::Node root = YAML::Load(std::string(yaml));
-
-    if (!root || root.IsNull())
-    {
-        return Settings{};
+        throw std::invalid_argument("Indent size must be positive");
     }
 
-    if (!root.IsMap())
+    if (m_indent_size > MAX_INDENT_SIZE)
     {
-        throw std::runtime_error("Settings root must be a YAML mapping");
+        throw std::invalid_argument("Indent size is too large (max " + std::to_string(MAX_INDENT_SIZE) + ")");
     }
-
-    IndentStyle style = IndentStyle::Spaces;
-    std::size_t width = Settings::DEFAULT_INDENT_WIDTH;
-
-    if (const YAML::Node indent = root[std::string(INDENT_SECTION)])
-    {
-        if (!indent.IsMap())
-        {
-            throw std::runtime_error("'indent' must be a YAML mapping");
-        }
-
-        if (const YAML::Node style_node = indent[std::string(STYLE_KEY)])
-        {
-            const std::string value = style_node.as<std::string>();
-
-            if (std::string_view(value) == SPACES_STYLE)
-            {
-                style = IndentStyle::Spaces;
-            }
-            else if (std::string_view(value) == TABS_STYLE)
-            {
-                style = IndentStyle::Tabs;
-            }
-            else
-            {
-                throw std::runtime_error("Unknown indent style: " + value);
-            }
-        }
-
-        if (const YAML::Node width_node = indent[std::string(WIDTH_KEY)])
-        {
-            // Разбираем как знаковое число, чтобы отрицательное значение
-            // давало понятную ошибку, а не переполнение при приведении к size_t.
-            const long long parsed_width = width_node.as<long long>();
-
-            if (parsed_width <= 0)
-            {
-                throw std::runtime_error("Indent width must be positive");
-            }
-
-            width = static_cast<std::size_t>(parsed_width);
-        }
-
-        warn_unknown_keys(indent, std::string(INDENT_SECTION), {STYLE_KEY, WIDTH_KEY});
-    }
-
-    warn_unknown_keys(root, std::string{}, {INDENT_SECTION});
-
-    return Settings(style, width);
-}
-catch (...)
-{
-    std::throw_with_nested(std::runtime_error("Settings parsing error"));
 }
 
 Settings Settings::FromFile(const std::filesystem::path& path)
@@ -141,4 +67,3 @@ catch (...)
 {
     std::throw_with_nested(std::runtime_error("Cannot load settings from file: " + path.string()));
 }
-

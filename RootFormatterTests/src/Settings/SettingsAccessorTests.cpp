@@ -1,0 +1,144 @@
+#include <gtest/gtest.h>
+
+#include <optional>
+#include <stdexcept>
+
+#include "Settings/Settings.h"
+#include "TestSettings.h"
+
+TEST(SettingsConstructorTest, RejectsInvalidIndentSize)
+{
+    EXPECT_THROW(TestSettings::make({.indent_size = 0}), std::invalid_argument);
+    EXPECT_THROW(TestSettings::make({.indent_size = Settings::MAX_INDENT_SIZE + 1}), std::invalid_argument);
+}
+
+TEST(TestSettingsFactoryTest, DefaultsMatchSettingsDefaults)
+{
+    // Guards the hand-written Options defaults against drift from Settings.
+    TestSettings::expect_eq(TestSettings::make(), Settings{});
+}
+
+TEST(SettingsLineEndingTest, DefaultIsKeep)
+{
+    EXPECT_EQ(Settings{}.line_ending(), LineEndingStyle::Keep);
+    EXPECT_EQ(Settings::FromString("").line_ending(), LineEndingStyle::Keep);
+}
+
+TEST(SettingsLineEndingTest, UnknownKeyIsIgnored)
+{
+    EXPECT_NO_THROW((void)Settings::FromString(R"(Banana: 1
+)"));
+}
+
+TEST(SettingsFinalNewlineTest, DefaultIsKeep)
+{
+    EXPECT_EQ(Settings{}.final_newline(), FinalNewlineStyle::Keep);
+    EXPECT_EQ(Settings::FromString("").final_newline(), FinalNewlineStyle::Keep);
+}
+
+TEST(SettingsSpacingTest, DefaultsAreKeep)
+{
+    const Settings settings{};
+
+    EXPECT_EQ(settings.around_operators(), std::nullopt);
+    EXPECT_EQ(settings.after_comma(), std::nullopt);
+    EXPECT_EQ(settings.before_keyword_parens(), std::nullopt);
+    EXPECT_EQ(settings.inside_parentheses(), std::nullopt);
+    EXPECT_EQ(settings.inside_empty_parentheses(), std::nullopt);
+    EXPECT_EQ(settings.inside_braces(), std::nullopt);
+    EXPECT_EQ(settings.inside_empty_braces(), std::nullopt);
+    EXPECT_EQ(settings.inside_angle_brackets(), std::nullopt);
+    EXPECT_EQ(settings.inside_empty_angle_brackets(), std::nullopt);
+    EXPECT_EQ(settings.before_angle_brackets(), std::nullopt);
+
+    const Settings parsed = Settings::FromString("");
+    EXPECT_EQ(parsed.around_operators(), std::nullopt);
+    EXPECT_EQ(parsed.after_comma(), std::nullopt);
+    EXPECT_EQ(parsed.before_keyword_parens(), std::nullopt);
+    EXPECT_EQ(parsed.inside_parentheses(), std::nullopt);
+    EXPECT_EQ(parsed.inside_empty_parentheses(), std::nullopt);
+    EXPECT_EQ(parsed.inside_braces(), std::nullopt);
+    EXPECT_EQ(parsed.inside_empty_braces(), std::nullopt);
+    EXPECT_EQ(parsed.inside_angle_brackets(), std::nullopt);
+    EXPECT_EQ(parsed.inside_empty_angle_brackets(), std::nullopt);
+    EXPECT_EQ(parsed.before_angle_brackets(), std::nullopt);
+}
+
+TEST(SettingsSpacingTest, ParsesExplicitTrueAndFalse)
+{
+    const Settings settings = Settings::FromString(R"(Spacing:
+  AroundOperators: true
+  AfterComma: false
+  BeforeKeywordParens: true
+  InsideParentheses: false
+  InsideEmptyParentheses: true
+  InsideBraces: true
+  InsideEmptyBraces: false
+  InsideAngleBrackets: true
+  InsideEmptyAngleBrackets: false
+  BeforeAngleBrackets: true
+)");
+
+    EXPECT_EQ(settings.around_operators(), std::optional<bool>(true));
+    EXPECT_EQ(settings.after_comma(), std::optional<bool>(false));
+    EXPECT_EQ(settings.before_keyword_parens(), std::optional<bool>(true));
+    EXPECT_EQ(settings.inside_parentheses(), std::optional<bool>(false));
+    EXPECT_EQ(settings.inside_empty_parentheses(), std::optional<bool>(true));
+    EXPECT_EQ(settings.inside_braces(), std::optional<bool>(true));
+    EXPECT_EQ(settings.inside_empty_braces(), std::optional<bool>(false));
+    EXPECT_EQ(settings.inside_angle_brackets(), std::optional<bool>(true));
+    EXPECT_EQ(settings.inside_empty_angle_brackets(), std::optional<bool>(false));
+    EXPECT_EQ(settings.before_angle_brackets(), std::optional<bool>(true));
+}
+
+TEST(SettingsSpacingTest, ExplicitNullValueIsKeep)
+{
+    const Settings settings = Settings::FromString(R"(Spacing:
+  AroundOperators:
+)");
+
+    EXPECT_EQ(settings.around_operators(), std::nullopt);
+}
+
+TEST(SettingsSpacingTest, UnknownKeyIsIgnored)
+{
+    EXPECT_NO_THROW((void)Settings::FromString(R"(Spacing:
+  Banana: 1
+)"));
+}
+
+TEST(SettingsTypeModifiersTest, DefaultsAreKeep)
+{
+    const Settings settings{};
+
+    EXPECT_EQ(settings.type_modifiers().variables, TypeModifierSpacing::Keep);
+    EXPECT_EQ(settings.type_modifiers().parameters, TypeModifierSpacing::Keep);
+    EXPECT_EQ(settings.type_modifiers().return_type, TypeModifierSpacing::Keep);
+
+    const Settings parsed = Settings::FromString("");
+    EXPECT_EQ(parsed.type_modifiers().variables, TypeModifierSpacing::Keep);
+    EXPECT_EQ(parsed.type_modifiers().parameters, TypeModifierSpacing::Keep);
+    EXPECT_EQ(parsed.type_modifiers().return_type, TypeModifierSpacing::Keep);
+}
+
+TEST(SettingsTypeModifiersTest, ParsesStyles)
+{
+    const Settings settings = Settings::FromString(R"(Spacing:
+  TypeModifiers:
+    Variables: Left
+    Parameters: Middle
+    ReturnType: Right
+)");
+
+    EXPECT_EQ(settings.type_modifiers().variables, TypeModifierSpacing::Left);
+    EXPECT_EQ(settings.type_modifiers().parameters, TypeModifierSpacing::Middle);
+    EXPECT_EQ(settings.type_modifiers().return_type, TypeModifierSpacing::Right);
+}
+
+TEST(SettingsTypeModifiersTest, UnknownKeyIsIgnored)
+{
+    EXPECT_NO_THROW((void)Settings::FromString(R"(Spacing:
+  TypeModifiers:
+    Banana: Left
+)"));
+}

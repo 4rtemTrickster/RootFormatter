@@ -9,14 +9,14 @@
 namespace Tools
 {
 
-// TODO(4rtemTrickster): Возможно загружать сразу весь файл не лучшая идея
-// хотя врятли когда то можно будет встретить исходники больше 2 или 4 гб
+// TODO(4rtemTrickster): Loading the whole file at once is probably not the best idea,
+// though source files bigger than 2 or 4 GB are unlikely to ever appear.
 std::string FileReader::ReadFile(const std::filesystem::path& path)
 {
     LOG_TRACE(std::string("Reading file: ") + path.string());
 
-    // Бинарный режим обязателен: на Windows текстовый режим превращает CRLF в LF
-    // и ломает соответствие прочитанного размера реальному размеру файла.
+    // Binary mode is required: on Windows text mode converts CRLF to LF
+    // and breaks the match between the read size and the real file size.
     std::ifstream fs(path, std::ios_base::in | std::ios_base::binary);
 
     if (!fs.is_open())

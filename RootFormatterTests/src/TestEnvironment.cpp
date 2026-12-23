@@ -5,8 +5,8 @@
 namespace
 {
 
-/// Общий ресурс тестов: логгер нужен FileReader, Settings и Formatter.
-/// Инициализируется один раз через механизм gtest environment.
+/// Shared test resource: FileReader, Settings and Formatter need the logger.
+/// Initialized once through the gtest environment mechanism.
 class LoggerEnvironment final : public ::testing::Environment
 {
 public:

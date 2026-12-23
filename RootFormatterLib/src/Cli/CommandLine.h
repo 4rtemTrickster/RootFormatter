@@ -15,8 +15,10 @@ struct CommandLineOptions
     bool version = false;
 };
 
-/// Разбор аргументов командной строки.
-/// Класс ничего не печатает и не завершает процесс: решения принимает main.
+/**
+ * @brief Command line argument parsing.
+ * The class prints nothing and does not exit the process: main decides.
+ */
 class CommandLine final
 {
 public:
