@@ -12,10 +12,6 @@ namespace BraceDetail
 
 inline constexpr std::size_t NOT_FOUND = std::string::npos;
 
-inline constexpr std::string_view LINE_COMMENT        = "//";
-inline constexpr std::string_view BLOCK_COMMENT_START = "/*";
-inline constexpr std::string_view BLOCK_COMMENT_END   = "*/";
-
 bool is_horizontal_space(char ch);
 
 std::string_view trim_horizontal(std::string_view text);

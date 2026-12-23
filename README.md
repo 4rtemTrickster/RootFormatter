@@ -23,7 +23,7 @@ Formatting capabilities and all settings are described in [Documentation/en/FORM
 
 ## Building
 
-Prerequisites: CMake 3.13+, Ninja, MSVC (Visual Studio 2019+, x64). vcpkg is included as a git submodule, so clone recursively:
+Prerequisites: CMake 3.14+, Ninja, MSVC (Visual Studio 2019+, x64). vcpkg is included as a git submodule, so clone recursively:
 
 ```cmd
 git clone --recursive https://github.com/4rtemTrickster/RootFormatter.git

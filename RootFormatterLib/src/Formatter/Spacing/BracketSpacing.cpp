@@ -128,7 +128,7 @@ void collect_template_list_prefix_edit
         const TSNode open = ts_node_child(list, i);
 
         if (ts_node_is_named(open) || ts_node_is_missing(open)
-            || std::string_view(ts_node_type(open)) != LESS)
+            || std::string_view(ts_node_type(open)) != TS::LESS)
         {
             continue;
         }
@@ -180,20 +180,20 @@ void collect_bracket_edits
         {
         case BracketKind::Paren:
             // The parens of operator() belong to the operator name: do not touch.
-            if (type != OPERATOR_NAME)
+            if (type != TS::OPERATOR_NAME)
             {
-                collect_pair_edits(source, node, OPEN_PAREN, CLOSE_PAREN, rule.inside, rule.inside_empty, true, false, skip_spans, edits);
+                collect_pair_edits(source, node, TS::OPEN_PAREN, TS::CLOSE_PAREN, rule.inside, rule.inside_empty, true, false, skip_spans, edits);
             }
             break;
         case BracketKind::Brace:
-            collect_pair_edits(source, node, OPEN_BRACE, CLOSE_BRACE, rule.inside, rule.inside_empty, false, false, skip_spans, edits);
+            collect_pair_edits(source, node, TS::OPEN_BRACE, TS::CLOSE_BRACE, rule.inside, rule.inside_empty, false, false, skip_spans, edits);
             break;
         case BracketKind::Angle:
             // Only template lists: '<' and '>' of comparisons and of
             // operator< are left to the operator pass.
-            if (type == TEMPLATE_ARGUMENT_LIST || type == TEMPLATE_PARAMETER_LIST)
+            if (type == TS::TEMPLATE_ARGUMENT_LIST || type == TS::TEMPLATE_PARAMETER_LIST)
             {
-                collect_pair_edits(source, node, LESS, GREATER, rule.inside, rule.inside_empty, true, true, skip_spans, edits);
+                collect_pair_edits(source, node, TS::LESS, TS::GREATER, rule.inside, rule.inside_empty, true, true, skip_spans, edits);
             }
             break;
         }
@@ -234,7 +234,7 @@ void collect_template_prefix_edits
             continue;
         }
 
-        if (type == TEMPLATE_ARGUMENT_LIST || type == TEMPLATE_PARAMETER_LIST)
+        if (type == TS::TEMPLATE_ARGUMENT_LIST || type == TS::TEMPLATE_PARAMETER_LIST)
         {
             collect_template_list_prefix_edit(source, node, want_space, skip_spans, edits);
         }

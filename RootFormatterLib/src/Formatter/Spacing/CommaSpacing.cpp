@@ -9,6 +9,7 @@
 
 #include "tree_sitter/api.h"
 
+#include "TS/NodeTypes.h"
 #include "TS/NodeUtils.h"
 
 namespace SpacingDetail
@@ -19,16 +20,7 @@ namespace
 
 bool is_closing_token(const std::string_view type)
 {
-    return type == ")" || type == "]" || type == "}";
-}
-
-bool is_block_node(const std::string_view type)
-{
-    return type == "compound_statement"
-        || type == "field_declaration_list"
-        || type == "declaration_list"
-        || type == "enumerator_list"
-        ;
+    return type == TS::CLOSE_PAREN || type == TS::CLOSE_BRACKET || type == TS::CLOSE_BRACE;
 }
 
 // A semicolon belongs to the for header, not to a nested construct
@@ -42,7 +34,7 @@ bool is_header_separator(const TSNode for_node, const uint32_t position)
             return true;
         }
 
-        if (is_block_node(ts_node_type(node)))
+        if (TS::is_block_node(ts_node_type(node)))
         {
             return false;
         }
@@ -90,13 +82,13 @@ void collect_comma_edits
             continue;
         }
 
-        if (type == FOR_STATEMENT)
+        if (type == TS::FOR_STATEMENT)
         {
             collect_for_semicolon_edits(source, node, want_space, skip_spans, edits);
         }
 
         // operator, contains a comma as part of its name: do not touch.
-        const bool inside_operator_name = type == OPERATOR_NAME;
+        const bool inside_operator_name = type == TS::OPERATOR_NAME;
 
         const uint32_t child_count = ts_node_child_count(node);
         for (uint32_t i = 0; i < child_count; ++i)
@@ -108,7 +100,7 @@ void collect_comma_edits
                 continue;
             }
 
-            if (std::string_view(ts_node_type(child)) != COMMA)
+            if (std::string_view(ts_node_type(child)) != TS::COMMA)
             {
                 continue;
             }
@@ -163,11 +155,11 @@ void collect_for_semicolon_edits
 
         const std::string_view type = ts_node_type(child);
 
-        if (!header_begin && type == OPEN_PAREN)
+        if (!header_begin && type == TS::OPEN_PAREN)
         {
             header_begin = ts_node_end_byte(child);
         }
-        else if (header_begin && type == CLOSE_PAREN)
+        else if (header_begin && type == TS::CLOSE_PAREN)
         {
             header_end = ts_node_start_byte(child);
         }

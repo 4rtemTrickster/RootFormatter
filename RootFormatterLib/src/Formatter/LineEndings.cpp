@@ -4,13 +4,7 @@
 #include <string>
 #include <string_view>
 
-namespace
-{
-
-constexpr std::string_view LF_TEXT   = "\n";
-constexpr std::string_view CRLF_TEXT = "\r\n";
-
-}  // namespace
+#include "TS/TokenText.h"
 
 namespace LineEndings
 {
@@ -56,42 +50,42 @@ std::string_view Terminator
     switch (style)
     {
     case LineEndingStyle::Lf:
-        return LF_TEXT;
+        return TS::NEW_LINE;
 
     case LineEndingStyle::Crlf:
-        return CRLF_TEXT;
+        return TS::CRLF;
 
     case LineEndingStyle::Normalize:
-        return detected.dominant == LineEnding::Crlf ? CRLF_TEXT : LF_TEXT;
+        return detected.dominant == LineEnding::Crlf ? TS::CRLF : TS::NEW_LINE;
 
     case LineEndingStyle::Keep:
         // A uniform file keeps its style entirely: lines inserted by
         // the formatter also get its ending.
         if (detected.has_crlf && !detected.has_lf)
         {
-            return CRLF_TEXT;
+            return TS::CRLF;
         }
 
         if (!detected.has_crlf)
         {
-            return LF_TEXT;
+            return TS::NEW_LINE;
         }
 
         // Mixed file: each line keeps its own ending.
         return OwnTerminator(line);
     }
 
-    return LF_TEXT;
+    return TS::NEW_LINE;
 }
 
 std::string_view OwnTerminator(const std::string_view line)
 {
-    return (!line.empty() && line.back() == '\r') ? CRLF_TEXT : LF_TEXT;
+    return (!line.empty() && line.back() == '\r') ? TS::CRLF : TS::NEW_LINE;
 }
 
 std::string Apply(std::string text, const std::string_view terminator)
 {
-    if (terminator == LF_TEXT)
+    if (terminator == TS::NEW_LINE)
     {
         return text;
     }

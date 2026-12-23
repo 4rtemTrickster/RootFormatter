@@ -2,10 +2,10 @@
 
 #include <algorithm>
 #include <boost/algorithm/cxx11/all_of.hpp>
-#include <boost/algorithm/cxx11/any_of.hpp>
 #include <boost/range/algorithm/binary_search.hpp>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -14,6 +14,7 @@
 
 #include "Settings/Settings.h"
 #include "TS/SpanSet.h"
+#include "TS/TokenText.h"
 #include "TS/Types.h"
 
 namespace IndentDetail
@@ -26,7 +27,6 @@ using TS::ByteSpan;
 using TS::SpanSet;
 
 constexpr const char* LINE_LEADING_WHITESPACE = " \t\r";
-constexpr const char* NEW_LINE                = "\n";
 constexpr const char* CLOSING_BRACE_LINE      = "}\n";
 
 int count_continuation
@@ -52,11 +52,10 @@ int count_continuation
             continue;
         }
 
-        const bool superseded_by_block = boost::algorithm::any_of(block_spans.spans(),
-        [&span, position](const ByteSpan& block)
-        {
-            return span.start < block.start && block.start < position && position < block.end;
-        });
+        // The innermost covering block has the largest start: a block starting
+        // after the continuation span supersedes it.
+        const std::optional<ByteSpan> innermost_block = block_spans.find_covering(position);
+        const bool superseded_by_block = innermost_block && span.start < innermost_block->start;
 
         if (!superseded_by_block)
         {
@@ -155,7 +154,7 @@ std::string format_line
 
     if (std::string_view::npos == first)
     {
-        return NEW_LINE;
+        return std::string(TS::NEW_LINE);
     }
 
     std::string_view content = line.substr(first);
@@ -192,7 +191,7 @@ std::string format_line
 
     if (content.empty())
     {
-        return NEW_LINE;
+        return std::string(TS::NEW_LINE);
     }
 
     const bool inside_preproc_arg = preproc_arg_spans.count_covering(position) > 0;

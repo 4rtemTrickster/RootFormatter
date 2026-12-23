@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.13)
+cmake_minimum_required(VERSION 3.14)
 
 project(RootFormatter
     VERSION 0.1
@@ -14,6 +14,8 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(tree-sitter-cpp)
 
+# When included as a subproject the parent project provides the dependency
+# targets; global settings and the test targets stay with the top-level project.
 if(CMAKE_PROJECT_NAME STREQUAL RootFormatter)
 
     set(CMAKE_CXX_STANDARD 20)
@@ -23,14 +25,13 @@ if(CMAKE_PROJECT_NAME STREQUAL RootFormatter)
 
     set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
+    include(CTest)
+
     find_package(Boost CONFIG REQUIRED COMPONENTS program_options)
     message(STATUS "Boost found: ${Boost_VERSION}")
 
     find_package(spdlog CONFIG REQUIRED)
     message(STATUS "spdlog found: ${spdlog_VERSION}")
-
-    find_package(GTest CONFIG REQUIRED)
-    message(STATUS "GTest found: ${GTest_VERSION}")
 
     find_package(unofficial-tree-sitter CONFIG REQUIRED)
 
@@ -41,5 +42,11 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/RuntimeDependencies.cmake")
 
 add_subdirectory(RootFormatterLib)
 add_subdirectory(RootFormatter)
-add_subdirectory(RootFormatterTests)
-add_subdirectory(RootFormatterIntegrationTests)
+
+if(BUILD_TESTING)
+    find_package(GTest CONFIG REQUIRED)
+    message(STATUS "GTest found: ${GTest_VERSION}")
+
+    add_subdirectory(RootFormatterTests)
+    add_subdirectory(RootFormatterIntegrationTests)
+endif()

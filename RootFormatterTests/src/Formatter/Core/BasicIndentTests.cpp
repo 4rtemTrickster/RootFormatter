@@ -15,7 +15,8 @@ TEST_P(FormatterBasicIndentTest, FormatsAsExpected)
 INSTANTIATE_TEST_SUITE_P(BasicIndent, FormatterBasicIndentTest, ::testing::Values
 (
     FormatCase{test_case_name("EmptyInput"), "", ""},
-    FormatCase{test_case_name("WhitespaceOnly"), "   \n\t\n  ", ""},
+    // Whitespace-only is not empty: the line pass keeps the line count and trims the spaces.
+    FormatCase{test_case_name("WhitespaceOnlyBecomesEmptyLines"), "   \n\t\n  ", "\n\n\n"},
     FormatCase{
         test_case_name("AlreadyFormatted"),
         R"(#include <iostream>

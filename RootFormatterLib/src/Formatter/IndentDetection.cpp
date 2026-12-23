@@ -5,6 +5,7 @@
 #include <boost/algorithm/cxx11/any_of.hpp>
 #include <boost/range/algorithm/sort.hpp>
 #include <cstddef>
+#include <cstdint>
 #include <numeric>
 #include <optional>
 #include <string_view>
@@ -85,7 +86,7 @@ std::size_t detect_size(std::vector<std::size_t> widths)
 namespace IndentDetection
 {
 
-std::optional<DetectedIndent> Detect(const std::string_view source_code)
+std::optional<DetectedIndent> Detect(const std::string_view source_code, const TS::SpanSet& atomic_token_spans)
 {
     std::vector<std::size_t> space_widths;
     std::vector<std::size_t> tab_widths;
@@ -117,9 +118,13 @@ std::optional<DetectedIndent> Detect(const std::string_view source_code)
         {
             const std::string_view indent = line.substr(0, indent_length);
 
+            // Line start inside a multiline token: indentation is token content.
+            const bool inside_token = atomic_token_spans.count_containing(
+                static_cast<uint32_t>(line_start + indent_length)) > 0;
+
             // Block comment continuations (" * ...", " */") do not reflect
             // the code structure and often have minimal indent.
-            if (line[indent_length] != '*')
+            if (!inside_token && line[indent_length] != '*')
             {
                 if (is_pure(indent, ' '))
                 {

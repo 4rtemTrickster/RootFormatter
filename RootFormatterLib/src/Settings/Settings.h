@@ -123,6 +123,16 @@ public:
     [[nodiscard]]
     static Settings FromFile(const std::filesystem::path& path);
 
+    /**
+     * @brief Copy of the settings with the indent style and size replaced.
+     * @param style New indent style.
+     * @param size New indent size (validated like the constructor).
+     * @return New settings object; every other field is kept.
+     * @throws std::invalid_argument if the size is out of range.
+     */
+    [[nodiscard]]
+    Settings with_indent(IndentStyle style, std::size_t size) const;
+
     [[nodiscard]]
     IndentStyle indent_style() const noexcept { return m_indent_style; }
     [[nodiscard]]

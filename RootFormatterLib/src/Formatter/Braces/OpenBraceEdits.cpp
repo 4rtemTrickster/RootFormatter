@@ -10,6 +10,7 @@
 #include "BraceText.h"
 #include "Formatter/TextEdits.h"
 #include "TS/SpanSet.h"
+#include "TS/TokenText.h"
 
 namespace BraceDetail
 {
@@ -24,7 +25,7 @@ bool is_space(const char ch)
 
 bool is_line_comment(const std::string& source, const TS::ByteSpan& span)
 {
-    return source.compare(span.start, LINE_COMMENT.size(), LINE_COMMENT) == 0;
+    return source.compare(span.start, TS::LINE_COMMENT.size(), TS::LINE_COMMENT) == 0;
 }
 
 // Whether the code ending at code_end can take the opening brace.
@@ -63,16 +64,10 @@ bool can_join_code
 
 std::optional<PreviousLine> previous_line(const std::string& source, const std::size_t line_start)
 {
-    if (line_start == 0)
-    {
-        return std::nullopt;
-    }
-
-    PreviousLine previous;
-    previous.start = line_start >= 2 ? line_start_of(source, line_start - 2) : 0;
-
+    // Walk back over blank lines: the previous non-empty line may be further
+    // up than the line right before the brace.
     std::size_t content_end = line_start;
-    while (content_end > previous.start)
+    while (content_end > 0)
     {
         const char ch = source[content_end - 1];
         if (ch == '\n' || is_horizontal_space(ch))
@@ -84,13 +79,12 @@ std::optional<PreviousLine> previous_line(const std::string& source, const std::
         break;
     }
 
-    if (content_end == previous.start)
+    if (content_end == 0)
     {
         return std::nullopt;
     }
 
-    previous.content_end = content_end;
-    return previous;
+    return PreviousLine{line_start_of(source, content_end - 1), content_end};
 }
 
 void add_opening_join_edits

@@ -1,6 +1,8 @@
 {
   "dependencies": [
-    { "name": "boost", "version>=": "1.91.0" },
+    { "name": "boost-algorithm", "version>=": "1.91.0" },
+    { "name": "boost-program-options", "version>=": "1.91.0" },
+    { "name": "boost-range", "version>=": "1.91.0" },
     { "name": "spdlog", "version>=": "1.17.0" },
     { "name": "gtest", "version>=": "1.17.0" },
     { "name": "tree-sitter", "version>=": "0.26.9" },

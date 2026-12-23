@@ -18,6 +18,35 @@ TEST(TestSettingsFactoryTest, DefaultsMatchSettingsDefaults)
     TestSettings::expect_eq(TestSettings::make(), Settings{});
 }
 
+TEST(SettingsWithIndentTest, ReplacesOnlyTheIndentFields)
+{
+    const Settings original = TestSettings::make
+    ({
+          .indent_style = IndentStyle::Tabs
+        , .indent_size = 2
+        , .brace_style = BraceStyle::Allman
+        , .around_operators = true
+    });
+
+    TestSettings::expect_eq
+    (
+          original.with_indent(IndentStyle::Spaces, 8)
+        , TestSettings::make
+          ({
+                .indent_style = IndentStyle::Spaces
+              , .indent_size = 8
+              , .brace_style = BraceStyle::Allman
+              , .around_operators = true
+          })
+    );
+}
+
+TEST(SettingsWithIndentTest, ValidatesTheSize)
+{
+    EXPECT_THROW((void)Settings{}.with_indent(IndentStyle::Spaces, 0), std::invalid_argument);
+    EXPECT_THROW((void)Settings{}.with_indent(IndentStyle::Spaces, Settings::MAX_INDENT_SIZE + 1), std::invalid_argument);
+}
+
 TEST(SettingsLineEndingTest, DefaultIsKeep)
 {
     EXPECT_EQ(Settings{}.line_ending(), LineEndingStyle::Keep);
