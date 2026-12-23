@@ -11,6 +11,7 @@ add_library(RootFormatterLib STATIC
 
     src/TS/Types.h
     src/TS/NodeTypes.h
+    src/TS/TokenText.h
     src/TS/SpanSet.h
     src/TS/NodeUtils.h
     src/TS/NodeUtils.cpp

@@ -10,6 +10,7 @@
 #include "BraceText.h"
 #include "Formatter/TextEdits.h"
 #include "TS/SpanSet.h"
+#include "TS/TokenText.h"
 
 namespace BraceDetail
 {
@@ -24,7 +25,7 @@ bool is_space(const char ch)
 
 bool is_line_comment(const std::string& source, const TS::ByteSpan& span)
 {
-    return source.compare(span.start, LINE_COMMENT.size(), LINE_COMMENT) == 0;
+    return source.compare(span.start, TS::LINE_COMMENT.size(), TS::LINE_COMMENT) == 0;
 }
 
 // Whether the code ending at code_end can take the opening brace.

@@ -15,12 +15,12 @@ namespace
 
 bool is_operator_node(const std::string_view type)
 {
-    return type == BINARY_EXPRESSION
-        || type == ASSIGNMENT_EXPRESSION
-        || type == CONDITIONAL_EXPRESSION
-        || type == OPTIONAL_PARAMETER_DECLARATION
-        || type == INIT_DECLARATOR
-        || type == ENUMERATOR
+    return type == TS::BINARY_EXPRESSION
+        || type == TS::ASSIGNMENT_EXPRESSION
+        || type == TS::CONDITIONAL_EXPRESSION
+        || type == TS::OPTIONAL_PARAMETER_DECLARATION
+        || type == TS::INIT_DECLARATOR
+        || type == TS::ENUMERATOR
         ;
 }
 
@@ -77,7 +77,7 @@ void collect_member_access_edits
         }
 
         const std::string_view type = ts_node_type(child);
-        if (type != DOT && type != ARROW && type != SCOPE)
+        if (type != TS::DOT && type != TS::ARROW && type != TS::SCOPE)
         {
             continue;
         }
@@ -139,11 +139,11 @@ void collect_operator_edits
                 }
             }
         }
-        else if (type == UNARY_EXPRESSION || type == POINTER_EXPRESSION || type == UPDATE_EXPRESSION)
+        else if (type == TS::UNARY_EXPRESSION || type == TS::POINTER_EXPRESSION || type == TS::UPDATE_EXPRESSION)
         {
             collect_attached_operator_edits(source, node, skip_spans, edits);
         }
-        else if (type == FIELD_EXPRESSION || type == QUALIFIED_IDENTIFIER)
+        else if (type == TS::FIELD_EXPRESSION || type == TS::QUALIFIED_IDENTIFIER)
         {
             collect_member_access_edits(source, node, skip_spans, edits);
         }

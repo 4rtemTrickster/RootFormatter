@@ -28,7 +28,7 @@ std::optional<std::size_t> find_header_open_paren(const TSNode node)
 
         if (!ts_node_is_named(child))
         {
-            if (type == OPEN_PAREN)
+            if (type == TS::OPEN_PAREN)
             {
                 return ts_node_start_byte(child);
             }
@@ -36,7 +36,7 @@ std::optional<std::size_t> find_header_open_paren(const TSNode node)
             continue;
         }
 
-        if (type != CONDITION_CLAUSE && type != PARENTHESIZED_EXPRESSION && type != PARAMETER_LIST)
+        if (type != TS::CONDITION_CLAUSE && type != TS::PARENTHESIZED_EXPRESSION && type != TS::PARAMETER_LIST)
         {
             continue;
         }
@@ -46,7 +46,7 @@ std::optional<std::size_t> find_header_open_paren(const TSNode node)
         {
             const TSNode inner = ts_node_child(child, j);
 
-            if (!ts_node_is_named(inner) && std::string_view(ts_node_type(inner)) == OPEN_PAREN)
+            if (!ts_node_is_named(inner) && std::string_view(ts_node_type(inner)) == TS::OPEN_PAREN)
             {
                 return ts_node_start_byte(inner);
             }
@@ -58,13 +58,13 @@ std::optional<std::size_t> find_header_open_paren(const TSNode node)
 
 bool is_keyword_paren_node(const std::string_view type)
 {
-    return type == IF_STATEMENT
-        || type == FOR_STATEMENT
-        || type == FOR_RANGE_LOOP
-        || type == WHILE_STATEMENT
-        || type == SWITCH_STATEMENT
-        || type == DO_STATEMENT
-        || type == CATCH_CLAUSE
+    return type == TS::IF_STATEMENT
+        || type == TS::FOR_STATEMENT
+        || type == TS::FOR_RANGE_LOOP
+        || type == TS::WHILE_STATEMENT
+        || type == TS::SWITCH_STATEMENT
+        || type == TS::DO_STATEMENT
+        || type == TS::CATCH_CLAUSE
         ;
 }
 

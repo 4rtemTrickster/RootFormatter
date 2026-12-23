@@ -14,6 +14,7 @@
 
 #include "Settings/Settings.h"
 #include "TS/SpanSet.h"
+#include "TS/TokenText.h"
 #include "TS/Types.h"
 
 namespace IndentDetail
@@ -26,7 +27,6 @@ using TS::ByteSpan;
 using TS::SpanSet;
 
 constexpr const char* LINE_LEADING_WHITESPACE = " \t\r";
-constexpr const char* NEW_LINE                = "\n";
 constexpr const char* CLOSING_BRACE_LINE      = "}\n";
 
 int count_continuation
@@ -154,7 +154,7 @@ std::string format_line
 
     if (std::string_view::npos == first)
     {
-        return NEW_LINE;
+        return std::string(TS::NEW_LINE);
     }
 
     std::string_view content = line.substr(first);
@@ -191,7 +191,7 @@ std::string format_line
 
     if (content.empty())
     {
-        return NEW_LINE;
+        return std::string(TS::NEW_LINE);
     }
 
     const bool inside_preproc_arg = preproc_arg_spans.count_covering(position) > 0;

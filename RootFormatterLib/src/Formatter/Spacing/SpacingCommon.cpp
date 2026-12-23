@@ -18,8 +18,6 @@ namespace SpacingDetail
 namespace
 {
 
-constexpr std::string_view PREPROC_PREFIX = "preproc";
-
 bool is_editable_gap(const std::string& source, const std::size_t begin, const std::size_t end, const SpanSet& skip_spans)
 {
     if (begin > end || end > source.size())
@@ -80,21 +78,21 @@ bool would_merge_tokens(const char left, const char right)
 
 bool is_preproc_node(const std::string_view type)
 {
-    return type.substr(0, PREPROC_PREFIX.size()) == PREPROC_PREFIX;
+    return type.substr(0, TS::PREPROC_PREFIX.size()) == TS::PREPROC_PREFIX;
 }
 
 bool is_preproc_container(const std::string_view type)
 {
-    return type.starts_with("preproc_if")
-        || type.starts_with("preproc_else")
-        || type.starts_with("preproc_elif");
+    return type.starts_with(TS::PREPROC_IF)
+        || type.starts_with(TS::PREPROC_ELSE)
+        || type.starts_with(TS::PREPROC_ELIF);
 }
 
 bool is_atomic_token(const std::string_view type)
 {
     // system_lib_string (<vector> of #include) is spacing-only: the indent
     // pass never sees it outside a preprocessor line.
-    return TS::is_atomic_token(type) || type == SYSTEM_LIB_STRING;
+    return TS::is_atomic_token(type) || type == TS::SYSTEM_LIB_STRING;
 }
 
 bool is_gap_space(const char ch)
@@ -177,7 +175,7 @@ void add_operator_gap_edits
 )
 {
     const std::string_view op_type = ts_node_type(op);
-    const bool angle = op_type == LESS || op_type == GREATER;
+    const bool angle = op_type == TS::LESS || op_type == TS::GREATER;
 
     const TSNode previous = ts_node_prev_sibling(op);
     if (!ts_node_is_null(previous))

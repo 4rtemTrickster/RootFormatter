@@ -19,55 +19,20 @@ namespace
 using TS::ByteSpan;
 using TS::SpanSet;
 
-// tree-sitter node types.
-constexpr const char* COMPOUND_STATEMENT = "compound_statement";
-constexpr const char* CASE_STATEMENT     = "case_statement";
-
-constexpr const char* ARGUMENT_LIST            = "argument_list";
-constexpr const char* PARAMETER_LIST           = "parameter_list";
-constexpr const char* PARENTHESIZED_EXPRESSION = "parenthesized_expression";
-constexpr const char* CONDITION_CLAUSE         = "condition_clause";
-constexpr const char* INITIALIZER_LIST         = "initializer_list";
-constexpr const char* FIELD_INITIALIZER_LIST   = "field_initializer_list";
-constexpr const char* CONDITIONAL_EXPRESSION   = "conditional_expression";
-
-constexpr const char* IF_STATEMENT    = "if_statement";
-constexpr const char* FOR_STATEMENT   = "for_statement";
-constexpr const char* WHILE_STATEMENT = "while_statement";
-constexpr const char* DO_STATEMENT    = "do_statement";
-constexpr const char* FOR_RANGE_LOOP  = "for_range_loop";
-constexpr const char* ELSE_CLAUSE     = "else_clause";
-
-constexpr const char* PREPROC_ARG = "preproc_arg";
-
-constexpr const char* ACCESS_SPECIFIER = "access_specifier";
-constexpr const char* PUBLIC           = "public";
-constexpr const char* PRIVATE          = "private";
-constexpr const char* PROTECTED        = "protected";
-
-constexpr const char* NAMESPACE_DEFINITION = "namespace_definition";
-
-// tree-sitter field names.
-constexpr const char* CONSEQUENCE_FIELD = "consequence";
-constexpr const char* ALTERNATIVE_FIELD = "alternative";
-constexpr const char* BODY_FIELD        = "body";
-
-TSNode child_by_field_name(const TSNode node, const char* field_name)
+TSNode child_by_field_name(const TSNode node, const std::string_view field_name)
 {
-    const uint32_t field_name_length = static_cast<uint32_t>(std::string_view(field_name).size());
-
-    return ts_node_child_by_field_name(node, field_name, field_name_length);
+    return ts_node_child_by_field_name(node, field_name.data(), static_cast<uint32_t>(field_name.size()));
 }
 
 bool is_continuation_node(const std::string_view type)
 {
-    return type == ARGUMENT_LIST
-        || type == PARAMETER_LIST
-        || type == PARENTHESIZED_EXPRESSION
-        || type == CONDITION_CLAUSE
-        || type == INITIALIZER_LIST
-        || type == FIELD_INITIALIZER_LIST
-        || type == CONDITIONAL_EXPRESSION
+    return type == TS::ARGUMENT_LIST
+        || type == TS::PARAMETER_LIST
+        || type == TS::PARENTHESIZED_EXPRESSION
+        || type == TS::CONDITION_CLAUSE
+        || type == TS::INITIALIZER_LIST
+        || type == TS::FIELD_INITIALIZER_LIST
+        || type == TS::CONDITIONAL_EXPRESSION
         ;
 }
 
@@ -79,7 +44,7 @@ void add_statement_body(const TSNode body, SpanSet& statement_spans)
         return;
     }
 
-    if (std::string_view(ts_node_type(body)) == COMPOUND_STATEMENT)
+    if (std::string_view(ts_node_type(body)) == TS::COMPOUND_STATEMENT)
     {
         return;
     }
@@ -91,13 +56,13 @@ void collect_statement_body_spans(const TSNode node, SpanSet& statement_spans)
 {
     const std::string_view type = ts_node_type(node);
 
-    if (type == IF_STATEMENT)
+    if (type == TS::IF_STATEMENT)
     {
-        add_statement_body(child_by_field_name(node, CONSEQUENCE_FIELD), statement_spans);
+        add_statement_body(child_by_field_name(node, TS::CONSEQUENCE_FIELD), statement_spans);
 
-        const TSNode alternative = child_by_field_name(node, ALTERNATIVE_FIELD);
+        const TSNode alternative = child_by_field_name(node, TS::ALTERNATIVE_FIELD);
 
-        if (!ts_node_is_null(alternative) && std::string_view(ts_node_type(alternative)) == ELSE_CLAUSE)
+        if (!ts_node_is_null(alternative) && std::string_view(ts_node_type(alternative)) == TS::ELSE_CLAUSE)
         {
             const uint32_t named_count = ts_node_named_child_count(alternative);
             for (uint32_t i = 0; i < named_count; ++i)
@@ -106,7 +71,7 @@ void collect_statement_body_spans(const TSNode node, SpanSet& statement_spans)
 
                 // else if: the nested if is traversed on its own, its body must not
                 // get an extra level from else_clause.
-                if (std::string_view(ts_node_type(child)) == IF_STATEMENT)
+                if (std::string_view(ts_node_type(child)) == TS::IF_STATEMENT)
                 {
                     continue;
                 }
@@ -119,13 +84,13 @@ void collect_statement_body_spans(const TSNode node, SpanSet& statement_spans)
             add_statement_body(alternative, statement_spans);
         }
     }
-    else if (type == FOR_STATEMENT
-          || type == WHILE_STATEMENT
-          || type == DO_STATEMENT
-          || type == FOR_RANGE_LOOP
+    else if (type == TS::FOR_STATEMENT
+          || type == TS::WHILE_STATEMENT
+          || type == TS::DO_STATEMENT
+          || type == TS::FOR_RANGE_LOOP
     )
     {
-        add_statement_body(child_by_field_name(node, BODY_FIELD), statement_spans);
+        add_statement_body(child_by_field_name(node, TS::BODY_FIELD), statement_spans);
     }
 }
 
@@ -142,7 +107,7 @@ void add_case_spans(const TSNode node, const ByteSpan span, SpanSet& block_spans
     {
         const TSNode child = ts_node_child(node, i);
 
-        if (std::string_view(ts_node_type(child)) != COMPOUND_STATEMENT)
+        if (std::string_view(ts_node_type(child)) != TS::COMPOUND_STATEMENT)
         {
             continue;
         }
@@ -170,7 +135,7 @@ void collect_access_specifier_spans(const TSNode node, SpanSet& access_specifier
 {
     const std::string_view type = ts_node_type(node);
 
-    if (type == ACCESS_SPECIFIER || type == PUBLIC || type == PRIVATE || type == PROTECTED)
+    if (type == TS::ACCESS_SPECIFIER || type == TS::PUBLIC || type == TS::PRIVATE || type == TS::PROTECTED)
     {
         access_specifier_spans.add({ts_node_start_byte(node), ts_node_end_byte(node)});
     }
@@ -209,12 +174,12 @@ void collect_spans
             atomic_token_spans.add(span);
         }
 
-        if (type == PREPROC_ARG)
+        if (type == TS::PREPROC_ARG)
         {
             preproc_arg_spans.add(span);
         }
 
-        if (type == CASE_STATEMENT)
+        if (type == TS::CASE_STATEMENT)
         {
             add_case_spans(node, span, block_spans);
         }
@@ -227,7 +192,7 @@ void collect_spans
             continuation_spans.add(span);
         }
 
-        if (type == NAMESPACE_DEFINITION)
+        if (type == TS::NAMESPACE_DEFINITION)
         {
             namespace_spans.add(span);
         }

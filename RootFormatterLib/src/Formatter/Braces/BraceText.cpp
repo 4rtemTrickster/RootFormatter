@@ -4,6 +4,8 @@
 #include <string>
 #include <string_view>
 
+#include "TS/TokenText.h"
+
 namespace BraceDetail
 {
 
@@ -74,25 +76,25 @@ bool is_at_line_end(const std::string& source, const std::size_t position)
         return true;
     }
 
-    if (tail.starts_with(LINE_COMMENT))
+    if (tail.starts_with(TS::LINE_COMMENT))
     {
         return true;
     }
 
-    if (!tail.starts_with(BLOCK_COMMENT_START))
+    if (!tail.starts_with(TS::BLOCK_COMMENT_START))
     {
         return false;
     }
 
     // After the block comment closes only spaces are allowed:
     // otherwise code remains on the brace line.
-    const std::size_t comment_end = tail.find(BLOCK_COMMENT_END, BLOCK_COMMENT_START.size());
+    const std::size_t comment_end = tail.find(TS::BLOCK_COMMENT_END, TS::BLOCK_COMMENT_START.size());
     if (comment_end == std::string_view::npos)
     {
         return false;
     }
 
-    return trim_horizontal(tail.substr(comment_end + BLOCK_COMMENT_END.size())).empty();
+    return trim_horizontal(tail.substr(comment_end + TS::BLOCK_COMMENT_END.size())).empty();
 }
 
 }  // namespace BraceDetail

@@ -16,22 +16,22 @@ namespace
 
 bool is_modifier_token(const std::string_view type)
 {
-    return type == STAR || type == AMP || type == AMP_AMP;
+    return type == TS::STAR || type == TS::AMP || type == TS::AMP_AMP;
 }
 
 bool is_modifier_declarator(const std::string_view type)
 {
-    return type == POINTER_DECLARATOR
-        || type == REFERENCE_DECLARATOR
-        || type == ABSTRACT_POINTER_DECLARATOR
-        || type == ABSTRACT_REFERENCE_DECLARATOR;
+    return type == TS::POINTER_DECLARATOR
+        || type == TS::REFERENCE_DECLARATOR
+        || type == TS::ABSTRACT_POINTER_DECLARATOR
+        || type == TS::ABSTRACT_REFERENCE_DECLARATOR;
 }
 
 bool is_parameter_declaration(const std::string_view type)
 {
-    return type == PARAMETER_DECLARATION
-        || type == OPTIONAL_PARAMETER_DECLARATION
-        || type == VARIADIC_PARAMETER_DECLARATION;
+    return type == TS::PARAMETER_DECLARATION
+        || type == TS::OPTIONAL_PARAMETER_DECLARATION
+        || type == TS::VARIADIC_PARAMETER_DECLARATION;
 }
 
 // The declarator carries a function type (int& f(), operator int&()): the
@@ -47,7 +47,7 @@ bool contains_function_declarator(const TSNode node)
 
         const std::string_view type = ts_node_type(current);
 
-        if (type == FUNCTION_DECLARATOR || type == ABSTRACT_FUNCTION_DECLARATOR)
+        if (type == TS::FUNCTION_DECLARATOR || type == TS::ABSTRACT_FUNCTION_DECLARATOR)
         {
             return true;
         }
@@ -84,23 +84,23 @@ ModifierContext modifier_context(const TSNode node)
             return ModifierContext::Parameters;
         }
 
-        if (type == TRAILING_RETURN_TYPE)
+        if (type == TS::TRAILING_RETURN_TYPE)
         {
             return ModifierContext::ReturnType;
         }
 
         // A cast, sizeof, new-expression or alias type: no readable location.
-        if (type == CAST_EXPRESSION || type == SIZEOF_EXPRESSION || type == NEW_EXPRESSION
-            || type == ALIAS_DECLARATION || type == TYPE_DEFINITION)
+        if (type == TS::CAST_EXPRESSION || type == TS::SIZEOF_EXPRESSION || type == TS::NEW_EXPRESSION
+            || type == TS::ALIAS_DECLARATION || type == TS::TYPE_DEFINITION)
         {
             return ModifierContext::None;
         }
 
-        if (type == TYPE_DESCRIPTOR)
+        if (type == TS::TYPE_DESCRIPTOR)
         {
             const TSNode parent = ts_node_parent(current);
 
-            if (!ts_node_is_null(parent) && std::string_view(ts_node_type(parent)) == TRAILING_RETURN_TYPE)
+            if (!ts_node_is_null(parent) && std::string_view(ts_node_type(parent)) == TS::TRAILING_RETURN_TYPE)
             {
                 return ModifierContext::ReturnType;
             }
@@ -112,7 +112,7 @@ ModifierContext modifier_context(const TSNode node)
 
         // Inside a function body. Declarations of the body are met earlier in
         // the walk, so only expressions and lambdas reach this boundary.
-        if (type == COMPOUND_STATEMENT)
+        if (type == TS::COMPOUND_STATEMENT)
         {
             return ModifierContext::None;
         }
@@ -120,7 +120,7 @@ ModifierContext modifier_context(const TSNode node)
         // The nearest enclosing declaration decides: int& f() wraps the
         // function declarator, so the function is a descendant, not an
         // ancestor (unlike a function pointer variable).
-        if (type == DECLARATION || type == FIELD_DECLARATION || type == FOR_RANGE_LOOP || type == FUNCTION_DEFINITION)
+        if (type == TS::DECLARATION || type == TS::FIELD_DECLARATION || type == TS::FOR_RANGE_LOOP || type == TS::FUNCTION_DEFINITION)
         {
             return contains_function_declarator(node) ? ModifierContext::ReturnType : ModifierContext::Variables;
         }
@@ -211,37 +211,37 @@ std::optional<TSNode> next_token(const TSNode node)
 // positions there is no type on the left to attach the modifier to.
 bool blocks_gap_before(const std::string_view type)
 {
-    return type == OPEN_PAREN
-        || type == COMMA
-        || type == SCOPE
-        || type == COMMENT
-        || type == LESS
-        || type == "="
-        || type == "?"
-        || type == ":"
-        || type == ";"
-        || type == "{"
-        || type == "}"
-        || type == "["
-        || type == "]";
+    return type == TS::OPEN_PAREN
+        || type == TS::COMMA
+        || type == TS::SCOPE
+        || type == TS::COMMENT
+        || type == TS::LESS
+        || type == TS::EQUAL
+        || type == TS::QUESTION
+        || type == TS::COLON
+        || type == TS::SEMICOLON
+        || type == TS::OPEN_BRACE
+        || type == TS::CLOSE_BRACE
+        || type == TS::OPEN_BRACKET
+        || type == TS::CLOSE_BRACKET;
 }
 
 // Same for the gap after a modifier: next to these tokens no space is added
 // or removed (vector<int*>, f(int&), int *a, b).
 bool blocks_gap_after(const std::string_view type)
 {
-    return type == OPEN_PAREN
-        || type == CLOSE_PAREN
-        || type == COMMA
-        || type == COMMENT
-        || type == GREATER
-        || type == "="
-        || type == ":"
-        || type == ";"
-        || type == "{"
-        || type == "}"
-        || type == "["
-        || type == "]";
+    return type == TS::OPEN_PAREN
+        || type == TS::CLOSE_PAREN
+        || type == TS::COMMA
+        || type == TS::COMMENT
+        || type == TS::GREATER
+        || type == TS::EQUAL
+        || type == TS::COLON
+        || type == TS::SEMICOLON
+        || type == TS::OPEN_BRACE
+        || type == TS::CLOSE_BRACE
+        || type == TS::OPEN_BRACKET
+        || type == TS::CLOSE_BRACKET;
 }
 
 void collect_modifier_gap_edits

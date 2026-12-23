@@ -4,7 +4,8 @@
 
 ### Moved / Restructured
 - `RootFormatterLib/src/Formatter/Formatter.cpp` - the free `with_indent()` that re-listed every Settings field -> `Settings::with_indent()` member (copy + two fields); a new setting can no longer be dropped silently.
-- `RootFormatterLib/src/TS/NodeTypes.h` (new) - shared block-node, atomic-token and identifier-char classification; `IndentSpans`, `SpacingCommon`, `CommaSpacing` and `BracePairs` use it instead of their local copies.
+- `RootFormatterLib/src/TS/NodeTypes.h` (new) - the whole tree-sitter C++ vocabulary (node types, tokens, keywords, field names, preprocessor prefixes) and the block-node, atomic-token and identifier-char classification. `IndentSpans`, `SpacingCommon`, `CommaSpacing`, `BracePairs` and the spacing passes use it instead of their local copies; no node name is defined anywhere else.
+- `RootFormatterLib/src/TS/TokenText.h` (new) - text of elements tree-sitter does not expose as named nodes: `NEW_LINE`, `CRLF`, `LINE_COMMENT`, `BLOCK_COMMENT_START`, `BLOCK_COMMENT_END`; used by the brace, line-ending and indent passes.
 - `TS/SpanSet.h` - `find_covering` keeps a running maximum of span ends, so the backward walk stops at the first span that can still cover.
 - `Indent/LineIndent.cpp` - `count_continuation` uses `block_spans.find_covering` instead of scanning every block span.
 
