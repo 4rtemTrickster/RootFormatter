@@ -5,6 +5,22 @@
 [![English](https://img.shields.io/badge/lang-English-blue.svg)](../../README.md)
 [![Русский](https://img.shields.io/badge/lang-Русский-red.svg)](README.ru.md)
 
+## Использование
+
+```text
+RootFormatter [options] <input>
+```
+
+| Опция | Описание |
+|-------|----------|
+| `-h, --help` | Показать справку |
+| `-v, --version` | Показать версию |
+| `-s, --settings <file>` | YAML-файл настроек форматирования |
+| `-o, --output <file>` | Выходной файл (по умолчанию stdout) |
+| `<input>` | Входной C++ файл |
+
+Возможности форматирования и все настройки описаны в [Documentation/ru/FORMATTING.ru.md](FORMATTING.ru.md).
+
 ## Сборка
 
 Требования: CMake 3.13+, Ninja, MSVC (Visual Studio 2019+, x64). vcpkg включён как git-сабмодуль, поэтому клонируйте рекурсивно:
@@ -35,22 +51,6 @@ out\build\Debug\RootFormatterIntegrationTests\RootFormatterIntegrationTests.exe
 | [tree-sitter](https://tree-sitter.github.io/tree-sitter/) | Фреймворк инкрементального разбора |
 | [tree-sitter-cpp](https://github.com/tree-sitter/tree-sitter-cpp) | Грамматика C++ (загружается через FetchContent при первой сборке — нужен интернет) |
 | [GoogleTest](https://github.com/google/googletest) | Юнит- и интеграционные тесты |
-
-## Использование
-
-```text
-RootFormatter [options] <input>
-```
-
-| Опция | Описание |
-|-------|----------|
-| `-h, --help` | Показать справку |
-| `-v, --version` | Показать версию |
-| `-s, --settings <file>` | YAML-файл настроек форматирования |
-| `-o, --output <file>` | Выходной файл (по умолчанию stdout) |
-| `<input>` | Входной C++ файл |
-
-Возможности форматирования и все настройки описаны в [Documentation/ru/FORMATTING.ru.md](FORMATTING.ru.md).
 
 ## Лицензия
 

@@ -5,6 +5,22 @@ A C++ source code formatter built on [tree-sitter](https://tree-sitter.github.io
 [![English](https://img.shields.io/badge/lang-English-blue.svg)](README.md)
 [![Русский](https://img.shields.io/badge/lang-Русский-red.svg)](Documentation/ru/README.ru.md)
 
+## Usage
+
+```text
+RootFormatter [options] <input>
+```
+
+| Option | Description |
+|--------|-------------|
+| `-h, --help` | Show help |
+| `-v, --version` | Show version |
+| `-s, --settings <file>` | YAML formatting settings file |
+| `-o, --output <file>` | Output file (stdout by default) |
+| `<input>` | Input C++ file |
+
+Formatting capabilities and all settings are described in [Documentation/en/FORMATTING.md](Documentation/en/FORMATTING.md).
+
 ## Building
 
 Prerequisites: CMake 3.13+, Ninja, MSVC (Visual Studio 2019+, x64). vcpkg is included as a git submodule, so clone recursively:
@@ -35,22 +51,6 @@ Versions are pinned in [vcpkg.json](vcpkg.json); vcpkg installs them into `vcpkg
 | [tree-sitter](https://tree-sitter.github.io/tree-sitter/) | Incremental parsing framework |
 | [tree-sitter-cpp](https://github.com/tree-sitter/tree-sitter-cpp) | C++ grammar (fetched via FetchContent on the first build - internet required) |
 | [GoogleTest](https://github.com/google/googletest) | Unit and integration tests |
-
-## Usage
-
-```text
-RootFormatter [options] <input>
-```
-
-| Option | Description |
-|--------|-------------|
-| `-h, --help` | Show help |
-| `-v, --version` | Show version |
-| `-s, --settings <file>` | YAML formatting settings file |
-| `-o, --output <file>` | Output file (stdout by default) |
-| `<input>` | Input C++ file |
-
-Formatting capabilities and all settings are described in [Documentation/en/FORMATTING.md](Documentation/en/FORMATTING.md).
 
 ## License
 
