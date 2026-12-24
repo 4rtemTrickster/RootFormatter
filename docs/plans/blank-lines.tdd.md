@@ -91,6 +91,33 @@
 - `WhitespaceAndLineEndingTests/BlankLinesStayEmpty` (переведён на `FormatSettingsCase`), `IndentKeepTests/KeepBlankLinesStayEmpty` — зафиксировано `RemoveBlankLinesInsideCBInCode: false`, чтобы пустые строки внутри скобок остались и проверялась их пустота/отсутствие отступа.
 - `FormatterLargeInputTests/LargeInputIsFormattedConsistently`, `ManySingleLineBlocksAreExpandedCorrectly` — ожидается пустая строка между соседними определениями функций; число переводов строк `4*N - 1`.
 
+## Исправления по ревью (`/orch-refine-code`, 2026-12-24)
+
+Запрос: «Исправь все о чем ты писал выше» — закрыть 4 пункта ревью
+`/orch-add-feature`. GATE 1 подтвердил: пункты 1–2 (исправление неверной
+классификации, меняют вывод) идут как дефекты с RED-тестом первым, пункты 3–4 —
+только тесты. Базовая линия до правок: 748/748 unit, 20/20 integration
+(коммит `215e87c`).
+
+| # | Задача | Валидация | Результат |
+|---|--------|-----------|-----------|
+| T1 | Дефект 1: объявления conversion-операторов (`operator bool() const;`) — объявления функций. Тест `ConversionOperatorDeclarationsAreFunctions` | сборка; `--gtest_filter=*ConversionOperatorDeclarationsAreFunctions*` | RED (runtime): 1 FAILED — фактический вывод без пустых строк после `operator bool() const;` и `operator int() const;` |
+| T2 | Фикс 1: в `declares_function` принимать `operator_cast` в поле `declarator` | `--gtest_filter=*Counts*` | GREEN: 48/48 PASS |
+| T3 | Дефект 2: блок `extern "C" { ... }` — «остальной» элемент counts. Тесты `ExternCBlockCountsAsOtherItem`, `ExternCBlockGetsBlankLinesWhenOtherCountIsOne` | сборка; `--gtest_filter=*ExternCBlock*` | RED (runtime): 2 FAILED — строки вокруг блока не удалялись при 0 и не вставлялись при 1 |
+| T4 | Фикс 2: в `collect_region_items` убрать специальный пропуск `has_transparent_body`, вести блок через общую ветку `ItemKind::Other` (как блок препроцессора); обновлены `FORMATTING.md` (en/ru) | `--gtest_filter=*Counts*` | GREEN: 50/50 PASS |
+| T5 | Пункт 3: `MillionBlankLinesAreClampedQuickly` переведён на raw string literals `R"(...)"` | сборка | GREEN (поведение не менялось) |
+| T6 | Пункт 4: характеризационный тест `CommentAdjacentRunIsClampedByKeepMax` (3 пустые строки у комментария → 2 при пределе 2) | сборка | GREEN без правок кода |
+| T7 | Полный прогон unit + integration | оба exe | 752/752 unit, 20/20 integration |
+| T8 | Ревью дельты `code-reviewer`, чистая сборка `--clean-first`, полный прогон | ревью-агент; `cmake --build out/build/Debug --clean-first`; оба exe | PASS: 752/752 unit, 20/20 integration |
+
+Добавленные гарантии:
+
+| # | Что гарантируется | Тест | Тип | Результат |
+|---|-------------------|------|-----|-----------|
+| 20 | Объявления conversion-операторов относятся к объявлениям функций (точное число пустых строк вокруг) | `ConversionOperatorDeclarationsAreFunctions` | unit | PASS |
+| 21 | Блок `extern "C" { ... }` — «остальной» элемент внешней области: строки вокруг него подчиняются `AroundOtherDefinitionsAndDeclarations`, элементы внутри сравниваются между собой | `ExternCBlockCountsAsOtherItem`, `ExternCBlockGetsBlankLinesWhenOtherCountIsOne` | unit | PASS |
+| 22 | Зажим `KeepMax...` применяется к сериям рядом с комментариями (3 → 2 при пределе 2) | `CommentAdjacentRunIsClampedByKeepMax` | unit | PASS |
+
 ## Merge evidence
 
 Чекпойнт-коммиты не создавались: правила репозитория (AGENTS.md, раздел 7)

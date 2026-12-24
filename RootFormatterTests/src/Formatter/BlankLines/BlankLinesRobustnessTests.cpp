@@ -81,9 +81,15 @@ TEST_F(FormatterBlankLinesRobustnessTest, MillionBlankLinesAreClampedQuickly)
     constexpr int BLANK_LINES = 1000000;
     constexpr long long TIME_BUDGET_MS = 15000;
 
-    std::string input = "void f()\n{\n}\n";
+    std::string input = R"(void f()
+{
+}
+)";
     input.append(BLANK_LINES, '\n');
-    input += "void g()\n{\n}\n";
+    input += R"(void g()
+{
+}
+)";
 
     std::string formatted;
     const auto start = std::chrono::steady_clock::now();
@@ -91,5 +97,12 @@ TEST_F(FormatterBlankLinesRobustnessTest, MillionBlankLinesAreClampedQuickly)
     const auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
 
     EXPECT_LT(elapsed_ms, TIME_BUDGET_MS);
-    EXPECT_EQ("void f()\n{\n}\n\nvoid g()\n{\n}\n", formatted);
+    EXPECT_EQ(R"(void f()
+{
+}
+
+void g()
+{
+}
+)", formatted);
 }

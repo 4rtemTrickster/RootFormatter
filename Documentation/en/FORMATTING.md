@@ -127,10 +127,11 @@ strings and character/string literals are token content and never change. A
 blank line directly after a line continuation (`\`) stays: removing it would
 splice the next line into the preprocessor directive. `template<...>` is not an
 item of its own: the declaration it wraps decides the count. A preprocessor block
-(`#if` / `#ifdef` / `#else` ...) is an "other" item of the enclosing declaration
-scope, and the items inside it are compared with each other; inside function
-bodies, enums and initializer lists it is ordinary code and only `KeepMax...`
-applies. The brace rule is textual: a line whose last non-space character is `{`
+(`#if` / `#ifdef` / `#else` ...) or a braced `extern "C" { ... }` block is an
+"other" item of the enclosing declaration scope, and the items inside it are
+compared with each other; a preprocessor block inside function bodies, enums and
+initializer lists is ordinary code and only `KeepMax...` applies. The brace rule
+is textual: a line whose last non-space character is `{`
 or whose first non-space character is `}` counts as a brace line (including
 macro lines). `FinalNewline` is part of `BlankLines`; a `FinalNewline` key at the
 root is ignored with a warning.

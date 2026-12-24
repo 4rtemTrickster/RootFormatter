@@ -100,6 +100,13 @@ bool declares_function(const TSNode node)
         declarator = declarator_child(declarator);
     }
 
+    // A conversion operator declaration (operator bool() const;) keeps the
+    // operator_cast node directly in the declarator field.
+    if (!ts_node_is_null(declarator) && node_type(declarator) == TS::OPERATOR_CAST)
+    {
+        return true;
+    }
+
     if (ts_node_is_null(declarator) || node_type(declarator) != TS::FUNCTION_DECLARATOR)
     {
         return false;
@@ -110,9 +117,9 @@ bool declares_function(const TSNode node)
 }
 
 // A nested class/struct/union/enum inside a class body is a field_declaration
-// whose type is the specifier with a body and which has no declarator. Any
-// declaration whose type defines such a body is a type definition (it takes
-// precedence over the declarator: struct S { int x; } s;).
+// whose type is the specifier with a body. Any declaration whose type defines
+// such a body is a type definition (it takes precedence over the declarator:
+// struct S { int x; } s;).
 bool declares_type_definition(const TSNode node)
 {
     const TSNode type_node = child_by_field_name(node, TS::TYPE_FIELD);
@@ -249,15 +256,10 @@ void collect_region_items(const TSNode container, const bool preproc, Region& re
             }
         }
 
-        if (has_transparent_body(child))
-        {
-            continue;
-        }
-
-        // A preprocessor block is an "other" item of this scope (blank lines
-        // around it follow the other-declarations count); the items inside it
-        // form their own scope.
-        if (is_preproc_container(type))
+        // A preprocessor block or a braced extern "C" body is an "other" item
+        // of this scope (blank lines around it follow the other-declarations
+        // count); the items inside it form their own scope.
+        if (is_preproc_container(type) || has_transparent_body(child))
         {
             region.items.push_back({ByteSpan{ts_node_start_byte(child), ts_node_end_byte(child)}, ItemKind::Other});
             continue;

@@ -300,6 +300,34 @@ void (*g)();
 void (*g)();
 )"
     },
+    FormatSettingsCase{
+          test_case_name("ConversionOperatorDeclarationsAreFunctions")
+        , Settings{}
+        , R"(struct S
+{
+    S();
+    ~S();
+    explicit operator bool() const;
+    operator int() const;
+    int x;
+    static int y;
+};
+)"
+        , R"(struct S
+{
+    S();
+
+    ~S();
+
+    explicit operator bool() const;
+
+    operator int() const;
+
+    int x;
+    static int y;
+};
+)"
+    },
 
     // Classes, structs and enums.
     FormatSettingsCase{
@@ -663,6 +691,46 @@ int y;
 )"
     },
     FormatSettingsCase{
+          test_case_name("ExternCBlockCountsAsOtherItem")
+        , Settings{}
+        , R"(int x;
+
+extern "C"
+{
+    void f();
+}
+
+int y;
+)"
+        , R"(int x;
+extern "C"
+{
+    void f();
+}
+int y;
+)"
+    },
+    FormatSettingsCase{
+          test_case_name("ExternCBlockGetsBlankLinesWhenOtherCountIsOne")
+        , make({.blank_lines = {.count_of_blank_lines = {.around_other_definitions_and_declarations = 1}}})
+        , R"(int x;
+extern "C"
+{
+    void f();
+}
+int y;
+)"
+        , R"(int x;
+
+extern "C"
+{
+    void f();
+}
+
+int y;
+)"
+    },
+    FormatSettingsCase{
           // #if inside a function body is code: blank lines in it are preserved.
           test_case_name("PreprocessorInsideFunctionIsCode")
         , Settings{}
@@ -757,6 +825,37 @@ int y;
     },
 
     // Comments keep the author's layout.
+    // Comments keep the author's layout, but KeepMax still applies to their runs.
+    FormatSettingsCase{
+          test_case_name("CommentAdjacentRunIsClampedByKeepMax")
+        , make({.blank_lines = {.keep_max_in_declarations = 2}})
+        , R"(void f()
+{
+}
+
+
+
+// about g
+
+
+
+void g()
+{
+}
+)"
+        , R"(void f()
+{
+}
+
+
+// about g
+
+
+void g()
+{
+}
+)"
+    },
     FormatSettingsCase{
           test_case_name("CommentLineKeepsBlankLinesAroundIt")
         , Settings{}
