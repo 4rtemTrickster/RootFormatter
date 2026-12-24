@@ -15,7 +15,21 @@ Braces:
   Style: Attach        # Keep | Attach | Allman
   SingleLine: Keep     # Keep | Attach | Allman
 LineEndings: Keep      # Lf | Crlf | Keep | Normalize
-FinalNewline: Keep     # Keep | Add | Remove
+BlankLines:
+  FinalNewline: Keep                          # Keep | Add | Remove — конец файла
+  KeepMaxBlankLinesInDeclarations: 2           # не больше N пустых строк в объявлениях
+  KeepMaxBlankLinesInCode: 2                   # не больше N пустых строк в коде
+  RemoveBlankLinesInsideCBInDeclarations: true # удалять пустые строки после '{' и перед '}'
+  RemoveBlankLinesInsideCBInCode: true
+  CountOfBlankLines:                           # точное число пустых строк вокруг элемента
+    AroundClassStructEnumDefinition: 1
+    AroundFunctionDeclarations: 1
+    AroundFunctionDefinitions: 1
+    AroundSingleLineFunctionDefinition: 0
+    AroundNamespaces: 1
+    AroundOtherDefinitionsAndDeclarations: 0
+    BeforeAccessSpecifier: 1
+    AfterAccessSpecifier: 1
 Spacing:
   AroundOperators: true      # true | false | отсутствует (keep)
   AfterComma: true           # true | false | отсутствует (keep)
@@ -74,6 +88,51 @@ Spacing:
 | `Crlf` | все строки заканчиваются `\r\n` |
 | `Keep` | сохранить окончания исходника; однородный файл сохраняет свой стиль целиком, смешанный — построчно |
 | `Normalize` | привести к наиболее частому окончанию в исходнике (при ничьей — `\n`) |
+
+`BlankLines` управляет пустыми строками между объявлениями и внутри тел
+функций. Проход удаляет или вставляет только целые пустые строки, остальные
+символы не меняются.
+
+| Ключ | Поведение |
+|------|-----------|
+| `KeepMaxBlankLinesInDeclarations` | максимум подряд идущих пустых строк на уровне файла, namespace, класса и enum (и рядом со строками препроцессора), по умолчанию `2` |
+| `KeepMaxBlankLinesInCode` | максимум подряд идущих пустых строк внутри тел функций и других блоков кода, по умолчанию `2` |
+| `RemoveBlankLinesInsideCBInDeclarations` | удалять пустые строки сразу после `{` и сразу перед `}` блоков объявлений (класс, структура, union, namespace, enum), по умолчанию `true` |
+| `RemoveBlankLinesInsideCBInCode` | то же для блоков кода (тела функций, `if`/`for`/`while`, лямбды), по умолчанию `true` |
+
+`CountOfBlankLines` задаёт точное число пустых строк вокруг объявления или
+определения; там, где встречаются два элемента, берётся большее из двух чисел:
+
+| Ключ | По умолчанию | Вокруг чего |
+|------|--------------|-------------|
+| `AroundClassStructEnumDefinition` | `1` | определений class, struct, union и enum с телом |
+| `AroundFunctionDeclarations` | `1` | объявлений функций (`void f();`, чисто виртуальные методы) |
+| `AroundFunctionDefinitions` | `1` | многострочных определений функций |
+| `AroundSingleLineFunctionDefinition` | `0` | однострочных определений функций и `= default` / `= delete` |
+| `AroundNamespaces` | `1` | определений namespace |
+| `AroundOtherDefinitionsAndDeclarations` | `0` | переменных, typedef, using, строк препроцессора и всего остального |
+| `BeforeAccessSpecifier` | `1` | перед `public:`, `private:`, `protected:` |
+| `AfterAccessSpecifier` | `1` | после `public:`, `private:`, `protected:` |
+
+Числовые значения (`KeepMax...` и все ключи `CountOfBlankLines`) должны быть
+целыми числами от `0` до `16`; любое другое значение — ошибка конфигурации с
+именем ключа. `KeepMax...` применяется после точных чисел, поэтому всегда
+остаётся верхней границей.
+
+Серии в начале и в конце файла не трогаются (конец файла остаётся за
+`FinalNewline`). Пустые строки рядом с комментариями сохраняют авторскую
+разметку (действует только ограничение `KeepMax...`). Пустые строки внутри
+комментариев, raw-строк и символьных/строковых литералов — содержимое токена и
+не меняются. Пустая строка сразу после переноса строки (`\`) остаётся: её
+удаление склеило бы следующую строку с директивой препроцессора. `template<...>`
+не считается отдельным элементом — вид задаёт обёрнутое им объявление. Блок
+препроцессора (`#if` / `#ifdef` / `#else` ...) — «остальной» элемент внешней
+области объявлений, а элементы внутри него сравниваются между собой; внутри
+тел функций, enum и списков инициализации это обычный код, к нему применяется
+только `KeepMax...`. Правило скобок текстовое: строкой со скобкой считается
+строка, у которой последний непробельный символ `{` или первый непробельный
+символ `}` (в том числе в строках макросов). `FinalNewline` входит в секцию
+`BlankLines`; ключ `FinalNewline` в корне игнорируется с предупреждением.
 
 `FinalNewline` управляет концом файла:
 

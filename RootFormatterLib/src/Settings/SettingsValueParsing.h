@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <initializer_list>
 #include <optional>
 #include <string>
@@ -40,6 +41,21 @@ inline constexpr std::string_view VARIABLES_KEY           = "Variables";
 inline constexpr std::string_view PARAMETERS_KEY          = "Parameters";
 inline constexpr std::string_view RETURN_TYPE_KEY         = "ReturnType";
 
+inline constexpr std::string_view BLANK_LINES_SECTION                        = "BlankLines";
+inline constexpr std::string_view KEEP_MAX_IN_DECLARATIONS_KEY               = "KeepMaxBlankLinesInDeclarations";
+inline constexpr std::string_view KEEP_MAX_IN_CODE_KEY                       = "KeepMaxBlankLinesInCode";
+inline constexpr std::string_view REMOVE_INSIDE_BRACES_IN_DECLARATIONS_KEY   = "RemoveBlankLinesInsideCBInDeclarations";
+inline constexpr std::string_view REMOVE_INSIDE_BRACES_IN_CODE_KEY           = "RemoveBlankLinesInsideCBInCode";
+inline constexpr std::string_view COUNT_OF_BLANK_LINES_KEY                   = "CountOfBlankLines";
+inline constexpr std::string_view AROUND_CLASS_STRUCT_ENUM_KEY               = "AroundClassStructEnumDefinition";
+inline constexpr std::string_view AROUND_FUNCTION_DECLARATIONS_KEY           = "AroundFunctionDeclarations";
+inline constexpr std::string_view AROUND_FUNCTION_DEFINITIONS_KEY            = "AroundFunctionDefinitions";
+inline constexpr std::string_view AROUND_SINGLE_LINE_FUNCTION_KEY            = "AroundSingleLineFunctionDefinition";
+inline constexpr std::string_view AROUND_NAMESPACES_KEY                      = "AroundNamespaces";
+inline constexpr std::string_view AROUND_OTHER_KEY                           = "AroundOtherDefinitionsAndDeclarations";
+inline constexpr std::string_view BEFORE_ACCESS_SPECIFIER_KEY                = "BeforeAccessSpecifier";
+inline constexpr std::string_view AFTER_ACCESS_SPECIFIER_KEY                 = "AfterAccessSpecifier";
+
 // Old name of SIZE_KEY: supported only to report an explicit migration error.
 inline constexpr std::string_view RENAMED_WIDTH_KEY = "Width";
 
@@ -79,6 +95,30 @@ TypeModifierSpacing parse_type_modifier_spacing(const std::string& value, std::s
 
 // Spacing key value: absence or explicit null mean keep (nullopt).
 std::optional<bool> parse_optional_bool(const YAML::Node& node, std::string_view key_name);
+
+// Blank line count: absence or explicit null mean the default. Anything but
+// an integer in [0, Settings::MAX_BLANK_LINES] is rejected with the key name.
+std::size_t parse_count(const YAML::Node& node, std::string_view section, std::string_view key_name, std::size_t default_value);
+
+// Boolean key value: absence or explicit null mean the default.
+bool parse_bool(const YAML::Node& node, std::string_view section, std::string_view key_name, bool default_value);
+
+/**
+ * @brief The BlankLines section: blank line settings and the moved end-of-file style.
+ */
+struct ParsedBlankLines
+{
+    FinalNewlineStyle final_newline = FinalNewlineStyle::Keep;
+    BlankLinesSettings blank_lines;
+};
+
+/**
+ * @brief Parses the BlankLines mapping with the same validation as other sections.
+ * @param node Value of the BlankLines key (must be a YAML mapping).
+ * @return Parsed settings; absent keys keep their defaults.
+ * @throws std::runtime_error on wrong types or out-of-range values.
+ */
+ParsedBlankLines parse_blank_lines_section(const YAML::Node& node);
 
 bool equals_case_insensitive(std::string_view lhs, std::string_view rhs);
 

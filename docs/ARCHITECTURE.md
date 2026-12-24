@@ -38,7 +38,7 @@ RootFormatter/
 │       ├── FileReader/       # file reading (FileReader)
 │       ├── FileWriter/       # file writing (FileWriter)
 │       ├── Formatter/        # formatting core: entry points and pipeline
-│       │                     # subfolders: Braces/, Indent/, Spacing/
+│       │                     # subfolders: BlankLines/, Braces/, Indent/, Spacing/
 │       ├── Logger/           # spdlog logging (Logger, LOG_* macros)
 │       ├── Settings/         # YAML settings (Settings)
 │       ├── Tools/            # utilities (Tools::print_exceptions)
@@ -48,6 +48,7 @@ RootFormatter/
 │   └── src/
 │       ├── Formatter/        # formatting tests (line endings, final newline,
 │       │                     # settings, idempotency, robustness, large input)
+│       │   ├── BlankLines/   # blank line tests (limits, braces, counts, robustness)
 │       │   ├── Braces/       # brace placement tests split by semantics (Allman,
 │       │   │                 # Attach, SingleLine, interaction)
 │       │   ├── Core/         # general formatting tests split by semantics (basic,

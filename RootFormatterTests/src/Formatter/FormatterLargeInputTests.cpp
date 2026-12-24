@@ -23,6 +23,13 @@ TEST_F(FormatterLargeInputTest, LargeInputIsFormattedConsistently)
     for (int i = 0; i < FUNCTION_COUNT; ++i)
     {
         const std::string index = std::to_string(i);
+
+        // Adjacent definitions are separated by one blank line by default.
+        if (i > 0)
+        {
+            expected += '\n';
+        }
+
         input += "int f" + index + "() {\nreturn " + index + ";\n}\n";
         expected += "int f" + index + "() {\n    return " + index + ";\n}\n";
     }
@@ -63,10 +70,12 @@ TEST_F(FormatterLargeInputTest, ManySingleLineBlocksAreExpandedCorrectly)
     Formatter formatter(make({.brace_style = BraceStyle::Attach, .single_line_brace_style = BraceStyle::Attach}));
     const std::string output = formatter.format(input);
 
-    // Every single-line block is expanded into exactly three lines, with no " { ... } " remnants.
+    // Every single-line block is expanded into exactly three lines and
+    // adjacent definitions are separated by one blank line, with no " { ... } "
+    // remnants.
     EXPECT_EQ(std::string::npos, output.find("{ return "));
-    EXPECT_EQ(static_cast<std::size_t>(FUNCTION_COUNT) * 3,
-              static_cast<std::size_t>(boost::range::count(output, '\n')));
+    const std::size_t expected_newlines = static_cast<std::size_t>(FUNCTION_COUNT) * 4 - 1;
+    EXPECT_EQ(expected_newlines, static_cast<std::size_t>(boost::range::count(output, '\n')));
 
     EXPECT_EQ(output, formatter.format(output));
 }

@@ -59,6 +59,10 @@ add_library(RootFormatterLib STATIC
     src/Formatter/LineEndings.cpp
     src/Formatter/EndOfFile.h
     src/Formatter/EndOfFile.cpp
+    src/Formatter/BlankLines/BlankLines.h
+    src/Formatter/BlankLines/BlankLines.cpp
+    src/Formatter/BlankLines/BlankLineStructure.h
+    src/Formatter/BlankLines/BlankLineStructure.cpp
 
     src/Settings/Settings.h
     src/Settings/Settings.cpp

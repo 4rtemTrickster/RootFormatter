@@ -44,6 +44,7 @@ try
     TypeModifierSpacingSettings type_modifiers;
     NamespaceStyle namespace_style     = NamespaceStyle::Keep;
     FinalNewlineStyle final_newline    = FinalNewlineStyle::Keep;
+    BlankLinesSettings blank_lines;
 
     if (const YAML::Node spacing = root[std::string(SPACING_SECTION)])
     {
@@ -123,14 +124,11 @@ try
         line_ending = parse_line_ending_style(line_endings_node.as<std::string>());
     }
 
-    if (const YAML::Node final_newline_node = root[std::string(FINAL_NEWLINE_KEY)])
+    if (const YAML::Node blank_lines_node = root[std::string(BLANK_LINES_SECTION)])
     {
-        if (!final_newline_node.IsScalar())
-        {
-            throw std::runtime_error("'finalnewline' must be a scalar");
-        }
-
-        final_newline = parse_final_newline_style(final_newline_node.as<std::string>());
+        const ParsedBlankLines parsed = parse_blank_lines_section(blank_lines_node);
+        final_newline = parsed.final_newline;
+        blank_lines = parsed.blank_lines;
     }
 
     if (const YAML::Node braces = root[std::string(BRACES_SECTION)])
@@ -234,7 +232,7 @@ try
               INDENT_SECTION
             , BRACES_SECTION
             , LINE_ENDINGS_SECTION
-            , FINAL_NEWLINE_KEY
+            , BLANK_LINES_SECTION
             , SPACING_SECTION
         }
     );
@@ -259,6 +257,7 @@ try
         , type_modifiers
         , namespace_style
         , final_newline
+        , blank_lines
     );
 }
 catch (...)

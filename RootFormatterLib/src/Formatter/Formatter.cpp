@@ -14,6 +14,7 @@
 #include "tree_sitter/api.h"
 
 #include "Braces/BraceLayout.h"
+#include "BlankLines/BlankLines.h"
 #include "EndOfFile.h"
 #include "Indent/IndentSpans.h"
 #include "Indent/InsertedLines.h"
@@ -330,11 +331,22 @@ try
         ? m_settings.with_indent(detected_indent->style, detected_indent->size)
         : effective_settings;
 
+    // Blank lines are formatted after the passes that change the line structure.
+    // The pass removes or inserts only empty lines, so the tree is rebuilt
+    // only when it edits something.
+    TS::TreePtr tree = parse_source(m_parser.get(), formatted);
+    std::string with_blank_lines = BlankLines::Apply(formatted, ts_tree_root_node(tree.get()), m_settings);
+
+    if (with_blank_lines != formatted)
+    {
+        formatted = std::move(with_blank_lines);
+        tree = parse_source(m_parser.get(), formatted);
+    }
+
+    // Line starts are taken after the blank line pass: it shifts the lines below it.
     const std::vector<std::size_t> inserted_line_starts = lines_inserted
         ? IndentDetail::detect_inserted_line_starts(source_code, formatted)
         : std::vector<std::size_t>{};
-
-    const TS::TreePtr tree = parse_source(m_parser.get(), formatted);
 
     // Line endings are counted on the original text, before the brace passes:
     // lines inserted by them must not affect the "most common" style.

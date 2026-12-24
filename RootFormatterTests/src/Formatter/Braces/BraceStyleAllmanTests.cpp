@@ -75,6 +75,7 @@ int x;
 class Foo
 {
 public:
+
 int x;
 };
 }
@@ -159,6 +160,7 @@ void f() {
 }
 )",
         R"(#define MACRO(x) { x; }
+
 void f()
 {
 }

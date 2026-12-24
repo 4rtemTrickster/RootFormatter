@@ -15,7 +15,21 @@ Braces:
   Style: Attach        # Keep | Attach | Allman
   SingleLine: Keep     # Keep | Attach | Allman
 LineEndings: Keep      # Lf | Crlf | Keep | Normalize
-FinalNewline: Keep     # Keep | Add | Remove
+BlankLines:
+  FinalNewline: Keep                          # Keep | Add | Remove - end of file handling
+  KeepMaxBlankLinesInDeclarations: 2           # at most N blank lines between declarations
+  KeepMaxBlankLinesInCode: 2                   # at most N blank lines inside function bodies
+  RemoveBlankLinesInsideCBInDeclarations: true # remove blank lines after '{' and before '}'
+  RemoveBlankLinesInsideCBInCode: true
+  CountOfBlankLines:                           # exact number of blank lines around an item
+    AroundClassStructEnumDefinition: 1
+    AroundFunctionDeclarations: 1
+    AroundFunctionDefinitions: 1
+    AroundSingleLineFunctionDefinition: 0
+    AroundNamespaces: 1
+    AroundOtherDefinitionsAndDeclarations: 0
+    BeforeAccessSpecifier: 1
+    AfterAccessSpecifier: 1
 Spacing:
   AroundOperators: true      # true | false | omitted (keep)
   AfterComma: true           # true | false | omitted (keep)
@@ -75,6 +89,51 @@ used to be always one tab per level, now it is `size` tabs per level (default
 | `Crlf` | every line ends with `\r\n` |
 | `Keep` | preserve the source endings; a uniform file keeps its style entirely, a mixed one is preserved line by line |
 | `Normalize` | convert to the most frequent ending in the source (`\n` on a tie) |
+
+`BlankLines` controls empty lines between declarations and inside function
+bodies. The pass removes or inserts only whole empty lines; every other
+character is kept.
+
+| Key | `BlankLines` |
+|-----|--------------|
+| `KeepMaxBlankLinesInDeclarations` | maximum number of consecutive blank lines at file, namespace, class and enum scope (and around preprocessor lines), default `2` |
+| `KeepMaxBlankLinesInCode` | maximum number of consecutive blank lines inside function bodies and other code blocks, default `2` |
+| `RemoveBlankLinesInsideCBInDeclarations` | remove blank lines directly after `{` and directly before `}` of declaration blocks (class, struct, union, namespace, enum), default `true` |
+| `RemoveBlankLinesInsideCBInCode` | the same for code blocks (function bodies, `if`/`for`/`while`, lambdas), default `true` |
+
+`CountOfBlankLines` sets the exact number of blank lines around a declaration
+or definition; where two items meet, the larger of the two counts applies:
+
+| Key | Default | Applies around |
+|-----|---------|----------------|
+| `AroundClassStructEnumDefinition` | `1` | class, struct, union and enum definitions with a body |
+| `AroundFunctionDeclarations` | `1` | function declarations (`void f();`, pure virtual methods) |
+| `AroundFunctionDefinitions` | `1` | multi-line function definitions |
+| `AroundSingleLineFunctionDefinition` | `0` | one-line function definitions and `= default` / `= delete` |
+| `AroundNamespaces` | `1` | namespace definitions |
+| `AroundOtherDefinitionsAndDeclarations` | `0` | variables, typedefs, aliases, preprocessor lines and everything else |
+| `BeforeAccessSpecifier` | `1` | before `public:`, `private:`, `protected:` |
+| `AfterAccessSpecifier` | `1` | after `public:`, `private:`, `protected:` |
+
+Numeric values (`KeepMax...` and every `CountOfBlankLines` key) must be whole
+numbers from `0` to `16`; any other value is a configuration error that names
+the key. `KeepMax...` is applied after the exact counts, so it always stays an
+upper limit.
+
+Runs at the start and at the end of the file are not touched (the end of file
+belongs to `FinalNewline`). Blank lines next to comments keep the author's layout
+(only the `KeepMax...` limit applies). Empty-looking lines inside comments, raw
+strings and character/string literals are token content and never change. A
+blank line directly after a line continuation (`\`) stays: removing it would
+splice the next line into the preprocessor directive. `template<...>` is not an
+item of its own: the declaration it wraps decides the count. A preprocessor block
+(`#if` / `#ifdef` / `#else` ...) is an "other" item of the enclosing declaration
+scope, and the items inside it are compared with each other; inside function
+bodies, enums and initializer lists it is ordinary code and only `KeepMax...`
+applies. The brace rule is textual: a line whose last non-space character is `{`
+or whose first non-space character is `}` counts as a brace line (including
+macro lines). `FinalNewline` is part of `BlankLines`; a `FinalNewline` key at the
+root is ignored with a warning.
 
 `FinalNewline` controls the end of file:
 

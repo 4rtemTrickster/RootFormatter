@@ -5,6 +5,8 @@
 #include <stdexcept>
 #include <string>
 
+#include <boost/algorithm/cxx11/any_of.hpp>
+
 #include "FileReader/FileReader.h"
 
 namespace
@@ -20,6 +22,28 @@ void validate_indent_size(const std::size_t size)
     if (size > Settings::MAX_INDENT_SIZE)
     {
         throw std::invalid_argument("Indent size is too large (max " + std::to_string(Settings::MAX_INDENT_SIZE) + ")");
+    }
+}
+
+void validate_blank_lines(const BlankLinesSettings& blank_lines)
+{
+    const auto counts =
+    {
+          blank_lines.keep_max_in_declarations
+        , blank_lines.keep_max_in_code
+        , blank_lines.count_of_blank_lines.around_class_struct_enum_definition
+        , blank_lines.count_of_blank_lines.around_function_declarations
+        , blank_lines.count_of_blank_lines.around_function_definitions
+        , blank_lines.count_of_blank_lines.around_single_line_function_definition
+        , blank_lines.count_of_blank_lines.around_namespaces
+        , blank_lines.count_of_blank_lines.around_other_definitions_and_declarations
+        , blank_lines.count_of_blank_lines.before_access_specifier
+        , blank_lines.count_of_blank_lines.after_access_specifier
+    };
+
+    if (boost::algorithm::any_of(counts, [](const std::size_t count) { return count > Settings::MAX_BLANK_LINES; }))
+    {
+        throw std::invalid_argument("Blank line count is too large (max " + std::to_string(Settings::MAX_BLANK_LINES) + ")");
     }
 }
 
@@ -45,6 +69,7 @@ Settings::Settings
     , TypeModifierSpacingSettings type_modifiers
     , NamespaceStyle namespace_style
     , FinalNewlineStyle final_newline
+    , BlankLinesSettings blank_lines
 )
     : m_indent_style(indent_style)
     , m_indent_size(indent_size)
@@ -64,8 +89,10 @@ Settings::Settings
     , m_type_modifiers(type_modifiers)
     , m_namespace_style(namespace_style)
     , m_final_newline(final_newline)
+    , m_blank_lines(blank_lines)
 {
     validate_indent_size(m_indent_size);
+    validate_blank_lines(m_blank_lines);
 }
 
 Settings Settings::with_indent(const IndentStyle style, const std::size_t size) const

@@ -174,6 +174,16 @@ INSTANTIATE_TEST_SUITE_P(Formats, CliIntegrationFormatTest, ::testing::Values
 )",
         "int main() {\r\n    return 0;\r\n}\r\n",
         "int main() {\r\nreturn 0;\r\n}\r\n"
+    },
+    FormatFileCase{
+        test_case_name("BlankLinesCountsAndRemoval"),
+        R"(BlankLines:
+  KeepMaxBlankLinesInDeclarations: 2
+  CountOfBlankLines:
+    AroundFunctionDefinitions: 2
+)",
+        "void f()\n{\n    g();\n}\n\n\nvoid h()\n{\n}\n",
+        "void f()\n{\n\n    g();\n\n}\n\n\n\nvoid h()\n{\n}\n"
     }
 ),
 ::testing::PrintToStringParamName());
@@ -235,6 +245,12 @@ INSTANTIATE_TEST_SUITE_P(FailingInvocations, CliIntegrationFailureTest, ::testin
         .name = test_case_name("InvalidSettingsContent"),
         .arguments = "",
         .settings_yaml = "Indent: [unclosed\n",
+        .with_input_file = true
+    },
+    CliFailureCase{
+        .name = test_case_name("NegativeBlankLinesCount"),
+        .arguments = "",
+        .settings_yaml = "BlankLines:\n  KeepMaxBlankLinesInCode: -1\n",
         .with_input_file = true
     }
 ),

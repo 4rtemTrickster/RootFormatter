@@ -8,7 +8,21 @@ Braces:
   Style: Attach        # Keep | Attach | Allman
   SingleLine: Keep     # Keep | Attach | Allman
 LineEndings: Keep      # Lf | Crlf | Keep | Normalize
-FinalNewline: Keep     # Keep | Add | Remove - end of file handling
+BlankLines:
+  FinalNewline: Keep                          # Keep | Add | Remove - end of file handling
+  KeepMaxBlankLinesInDeclarations: 2           # at most N blank lines between declarations
+  KeepMaxBlankLinesInCode: 2                   # at most N blank lines inside function bodies
+  RemoveBlankLinesInsideCBInDeclarations: true # remove blank lines right after '{' and right before '}' of classes, namespaces, enums
+  RemoveBlankLinesInsideCBInCode: true         # the same inside function bodies
+  CountOfBlankLines:                           # exact number of blank lines around an item
+    AroundClassStructEnumDefinition: 1
+    AroundFunctionDeclarations: 1
+    AroundFunctionDefinitions: 1
+    AroundSingleLineFunctionDefinition: 0
+    AroundNamespaces: 1
+    AroundOtherDefinitionsAndDeclarations: 0
+    BeforeAccessSpecifier: 1
+    AfterAccessSpecifier: 1
 Spacing:
   AroundOperators: true           # true | false | absent (keep)
   AfterComma: true                # true | false | absent (keep)

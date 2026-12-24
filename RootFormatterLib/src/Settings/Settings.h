@@ -84,6 +84,38 @@ struct TypeModifierSpacingSettings
 };
 
 /**
+ * @brief Exact number of blank lines around declarations and definitions.
+ * The larger of the two neighbours' counts is applied between two items.
+ */
+struct BlankLineCounts
+{
+    std::size_t around_class_struct_enum_definition       = 1; // class, struct, union or enum with a body
+    std::size_t around_function_declarations              = 1;
+    std::size_t around_function_definitions               = 1;
+    std::size_t around_single_line_function_definition    = 0; // body on one line, or "= default" / "= delete"
+    std::size_t around_namespaces                         = 1;
+    std::size_t around_other_definitions_and_declarations = 0; // variables, typedefs, preprocessor, ...
+    std::size_t before_access_specifier                   = 1;
+    std::size_t after_access_specifier                    = 1;
+
+    bool operator == (const BlankLineCounts&) const = default;
+};
+
+/**
+ * @brief Blank lines between declarations and inside function bodies.
+ */
+struct BlankLinesSettings
+{
+    std::size_t keep_max_in_declarations      = 2; // upper limit of blank lines at file, namespace and class scope
+    std::size_t keep_max_in_code              = 2; // upper limit of blank lines inside function bodies
+    bool remove_inside_braces_in_declarations = true; // blank lines right after '{' and right before '}'
+    bool remove_inside_braces_in_code         = true;
+    BlankLineCounts count_of_blank_lines;
+
+    bool operator == (const BlankLinesSettings&) const = default;
+};
+
+/**
  * @brief Formatting settings.
  * Immutable object: settings are created by factories and then only read.
  */
@@ -92,6 +124,8 @@ class Settings final
 public:
     static constexpr std::size_t DEFAULT_INDENT_SIZE = 4;
     static constexpr std::size_t MAX_INDENT_SIZE = 16;
+    // Upper limit of every blank line count: the "around" counts insert lines.
+    static constexpr std::size_t MAX_BLANK_LINES = 16;
 
     Settings() = default;
 
@@ -115,6 +149,7 @@ public:
         , TypeModifierSpacingSettings type_modifiers = {}
         , NamespaceStyle namespace_style = NamespaceStyle::Keep
         , FinalNewlineStyle final_newline = FinalNewlineStyle::Keep
+        , BlankLinesSettings blank_lines = {}
     );
 
     [[nodiscard]]
@@ -235,6 +270,13 @@ public:
     [[nodiscard]]
     FinalNewlineStyle final_newline() const noexcept { return m_final_newline; }
 
+    /**
+     * @brief Blank lines between declarations and inside function bodies.
+     * @return Blank line settings.
+     */
+    [[nodiscard]]
+    BlankLinesSettings blank_lines() const noexcept { return m_blank_lines; }
+
     bool operator == (const Settings&) const = default;
 
 private:
@@ -257,4 +299,5 @@ private:
     TypeModifierSpacingSettings m_type_modifiers;
     NamespaceStyle m_namespace_style = NamespaceStyle::Keep;
     FinalNewlineStyle m_final_newline = FinalNewlineStyle::Keep;
+    BlankLinesSettings m_blank_lines;
 };

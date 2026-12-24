@@ -111,13 +111,83 @@ inline std::vector<InvalidSettingsCase> invalid_settings_cases()
 )"
         },
         InvalidSettingsCase{
+              "NonMappingBlankLinesSection"
+            , R"(BlankLines: 4
+)"
+        },
+        InvalidSettingsCase{
+              "NonMappingCountOfBlankLines"
+            , R"(BlankLines:
+  CountOfBlankLines: 4
+)"
+        },
+        InvalidSettingsCase{
+              "NegativeKeepMaxBlankLines"
+            , R"(BlankLines:
+  KeepMaxBlankLinesInDeclarations: -1
+)"
+        },
+        InvalidSettingsCase{
+              "FractionalBlankLineCount"
+            , R"(BlankLines:
+  KeepMaxBlankLinesInCode: 2.5
+)"
+        },
+        InvalidSettingsCase{
+              "NonNumericBlankLineCount"
+            , R"(BlankLines:
+  KeepMaxBlankLinesInDeclarations: abc
+)"
+        },
+        InvalidSettingsCase{
+              "NonScalarBlankLineCount"
+            , R"(BlankLines:
+  KeepMaxBlankLinesInCode: [1]
+)"
+        },
+        InvalidSettingsCase{
+              "NegativeAroundCount"
+            , R"(BlankLines:
+  CountOfBlankLines:
+    AroundFunctionDefinitions: -2
+)"
+        },
+        InvalidSettingsCase{
+              "BlankLineCountTooLarge"
+            , R"(BlankLines:
+  CountOfBlankLines:
+    AroundNamespaces: 17
+)"
+        },
+        InvalidSettingsCase{
+              "NonBoolRemoveBlankLines"
+            , R"(BlankLines:
+  RemoveBlankLinesInsideCBInCode: Banana
+)"
+        },
+        InvalidSettingsCase{
               "UnknownFinalNewlineStyle"
-            , R"(FinalNewline: Bananas
+            , R"(BlankLines:
+  FinalNewline: Bananas
 )"
         },
         InvalidSettingsCase{
               "NonStringFinalNewlineStyle"
-            , R"(FinalNewline: 4
+            , R"(BlankLines:
+  FinalNewline: 4
+)"
+        },
+        InvalidSettingsCase{
+              "LowercaseBlankLinesSection"
+            , R"(blanklines:
+  keepmaxblanklinesincode: 2
+)"
+        },
+        InvalidSettingsCase{
+              "LowercaseCountOfBlankLinesKey"
+            , R"(BlankLines:
+  CountOfBlankLines:
+    aroundnamespaces: 2
 )"
         },
         InvalidSettingsCase{

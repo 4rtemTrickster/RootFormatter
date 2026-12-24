@@ -39,6 +39,7 @@ return 0;
 )",
         R"(#define A(x) \
     x + 1
+
 int main() {
     return 0;
 }
