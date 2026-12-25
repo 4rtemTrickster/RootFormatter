@@ -101,8 +101,11 @@ void bar();
 )",
         R"(class Foo {
 public:
+
     int x;
+
 private:
+
     void bar();
 };
 )"

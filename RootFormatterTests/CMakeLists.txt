@@ -23,6 +23,11 @@ add_executable(RootFormatterTests
     src/Formatter/FormatterRobustnessTests.cpp
     src/Formatter/FormatterLargeInputTests.cpp
 
+    src/Formatter/BlankLines/BlankLinesMaxTests.cpp
+    src/Formatter/BlankLines/BlankLinesBracesTests.cpp
+    src/Formatter/BlankLines/BlankLinesCountsTests.cpp
+    src/Formatter/BlankLines/BlankLinesRobustnessTests.cpp
+
     src/Formatter/Spacing/SpacingOperatorTests.cpp
     src/Formatter/Spacing/SpacingCommaTests.cpp
     src/Formatter/Spacing/SpacingKeywordParenTests.cpp

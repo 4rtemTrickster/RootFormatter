@@ -108,7 +108,8 @@ Braces:
   Style: Allman
   SingleLine: Attach
 LineEndings: Crlf
-FinalNewline: Remove
+BlankLines:
+  FinalNewline: Remove
 Spacing:
   AroundOperators: true
   AfterComma: false
@@ -297,19 +298,22 @@ Spacing:
         },
         ValidSettingsCase{
               "FinalNewlineAdd"
-            , R"(FinalNewline: Add
+            , R"(BlankLines:
+  FinalNewline: Add
 )"
             , make({.final_newline = FinalNewlineStyle::Add})
         },
         ValidSettingsCase{
               "FinalNewlineRemove"
-            , R"(FinalNewline: Remove
+            , R"(BlankLines:
+  FinalNewline: Remove
 )"
             , make({.final_newline = FinalNewlineStyle::Remove})
         },
         ValidSettingsCase{
               "FinalNewlineKeep"
-            , R"(FinalNewline: Keep
+            , R"(BlankLines:
+  FinalNewline: Keep
 )"
             , make()
         },
@@ -318,6 +322,119 @@ Spacing:
             , R"(Indent:
   NamespaceIndent: Keep
   Banana: 1
+)"
+            , make()
+        },
+        ValidSettingsCase{
+              "BlankLinesKeepMax"
+            , R"(BlankLines:
+  KeepMaxBlankLinesInDeclarations: 1
+  KeepMaxBlankLinesInCode: 3
+)"
+            , make({.blank_lines = {.keep_max_in_declarations = 1, .keep_max_in_code = 3}})
+        },
+        ValidSettingsCase{
+              "BlankLinesRemoveInsideBraces"
+            , R"(BlankLines:
+  RemoveBlankLinesAfterOpenBraceInDeclarations: false
+  RemoveBlankLinesBeforeCloseBraceInDeclarations: false
+  RemoveBlankLinesAfterOpenBraceInCode: false
+  RemoveBlankLinesBeforeCloseBraceInCode: false
+)"
+            , make({.blank_lines = {
+                  .remove_after_open_brace_in_declarations = false
+                , .remove_before_close_brace_in_declarations = false
+                , .remove_after_open_brace_in_code = false
+                , .remove_before_close_brace_in_code = false
+              }})
+        },
+        ValidSettingsCase{
+              "BlankLinesRemoveInsideBracesIndependent"
+            , R"(BlankLines:
+  RemoveBlankLinesAfterOpenBraceInDeclarations: false
+  RemoveBlankLinesBeforeCloseBraceInCode: false
+)"
+            , make({.blank_lines = {
+                  .remove_after_open_brace_in_declarations = false
+                , .remove_before_close_brace_in_code = false
+              }})
+        },
+        ValidSettingsCase{
+              "BlankLinesOldInsideBracesKeysIgnored"
+            , R"(BlankLines:
+  RemoveBlankLinesInsideCBInDeclarations: false
+  RemoveBlankLinesInsideCBInCode: false
+)"
+            , make()
+        },
+        ValidSettingsCase{
+              "BlankLinesCounts"
+            , R"(BlankLines:
+  CountOfBlankLines:
+    AroundClassStructEnumDefinition: 2
+    AroundFunctionDeclarations: 3
+    AroundFunctionDefinitions: 4
+    AroundSingleLineFunctionDefinition: 5
+    AroundNamespaces: 6
+    AroundOtherDefinitionsAndDeclarations: 7
+    BeforeAccessSpecifier: 8
+    AfterAccessSpecifier: 9
+)"
+            , make
+              ({
+                  .blank_lines =
+                    {
+                        .count_of_blank_lines =
+                          {
+                              .around_class_struct_enum_definition       = 2
+                            , .around_function_declarations              = 3
+                            , .around_function_definitions               = 4
+                            , .around_single_line_function_definition    = 5
+                            , .around_namespaces                         = 6
+                            , .around_other_definitions_and_declarations = 7
+                            , .before_access_specifier                   = 8
+                            , .after_access_specifier                    = 9
+                          }
+                    }
+              })
+        },
+        ValidSettingsCase{
+              "BlankLinesZeroCounts"
+            , R"(BlankLines:
+  KeepMaxBlankLinesInDeclarations: 0
+  CountOfBlankLines:
+    AroundFunctionDefinitions: 0
+)"
+            , make({.blank_lines = {.keep_max_in_declarations = 0, .count_of_blank_lines = {.around_function_definitions = 0}}})
+        },
+        ValidSettingsCase{
+              "BlankLinesMaxCountAccepted"
+            , R"(BlankLines:
+  KeepMaxBlankLinesInCode: 16
+)"
+            , make({.blank_lines = {.keep_max_in_code = Settings::MAX_BLANK_LINES}})
+        },
+        ValidSettingsCase{
+              "BlankLinesExplicitNullKeepsDefault"
+            , R"(BlankLines:
+  RemoveBlankLinesAfterOpenBraceInCode:
+  RemoveBlankLinesBeforeCloseBraceInCode:
+)"
+            , make()
+        },
+        ValidSettingsCase{
+              "BlankLinesUnknownKeyIgnored"
+            , R"(BlankLines:
+  Banana: 1
+  CountOfBlankLines:
+    Banana: 1
+)"
+            , make()
+        },
+        ValidSettingsCase{
+              // The key moved under BlankLines: the old place is an unknown key now.
+              "RootFinalNewlineIsIgnored"
+            , R"(FinalNewline: Add
 )"
             , make()
         }

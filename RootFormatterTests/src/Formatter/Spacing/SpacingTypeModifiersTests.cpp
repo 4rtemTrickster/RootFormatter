@@ -80,6 +80,7 @@ for (auto && e : v) {
     int& r;
     int* p;
 };
+
 for (auto&& e : v) {
     use(e);
 }
@@ -280,6 +281,7 @@ void f();
 int * g();
 )",
         R"(int& f();
+
 int* g();
 )"
     },
@@ -355,7 +357,9 @@ void f(int& b);
 int *& c = y;
 )",
         R"(int & a = x;
+
 void f(int& b);
+
 int *& c = y;
 )"
     },
@@ -367,7 +371,9 @@ void f(int & b);
 int & g();
 )",
         R"(int& a = x;
+
 void f(int & b);
+
 int & g();
 )"
     },

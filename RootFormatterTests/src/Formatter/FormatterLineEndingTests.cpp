@@ -84,7 +84,7 @@ INSTANTIATE_TEST_SUITE_P(LineEndings, FormatterLineEndingTest, ::testing::Values
     },
     FormatSettingsCase{
           test_case_name("CrlfBlankLinesStayEmpty")
-        , make({.line_ending = LineEndingStyle::Crlf})
+        , make({.line_ending = LineEndingStyle::Crlf, .blank_lines = {.count_of_blank_lines = {.around_other_definitions_and_declarations = 1}}})
         , "int a;\n\nint b;\n"
         , "int a;\r\n\r\nint b;\r\n"
     },

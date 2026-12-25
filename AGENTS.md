@@ -8,7 +8,7 @@
 - **License:** MIT (© 2025 4rtemTrickster)
 - **Default branch:** `dev` (tracking `origin/dev`)
 - **Language of commits and code comments:** English
-- **Status:** the core builds, formatting is implemented (BraceLayout, Spacing, IndentDetection, LineEndings, TextEdits); the CLI and YAML configuration work
+- **Status:** the core builds, formatting is implemented (BraceLayout, Spacing, IndentDetection, LineEndings, BlankLines, TextEdits); the CLI and YAML configuration work
 
 ### Project Goal
 
@@ -104,7 +104,7 @@ Full option and settings reference: `README.md` (Usage, Settings) and `config/fo
 
 - Options: `-h/--help`, `-v/--version`, `-s/--settings <file>`, `-o/--output <file>`, `<input>` (required).
 - Return codes: `0` - success, `1` - error (missing input file, invalid arguments, parsing/formatting error, failed output write).
-- Defaults without `--settings`: 4-space indentation, brace placement unchanged (`keep`), line endings preserved from the source (`keep`), token spacing unchanged (keep).
+- Defaults without `--settings`: 4-space indentation, brace placement unchanged (`keep`), line endings preserved from the source (`keep`), token spacing unchanged (keep), blank-line layout from `BlankLines` (max 2, blank lines inside braces removed, one blank line around function/class/namespace definitions and access specifiers).
 
 ## 4. Code Standards (CRITICAL)
 

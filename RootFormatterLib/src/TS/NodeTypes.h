@@ -20,6 +20,10 @@ namespace TS
 inline constexpr std::string_view CONSEQUENCE_FIELD = "consequence";
 inline constexpr std::string_view ALTERNATIVE_FIELD = "alternative";
 inline constexpr std::string_view BODY_FIELD        = "body";
+inline constexpr std::string_view DECLARATOR_FIELD  = "declarator";
+inline constexpr std::string_view NAME_FIELD        = "name";
+inline constexpr std::string_view CONDITION_FIELD   = "condition";
+inline constexpr std::string_view TYPE_FIELD        = "type";
 
 //////////////////////////////////////////////////////////////////////////////
 // Statements and blocks.
@@ -40,6 +44,8 @@ inline constexpr std::string_view ELSE_CLAUSE            = "else_clause";
 inline constexpr std::string_view CATCH_CLAUSE           = "catch_clause";
 inline constexpr std::string_view FUNCTION_DEFINITION    = "function_definition";
 inline constexpr std::string_view NAMESPACE_DEFINITION   = "namespace_definition";
+inline constexpr std::string_view TRANSLATION_UNIT       = "translation_unit";
+inline constexpr std::string_view LINKAGE_SPECIFICATION  = "linkage_specification";
 
 //////////////////////////////////////////////////////////////////////////////
 // Expressions and constructs.
@@ -88,6 +94,18 @@ inline constexpr std::string_view TYPE_DESCRIPTOR                = "type_descrip
 inline constexpr std::string_view ALIAS_DECLARATION              = "alias_declaration";
 inline constexpr std::string_view TYPE_DEFINITION                = "type_definition";
 inline constexpr std::string_view ACCESS_SPECIFIER               = "access_specifier";
+inline constexpr std::string_view CLASS_SPECIFIER                = "class_specifier";
+inline constexpr std::string_view STRUCT_SPECIFIER               = "struct_specifier";
+inline constexpr std::string_view UNION_SPECIFIER                = "union_specifier";
+inline constexpr std::string_view ENUM_SPECIFIER                 = "enum_specifier";
+inline constexpr std::string_view TEMPLATE_DECLARATION           = "template_declaration";
+inline constexpr std::string_view DEFAULT_METHOD_CLAUSE          = "default_method_clause";
+inline constexpr std::string_view DELETE_METHOD_CLAUSE           = "delete_method_clause";
+inline constexpr std::string_view IDENTIFIER                     = "identifier";
+inline constexpr std::string_view FIELD_IDENTIFIER               = "field_identifier";
+inline constexpr std::string_view DESTRUCTOR_NAME                = "destructor_name";
+inline constexpr std::string_view TEMPLATE_FUNCTION              = "template_function";
+inline constexpr std::string_view OPERATOR_CAST                  = "operator_cast";
 
 //////////////////////////////////////////////////////////////////////////////
 // Literals, comments and preprocessor.

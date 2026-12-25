@@ -136,6 +136,46 @@ TEST(SettingsSpacingTest, UnknownKeyIsIgnored)
 )"));
 }
 
+TEST(SettingsBlankLinesTest, DefaultsMatchSpec)
+{
+    const BlankLinesSettings defaults;
+
+    EXPECT_EQ(2u, defaults.keep_max_in_declarations);
+    EXPECT_EQ(2u, defaults.keep_max_in_code);
+    EXPECT_TRUE(defaults.remove_after_open_brace_in_declarations);
+    EXPECT_TRUE(defaults.remove_before_close_brace_in_declarations);
+    EXPECT_TRUE(defaults.remove_after_open_brace_in_code);
+    EXPECT_TRUE(defaults.remove_before_close_brace_in_code);
+    EXPECT_EQ(1u, defaults.count_of_blank_lines.around_class_struct_enum_definition);
+    EXPECT_EQ(1u, defaults.count_of_blank_lines.around_function_declarations);
+    EXPECT_EQ(1u, defaults.count_of_blank_lines.around_function_definitions);
+    EXPECT_EQ(0u, defaults.count_of_blank_lines.around_single_line_function_definition);
+    EXPECT_EQ(1u, defaults.count_of_blank_lines.around_namespaces);
+    EXPECT_EQ(0u, defaults.count_of_blank_lines.around_other_definitions_and_declarations);
+    EXPECT_EQ(1u, defaults.count_of_blank_lines.before_access_specifier);
+    EXPECT_EQ(1u, defaults.count_of_blank_lines.after_access_specifier);
+
+    EXPECT_EQ(defaults, Settings{}.blank_lines());
+    EXPECT_EQ(defaults, TestSettings::make().blank_lines());
+    EXPECT_EQ(defaults, Settings::FromString("").blank_lines());
+}
+
+TEST(SettingsBlankLinesTest, RejectsCountsOutOfRange)
+{
+    EXPECT_THROW(TestSettings::make({.blank_lines = {.keep_max_in_code = Settings::MAX_BLANK_LINES + 1}}), std::invalid_argument);
+    EXPECT_THROW
+    (
+        TestSettings::make({.blank_lines = {.count_of_blank_lines = {.around_namespaces = Settings::MAX_BLANK_LINES + 1}}}),
+        std::invalid_argument
+    );
+}
+
+TEST(SettingsBlankLinesTest, RootFinalNewlineIsIgnored)
+{
+    // The key lives under BlankLines now; the old place is an unknown key.
+    EXPECT_EQ(FinalNewlineStyle::Keep, Settings::FromString("FinalNewline: Remove\n").final_newline());
+}
+
 TEST(SettingsTypeModifiersTest, DefaultsAreKeep)
 {
     const Settings settings{};
