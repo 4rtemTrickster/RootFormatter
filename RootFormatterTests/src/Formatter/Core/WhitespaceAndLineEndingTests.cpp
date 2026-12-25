@@ -38,7 +38,7 @@ INSTANTIATE_TEST_SUITE_P(WhitespaceAndLineEnding, FormatterWhitespaceAndLineEndi
     FormatSettingsCase{
         // Blank lines inside braces stay empty (not indented) when they are kept.
         test_case_name("BlankLinesStayEmpty"),
-        make({.blank_lines = {.remove_inside_braces_in_code = false}}),
+        make({.blank_lines = {.remove_after_open_brace_in_code = false, .remove_before_close_brace_in_code = false}}),
         R"(int main() {
 
 return 0;

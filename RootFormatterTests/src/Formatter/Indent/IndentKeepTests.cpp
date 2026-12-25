@@ -36,7 +36,7 @@ INSTANTIATE_TEST_SUITE_P(IndentKeep, FormatterIndentKeepTest, ::testing::Values
     },
     FormatSettingsCase{
         test_case_name("KeepBlankLinesStayEmpty"),
-        make({.indent_style = IndentStyle::Keep, .blank_lines = {.remove_inside_braces_in_code = false}}),
+        make({.indent_style = IndentStyle::Keep, .blank_lines = {.remove_after_open_brace_in_code = false}}),
         "int main() {\n\t\nreturn 0;\n}\n",
         R"(int main() {
 

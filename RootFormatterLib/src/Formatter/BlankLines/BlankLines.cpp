@@ -366,13 +366,18 @@ void adjust_run
 
     if (!next_to_comment)
     {
-        const bool braces = data.source[previous_position] == TS::OPEN_BRACE.front()
-                         || data.source[next_position] == TS::CLOSE_BRACE.front();
+        const bool after_open_brace = data.source[previous_position] == TS::OPEN_BRACE.front();
+        const bool before_close_brace = data.source[next_position] == TS::CLOSE_BRACE.front();
 
-        if (braces)
+        if (after_open_brace || before_close_brace)
         {
-            const bool remove = in_code ? blank_lines.remove_inside_braces_in_code
-                                        : blank_lines.remove_inside_braces_in_declarations;
+            const bool remove_after = in_code ? blank_lines.remove_after_open_brace_in_code
+                                              : blank_lines.remove_after_open_brace_in_declarations;
+            const bool remove_before = in_code ? blank_lines.remove_before_close_brace_in_code
+                                               : blank_lines.remove_before_close_brace_in_declarations;
+            // An empty block has one run next to both braces: either flag may remove it.
+            const bool remove = (after_open_brace && remove_after)
+                             || (before_close_brace && remove_before);
             wanted = remove ? 0 : count;
         }
         else if (between_items)

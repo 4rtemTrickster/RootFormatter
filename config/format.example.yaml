@@ -12,8 +12,10 @@ BlankLines:
   FinalNewline: Keep                          # Keep | Add | Remove - end of file handling
   KeepMaxBlankLinesInDeclarations: 2           # at most N blank lines between declarations
   KeepMaxBlankLinesInCode: 2                   # at most N blank lines inside function bodies
-  RemoveBlankLinesInsideCBInDeclarations: true # remove blank lines right after '{' and right before '}' of classes, namespaces, enums
-  RemoveBlankLinesInsideCBInCode: true         # the same inside function bodies
+  RemoveBlankLinesAfterOpenBraceInDeclarations: true   # remove blank lines right after '{' of classes, namespaces, enums
+  RemoveBlankLinesBeforeCloseBraceInDeclarations: true # remove blank lines right before '}' of classes, namespaces, enums
+  RemoveBlankLinesAfterOpenBraceInCode: true           # the same after '{' inside function bodies
+  RemoveBlankLinesBeforeCloseBraceInCode: true         # the same before '}' inside function bodies
   CountOfBlankLines:                           # exact number of blank lines around an item
     AroundClassStructEnumDefinition: 1
     AroundFunctionDeclarations: 1

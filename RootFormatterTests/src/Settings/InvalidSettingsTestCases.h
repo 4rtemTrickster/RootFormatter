@@ -162,7 +162,7 @@ inline std::vector<InvalidSettingsCase> invalid_settings_cases()
         InvalidSettingsCase{
               "NonBoolRemoveBlankLines"
             , R"(BlankLines:
-  RemoveBlankLinesInsideCBInCode: Banana
+  RemoveBlankLinesAfterOpenBraceInCode: Banana
 )"
         },
         InvalidSettingsCase{

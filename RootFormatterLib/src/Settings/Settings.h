@@ -108,8 +108,10 @@ struct BlankLinesSettings
 {
     std::size_t keep_max_in_declarations      = 2; // upper limit of blank lines at file, namespace and class scope
     std::size_t keep_max_in_code              = 2; // upper limit of blank lines inside function bodies
-    bool remove_inside_braces_in_declarations = true; // blank lines right after '{' and right before '}'
-    bool remove_inside_braces_in_code         = true;
+    bool remove_after_open_brace_in_declarations   = true; // blank line right after '{' of declarations
+    bool remove_before_close_brace_in_declarations = true; // blank line right before '}' of declarations
+    bool remove_after_open_brace_in_code           = true; // blank line right after '{' of code blocks
+    bool remove_before_close_brace_in_code         = true; // blank line right before '}' of code blocks
     BlankLineCounts count_of_blank_lines;
 
     bool operator == (const BlankLinesSettings&) const = default;

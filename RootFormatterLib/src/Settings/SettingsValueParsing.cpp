@@ -243,15 +243,25 @@ ParsedBlankLines parse_blank_lines_section(const YAML::Node& node)
 
     blank_lines.keep_max_in_declarations = read_count(KEEP_MAX_IN_DECLARATIONS_KEY, blank_lines.keep_max_in_declarations);
     blank_lines.keep_max_in_code         = read_count(KEEP_MAX_IN_CODE_KEY, blank_lines.keep_max_in_code);
-    blank_lines.remove_inside_braces_in_declarations = read_bool
+    blank_lines.remove_after_open_brace_in_declarations = read_bool
     (
-          REMOVE_INSIDE_BRACES_IN_DECLARATIONS_KEY
-        , blank_lines.remove_inside_braces_in_declarations
+          REMOVE_AFTER_OPEN_BRACE_IN_DECLARATIONS_KEY
+        , blank_lines.remove_after_open_brace_in_declarations
     );
-    blank_lines.remove_inside_braces_in_code = read_bool
+    blank_lines.remove_before_close_brace_in_declarations = read_bool
     (
-          REMOVE_INSIDE_BRACES_IN_CODE_KEY
-        , blank_lines.remove_inside_braces_in_code
+          REMOVE_BEFORE_CLOSE_BRACE_IN_DECLARATIONS_KEY
+        , blank_lines.remove_before_close_brace_in_declarations
+    );
+    blank_lines.remove_after_open_brace_in_code = read_bool
+    (
+          REMOVE_AFTER_OPEN_BRACE_IN_CODE_KEY
+        , blank_lines.remove_after_open_brace_in_code
+    );
+    blank_lines.remove_before_close_brace_in_code = read_bool
+    (
+          REMOVE_BEFORE_CLOSE_BRACE_IN_CODE_KEY
+        , blank_lines.remove_before_close_brace_in_code
     );
 
     if (const YAML::Node final_newline_node = node[std::string(FINAL_NEWLINE_KEY)])
@@ -313,8 +323,10 @@ ParsedBlankLines parse_blank_lines_section(const YAML::Node& node)
               FINAL_NEWLINE_KEY
             , KEEP_MAX_IN_DECLARATIONS_KEY
             , KEEP_MAX_IN_CODE_KEY
-            , REMOVE_INSIDE_BRACES_IN_DECLARATIONS_KEY
-            , REMOVE_INSIDE_BRACES_IN_CODE_KEY
+            , REMOVE_AFTER_OPEN_BRACE_IN_DECLARATIONS_KEY
+            , REMOVE_BEFORE_CLOSE_BRACE_IN_DECLARATIONS_KEY
+            , REMOVE_AFTER_OPEN_BRACE_IN_CODE_KEY
+            , REMOVE_BEFORE_CLOSE_BRACE_IN_CODE_KEY
             , COUNT_OF_BLANK_LINES_KEY
           }
     );

@@ -19,8 +19,10 @@ BlankLines:
   FinalNewline: Keep                          # Keep | Add | Remove - end of file handling
   KeepMaxBlankLinesInDeclarations: 2           # at most N blank lines between declarations
   KeepMaxBlankLinesInCode: 2                   # at most N blank lines inside function bodies
-  RemoveBlankLinesInsideCBInDeclarations: true # remove blank lines after '{' and before '}'
-  RemoveBlankLinesInsideCBInCode: true
+  RemoveBlankLinesAfterOpenBraceInDeclarations: true # remove blank lines after '{' of declaration blocks
+  RemoveBlankLinesBeforeCloseBraceInDeclarations: true # remove blank lines before '}' of declaration blocks
+  RemoveBlankLinesAfterOpenBraceInCode: true
+  RemoveBlankLinesBeforeCloseBraceInCode: true
   CountOfBlankLines:                           # exact number of blank lines around an item
     AroundClassStructEnumDefinition: 1
     AroundFunctionDeclarations: 1
@@ -98,8 +100,10 @@ character is kept.
 |-----|--------------|
 | `KeepMaxBlankLinesInDeclarations` | maximum number of consecutive blank lines at file, namespace, class and enum scope (and around preprocessor lines), default `2` |
 | `KeepMaxBlankLinesInCode` | maximum number of consecutive blank lines inside function bodies and other code blocks, default `2` |
-| `RemoveBlankLinesInsideCBInDeclarations` | remove blank lines directly after `{` and directly before `}` of declaration blocks (class, struct, union, namespace, enum), default `true` |
-| `RemoveBlankLinesInsideCBInCode` | the same for code blocks (function bodies, `if`/`for`/`while`, lambdas), default `true` |
+| `RemoveBlankLinesAfterOpenBraceInDeclarations` | remove blank lines directly after `{` of declaration blocks (class, struct, union, namespace, enum), default `true` |
+| `RemoveBlankLinesBeforeCloseBraceInDeclarations` | remove blank lines directly before `}` of declaration blocks (class, struct, union, namespace, enum), default `true` |
+| `RemoveBlankLinesAfterOpenBraceInCode` | remove blank lines directly after `{` of code blocks (function bodies, `if`/`for`/`while`, lambdas), default `true` |
+| `RemoveBlankLinesBeforeCloseBraceInCode` | remove blank lines directly before `}` of code blocks (function bodies, `if`/`for`/`while`, lambdas), default `true` |
 
 `CountOfBlankLines` sets the exact number of blank lines around a declaration
 or definition; where two items meet, the larger of the two counts applies:
@@ -133,7 +137,11 @@ compared with each other; a preprocessor block inside function bodies, enums and
 initializer lists is ordinary code and only `KeepMax...` applies. The brace rule
 is textual: a line whose last non-space character is `{`
 or whose first non-space character is `}` counts as a brace line (including
-macro lines). `FinalNewline` is part of `BlankLines`; a `FinalNewline` key at the
+macro lines). An empty block (`{`, blank lines only, `}`) has a single run next
+to both braces: it is removed when either of the two applicable flags is `true`.
+The old `RemoveBlankLinesInsideCBInDeclarations` / `RemoveBlankLinesInsideCBInCode`
+keys are no longer read; they are reported as unknown keys with a warning.
+`FinalNewline` is part of `BlankLines`; a `FinalNewline` key at the
 root is ignored with a warning.
 
 `FinalNewline` controls the end of file:

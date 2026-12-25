@@ -38,8 +38,8 @@ INSTANTIATE_TEST_SUITE_P(InsideBraces, FormatterBlankLinesBracesTest, ::testing:
 )"
     },
     FormatSettingsCase{
-          test_case_name("CodeFlagOffKeepsBlankLinesInsideBraces")
-        , make({.blank_lines = {.remove_inside_braces_in_code = false}})
+          test_case_name("CodeFlagsOffKeepBlankLinesInsideBraces")
+        , make({.blank_lines = {.remove_after_open_brace_in_code = false, .remove_before_close_brace_in_code = false}})
         , R"(void f()
 {
 
@@ -53,6 +53,80 @@ INSTANTIATE_TEST_SUITE_P(InsideBraces, FormatterBlankLinesBracesTest, ::testing:
 
     int x;
     return;
+
+}
+)"
+    },
+    FormatSettingsCase{
+          test_case_name("CodeAfterOpenBraceOffKeepsOnlyBlankAfterOpenBrace")
+        , make({.blank_lines = {.remove_after_open_brace_in_code = false}})
+        , R"(void f()
+{
+
+    a();
+
+}
+)"
+        , R"(void f()
+{
+
+    a();
+}
+)"
+    },
+    FormatSettingsCase{
+          test_case_name("CodeBeforeCloseBraceOffKeepsOnlyBlankBeforeCloseBrace")
+        , make({.blank_lines = {.remove_before_close_brace_in_code = false}})
+        , R"(void f()
+{
+
+    a();
+
+}
+)"
+        , R"(void f()
+{
+    a();
+
+}
+)"
+    },
+    FormatSettingsCase{
+          test_case_name("CodeEmptyBlockRemovedWhenBeforeCloseBraceOn")
+        , make({.blank_lines = {.remove_after_open_brace_in_code = false}})
+        , R"(void f()
+{
+
+}
+)"
+        , R"(void f()
+{
+}
+)"
+    },
+    FormatSettingsCase{
+          test_case_name("CodeEmptyBlockRemovedWhenAfterOpenBraceOn")
+        , make({.blank_lines = {.remove_before_close_brace_in_code = false}})
+        , R"(void f()
+{
+
+}
+)"
+        , R"(void f()
+{
+}
+)"
+    },
+    FormatSettingsCase{
+          test_case_name("CodeEmptyBlockKeptWhenBothBraceFlagsOff")
+        , make({.blank_lines = {.remove_after_open_brace_in_code = false, .remove_before_close_brace_in_code = false}})
+        , R"(void f()
+{
+
+}
+)"
+        , R"(void f()
+{
 
 }
 )"
@@ -178,8 +252,8 @@ private:
 )"
     },
     FormatSettingsCase{
-          test_case_name("DeclarationsFlagOffKeepsBlankLinesInsideBraces")
-        , make({.blank_lines = {.remove_inside_braces_in_declarations = false}})
+          test_case_name("DeclarationsFlagsOffKeepBlankLinesInsideBraces")
+        , make({.blank_lines = {.remove_after_open_brace_in_declarations = false, .remove_before_close_brace_in_declarations = false}})
         , R"(class A
 {
 
@@ -191,6 +265,80 @@ private:
 {
 
     int x;
+
+};
+)"
+    },
+    FormatSettingsCase{
+          test_case_name("DeclarationsAfterOpenBraceOffKeepsOnlyBlankAfterOpenBrace")
+        , make({.blank_lines = {.remove_after_open_brace_in_declarations = false}})
+        , R"(class A
+{
+
+    int x;
+
+};
+)"
+        , R"(class A
+{
+
+    int x;
+};
+)"
+    },
+    FormatSettingsCase{
+          test_case_name("DeclarationsBeforeCloseBraceOffKeepsOnlyBlankBeforeCloseBrace")
+        , make({.blank_lines = {.remove_before_close_brace_in_declarations = false}})
+        , R"(class A
+{
+
+    int x;
+
+};
+)"
+        , R"(class A
+{
+    int x;
+
+};
+)"
+    },
+    FormatSettingsCase{
+          test_case_name("DeclarationsEmptyBlockRemovedWhenBeforeCloseBraceOn")
+        , make({.blank_lines = {.remove_after_open_brace_in_declarations = false}})
+        , R"(class A
+{
+
+};
+)"
+        , R"(class A
+{
+};
+)"
+    },
+    FormatSettingsCase{
+          test_case_name("DeclarationsEmptyBlockRemovedWhenAfterOpenBraceOn")
+        , make({.blank_lines = {.remove_before_close_brace_in_declarations = false}})
+        , R"(class A
+{
+
+};
+)"
+        , R"(class A
+{
+};
+)"
+    },
+    FormatSettingsCase{
+          test_case_name("DeclarationsEmptyBlockKeptWhenBothBraceFlagsOff")
+        , make({.blank_lines = {.remove_after_open_brace_in_declarations = false, .remove_before_close_brace_in_declarations = false}})
+        , R"(class A
+{
+
+};
+)"
+        , R"(class A
+{
 
 };
 )"
@@ -235,7 +383,7 @@ private:
           // The innermost block decides: the struct body is a declaration
           // region even inside a function.
           test_case_name("StructBodyInsideFunctionUsesDeclarationFlag")
-        , make({.blank_lines = {.remove_inside_braces_in_code = false}})
+        , make({.blank_lines = {.remove_after_open_brace_in_code = false, .remove_before_close_brace_in_code = false}})
         , R"(void f()
 {
 

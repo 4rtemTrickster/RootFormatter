@@ -19,8 +19,10 @@ BlankLines:
   FinalNewline: Keep                          # Keep | Add | Remove — конец файла
   KeepMaxBlankLinesInDeclarations: 2           # не больше N пустых строк в объявлениях
   KeepMaxBlankLinesInCode: 2                   # не больше N пустых строк в коде
-  RemoveBlankLinesInsideCBInDeclarations: true # удалять пустые строки после '{' и перед '}'
-  RemoveBlankLinesInsideCBInCode: true
+  RemoveBlankLinesAfterOpenBraceInDeclarations: true # удалять пустые строки после '{'
+  RemoveBlankLinesBeforeCloseBraceInDeclarations: true # удалять пустые строки перед '}'
+  RemoveBlankLinesAfterOpenBraceInCode: true
+  RemoveBlankLinesBeforeCloseBraceInCode: true
   CountOfBlankLines:                           # точное число пустых строк вокруг элемента
     AroundClassStructEnumDefinition: 1
     AroundFunctionDeclarations: 1
@@ -97,8 +99,10 @@ Spacing:
 |------|-----------|
 | `KeepMaxBlankLinesInDeclarations` | максимум подряд идущих пустых строк на уровне файла, namespace, класса и enum (и рядом со строками препроцессора), по умолчанию `2` |
 | `KeepMaxBlankLinesInCode` | максимум подряд идущих пустых строк внутри тел функций и других блоков кода, по умолчанию `2` |
-| `RemoveBlankLinesInsideCBInDeclarations` | удалять пустые строки сразу после `{` и сразу перед `}` блоков объявлений (класс, структура, union, namespace, enum), по умолчанию `true` |
-| `RemoveBlankLinesInsideCBInCode` | то же для блоков кода (тела функций, `if`/`for`/`while`, лямбды), по умолчанию `true` |
+| `RemoveBlankLinesAfterOpenBraceInDeclarations` | удалять пустые строки сразу после `{` блоков объявлений (класс, структура, union, namespace, enum), по умолчанию `true` |
+| `RemoveBlankLinesBeforeCloseBraceInDeclarations` | удалять пустые строки сразу перед `}` блоков объявлений (класс, структура, union, namespace, enum), по умолчанию `true` |
+| `RemoveBlankLinesAfterOpenBraceInCode` | удалять пустые строки сразу после `{` блоков кода (тела функций, `if`/`for`/`while`, лямбды), по умолчанию `true` |
+| `RemoveBlankLinesBeforeCloseBraceInCode` | удалять пустые строки сразу перед `}` блоков кода (тела функций, `if`/`for`/`while`, лямбды), по умолчанию `true` |
 
 `CountOfBlankLines` задаёт точное число пустых строк вокруг объявления или
 определения; там, где встречаются два элемента, берётся большее из двух чисел:
@@ -132,8 +136,13 @@ Spacing:
 инициализации — обычный код, к нему применяется только `KeepMax...`. Правило
 скобок текстовое: строкой со скобкой считается
 строка, у которой последний непробельный символ `{` или первый непробельный
-символ `}` (в том числе в строках макросов). `FinalNewline` входит в секцию
-`BlankLines`; ключ `FinalNewline` в корне игнорируется с предупреждением.
+символ `}` (в том числе в строках макросов). Пустой блок (`{`, затем только
+пустые строки, и `}`) имеет одну серию у обеих скобок: она удаляется, если
+включён хотя бы один из двух применимых флагов. Старые ключи
+`RemoveBlankLinesInsideCBInDeclarations` / `RemoveBlankLinesInsideCBInCode`
+больше не читаются и выводятся предупреждением как неизвестные. `FinalNewline`
+входит в секцию `BlankLines`; ключ `FinalNewline` в корне игнорируется с
+предупреждением.
 
 `FinalNewline` управляет концом файла:
 

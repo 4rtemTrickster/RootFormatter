@@ -336,10 +336,36 @@ Spacing:
         ValidSettingsCase{
               "BlankLinesRemoveInsideBraces"
             , R"(BlankLines:
+  RemoveBlankLinesAfterOpenBraceInDeclarations: false
+  RemoveBlankLinesBeforeCloseBraceInDeclarations: false
+  RemoveBlankLinesAfterOpenBraceInCode: false
+  RemoveBlankLinesBeforeCloseBraceInCode: false
+)"
+            , make({.blank_lines = {
+                  .remove_after_open_brace_in_declarations = false
+                , .remove_before_close_brace_in_declarations = false
+                , .remove_after_open_brace_in_code = false
+                , .remove_before_close_brace_in_code = false
+              }})
+        },
+        ValidSettingsCase{
+              "BlankLinesRemoveInsideBracesIndependent"
+            , R"(BlankLines:
+  RemoveBlankLinesAfterOpenBraceInDeclarations: false
+  RemoveBlankLinesBeforeCloseBraceInCode: false
+)"
+            , make({.blank_lines = {
+                  .remove_after_open_brace_in_declarations = false
+                , .remove_before_close_brace_in_code = false
+              }})
+        },
+        ValidSettingsCase{
+              "BlankLinesOldInsideBracesKeysIgnored"
+            , R"(BlankLines:
   RemoveBlankLinesInsideCBInDeclarations: false
   RemoveBlankLinesInsideCBInCode: false
 )"
-            , make({.blank_lines = {.remove_inside_braces_in_declarations = false, .remove_inside_braces_in_code = false}})
+            , make()
         },
         ValidSettingsCase{
               "BlankLinesCounts"
@@ -391,8 +417,8 @@ Spacing:
         ValidSettingsCase{
               "BlankLinesExplicitNullKeepsDefault"
             , R"(BlankLines:
-  KeepMaxBlankLinesInCode:
-  RemoveBlankLinesInsideCBInCode:
+  RemoveBlankLinesAfterOpenBraceInCode:
+  RemoveBlankLinesBeforeCloseBraceInCode:
 )"
             , make()
         },

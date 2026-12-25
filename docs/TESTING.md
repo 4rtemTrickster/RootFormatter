@@ -5,7 +5,7 @@ Developer reference split out of [AGENTS.md](../AGENTS.md). Read it before writi
 ## Current State
 
 - **Framework:** Google Test (via vcpkg)
-- **Unit tests:** `RootFormatterTests` - 752/752 tests PASS (as of a clean build on 2026-12-24)
+- **Unit tests:** `RootFormatterTests` - 766/766 tests PASS (as of a clean build on 2026-12-25)
 - **Integration tests:** `RootFormatterIntegrationTests` - 20/20 tests PASS
 - **Coverage:** unit tests cover Formatter (braces, indentation, spacing, blank lines, line endings, settings, idempotency, robustness against large and malformed inputs), IndentDetection, FileReader, FileWriter, Settings, SpanSet, TextEdits, CLI
 

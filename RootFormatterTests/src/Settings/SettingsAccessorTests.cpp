@@ -142,8 +142,10 @@ TEST(SettingsBlankLinesTest, DefaultsMatchSpec)
 
     EXPECT_EQ(2u, defaults.keep_max_in_declarations);
     EXPECT_EQ(2u, defaults.keep_max_in_code);
-    EXPECT_TRUE(defaults.remove_inside_braces_in_declarations);
-    EXPECT_TRUE(defaults.remove_inside_braces_in_code);
+    EXPECT_TRUE(defaults.remove_after_open_brace_in_declarations);
+    EXPECT_TRUE(defaults.remove_before_close_brace_in_declarations);
+    EXPECT_TRUE(defaults.remove_after_open_brace_in_code);
+    EXPECT_TRUE(defaults.remove_before_close_brace_in_code);
     EXPECT_EQ(1u, defaults.count_of_blank_lines.around_class_struct_enum_definition);
     EXPECT_EQ(1u, defaults.count_of_blank_lines.around_function_declarations);
     EXPECT_EQ(1u, defaults.count_of_blank_lines.around_function_definitions);
