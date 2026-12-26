@@ -94,30 +94,34 @@ used to be always one tab per level, now it is `size` tabs per level (default
 
 `BlankLines` controls empty lines between declarations and inside function
 bodies. The pass removes or inserts only whole empty lines; every other
-character is kept.
+character is kept. Every key is optional: an omitted key leaves its rule off
+("unspecified = don't touch"), and with no `BlankLines` key set the whole pass
+is skipped.
 
 | Key | `BlankLines` |
 |-----|--------------|
-| `KeepMaxBlankLinesInDeclarations` | maximum number of consecutive blank lines at file, namespace, class and enum scope (and around preprocessor lines), default `2` |
-| `KeepMaxBlankLinesInCode` | maximum number of consecutive blank lines inside function bodies and other code blocks, default `2` |
-| `RemoveBlankLinesAfterOpenBraceInDeclarations` | remove blank lines directly after `{` of declaration blocks (class, struct, union, namespace, enum), default `true` |
-| `RemoveBlankLinesBeforeCloseBraceInDeclarations` | remove blank lines directly before `}` of declaration blocks (class, struct, union, namespace, enum), default `true` |
-| `RemoveBlankLinesAfterOpenBraceInCode` | remove blank lines directly after `{` of code blocks (function bodies, `if`/`for`/`while`, lambdas), default `true` |
-| `RemoveBlankLinesBeforeCloseBraceInCode` | remove blank lines directly before `}` of code blocks (function bodies, `if`/`for`/`while`, lambdas), default `true` |
+| `KeepMaxBlankLinesInDeclarations` | maximum number of consecutive blank lines at file, namespace, class and enum scope (and around preprocessor lines) |
+| `KeepMaxBlankLinesInCode` | maximum number of consecutive blank lines inside function bodies and other code blocks |
+| `RemoveBlankLinesAfterOpenBraceInDeclarations` | remove blank lines directly after `{` of declaration blocks (class, struct, union, namespace, enum) |
+| `RemoveBlankLinesBeforeCloseBraceInDeclarations` | remove blank lines directly before `}` of declaration blocks (class, struct, union, namespace, enum) |
+| `RemoveBlankLinesAfterOpenBraceInCode` | remove blank lines directly after `{` of code blocks (function bodies, `if`/`for`/`while`, lambdas) |
+| `RemoveBlankLinesBeforeCloseBraceInCode` | remove blank lines directly before `}` of code blocks (function bodies, `if`/`for`/`while`, lambdas) |
 
 `CountOfBlankLines` sets the exact number of blank lines around a declaration
-or definition; where two items meet, the larger of the two counts applies:
+or definition; where two items meet, the larger of the two counts applies. An
+unset count means no opinion: the boundary between two items is governed when
+either side is set, and an unset side counts as `0`:
 
-| Key | Default | Applies around |
-|-----|---------|----------------|
-| `AroundClassStructEnumDefinition` | `1` | class, struct, union and enum definitions with a body |
-| `AroundFunctionDeclarations` | `1` | function declarations (`void f();`, pure virtual methods) |
-| `AroundFunctionDefinitions` | `1` | multi-line function definitions |
-| `AroundSingleLineFunctionDefinition` | `0` | one-line function definitions and `= default` / `= delete` |
-| `AroundNamespaces` | `1` | namespace definitions |
-| `AroundOtherDefinitionsAndDeclarations` | `0` | variables, typedefs, aliases, preprocessor lines and everything else |
-| `BeforeAccessSpecifier` | `1` | before `public:`, `private:`, `protected:` |
-| `AfterAccessSpecifier` | `1` | after `public:`, `private:`, `protected:` |
+| Key | Applies around |
+|-----|----------------|
+| `AroundClassStructEnumDefinition` | class, struct, union and enum definitions with a body |
+| `AroundFunctionDeclarations` | function declarations (`void f();`, pure virtual methods) |
+| `AroundFunctionDefinitions` | multi-line function definitions |
+| `AroundSingleLineFunctionDefinition` | one-line function definitions and `= default` / `= delete` |
+| `AroundNamespaces` | namespace definitions |
+| `AroundOtherDefinitionsAndDeclarations` | variables, typedefs, aliases, preprocessor lines and everything else |
+| `BeforeAccessSpecifier` | before `public:`, `private:`, `protected:` |
+| `AfterAccessSpecifier` | after `public:`, `private:`, `protected:` |
 
 Numeric values (`KeepMax...` and every `CountOfBlankLines` key) must be whole
 numbers from `0` to `16`; any other value is a configuration error that names
@@ -152,14 +156,14 @@ root is ignored with a warning.
 | `Add` | end with exactly one line break (trailing blank lines are removed) |
 | `Remove` | end without a line break |
 
-The line pass always terminates the last line, so with `Keep` a missing final
-newline is still added - use `Remove` to strip it. The final line break is
-never touched when it belongs to an unterminated token (a raw string or a
-comment at the end of the file): the content of the literal would change
-otherwise. An empty file stays empty. A whitespace-only file is not empty:
-its lines are kept (the spaces are trimmed) and the line ending settings
-apply. With `Remove`, a trailing line-continuation backslash is no longer
-a splice.
+With `Keep` a missing final newline is not added: the end of file is
+preserved as is. An explicitly set indent style (`Spaces`/`Tabs`/`Normalize`)
+still terminates the last line - use `Remove` to strip the final line break.
+The final line break is never touched when it belongs to an unterminated
+token (a raw string or a comment at the end of the file): the content of the
+literal would change otherwise. An empty file stays empty. A whitespace-only
+file is preserved byte-for-byte, including the spaces. With `Remove`, a
+trailing line-continuation backslash is no longer a splice.
 
 ## Spacing
 
@@ -211,8 +215,9 @@ The contents of multi-line tokens (raw string literals, block comments) are
 not converted: line breaks inside them are preserved as in the source,
 otherwise the value of a string literal would change.
 
-If `--settings` is not passed, defaults are used: 4-space indentation, brace
-placement unchanged, and line endings preserved from the source.
+If `--settings` is not passed (or the settings file is empty), nothing is
+formatted: the output is byte-identical to the input. Every key above is an
+explicit opt-in.
 
 ```cmd
 RootFormatter --settings config/format.example.yaml input.cpp

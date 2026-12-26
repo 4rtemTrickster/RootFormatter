@@ -29,20 +29,28 @@ INSTANTIATE_TEST_SUITE_P(IndentKeep, FormatterIndentKeepTest, ::testing::Values
         "int main() {\n\tif (x) {\n  return 0;\n }\n}\n"
     },
     FormatSettingsCase{
-        test_case_name("KeepTrimsTrailingWhitespace"),
+        test_case_name("KeepPreservesTrailingWhitespace"),
         make({.indent_style = IndentStyle::Keep}),
         "int main() {\n\treturn 0;   \n}\n",
-        "int main() {\n\treturn 0;\n}\n"
+        "int main() {\n\treturn 0;   \n}\n"
     },
     FormatSettingsCase{
-        test_case_name("KeepBlankLinesStayEmpty"),
+        test_case_name("KeepBlankLinesKeepLineWhitespace"),
         make({.indent_style = IndentStyle::Keep, .blank_lines = {.remove_after_open_brace_in_code = false}}),
         "int main() {\n\t\nreturn 0;\n}\n",
-        R"(int main() {
-
-return 0;
-}
-)"
+        "int main() {\n\t\nreturn 0;\n}\n"
+    },
+    FormatSettingsCase{
+        test_case_name("KeepPreservesWhitespaceOnlyLine"),
+        make({.indent_style = IndentStyle::Keep}),
+        "int main() {\nreturn 0;\n   \n}\n",
+        "int main() {\nreturn 0;\n   \n}\n"
+    },
+    FormatSettingsCase{
+        test_case_name("KeepPreservesFileWithoutFinalNewline"),
+        make({.indent_style = IndentStyle::Keep}),
+        "int main() {\nreturn 0;\n}",
+        "int main() {\nreturn 0;\n}"
     },
     FormatSettingsCase{
         test_case_name("KeepPreprocessorKeepsOriginalIndent"),

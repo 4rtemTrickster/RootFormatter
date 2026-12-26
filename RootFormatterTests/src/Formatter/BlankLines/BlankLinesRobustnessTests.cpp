@@ -7,6 +7,7 @@
 #include "TestSettings.h"
 
 using TestSettings::make;
+using TestSettings::make_active;
 
 class FormatterBlankLinesRobustnessTest : public FormatterTestBase {};
 
@@ -60,7 +61,7 @@ TEST_F(FormatterBlankLinesRobustnessTest, RemovesBlankLinesInsideBracesWithCrlf)
 {
     expect_formatting
     (
-          make()
+          make_active()
         , "void f()\r\n{\r\n\r\n    g();\r\n\r\n}\r\n"
         , "void f()\r\n{\r\n    g();\r\n}\r\n"
     );
@@ -70,7 +71,7 @@ TEST_F(FormatterBlankLinesRobustnessTest, KeepsCrlfBlankLineWithConfiguredCount)
 {
     expect_formatting
     (
-          make({.blank_lines = {.count_of_blank_lines = {.around_other_definitions_and_declarations = 1}}})
+          make_active({.blank_lines = {.count_of_blank_lines = {.around_other_definitions_and_declarations = 1}}})
         , "int a;\r\n\r\nint b;\r\n"
         , "int a;\r\n\r\nint b;\r\n"
     );

@@ -4,6 +4,7 @@
 #include "TestSettings.h"
 
 using TestSettings::make;
+using TestSettings::make_active;
 
 class FormatterOperatorSpacingTest : public FormatterParamTest<FormatSettingsCase> {};
 
@@ -35,7 +36,7 @@ INSTANTIATE_TEST_SUITE_P(OperatorSpacing, FormatterOperatorSpacingTest, ::testin
     },
     FormatSettingsCase{
         test_case_name("OperatorsAroundAssignment"),
-        make({.around_operators = true}),
+        make_active({.around_operators = true}),
         R"(void f() {
 x+=1;
 y<<=2;
@@ -181,7 +182,7 @@ b;
     },
     FormatSettingsCase{
         test_case_name("WordOperatorsKeepSpaces"),
-        make({.around_operators = true}),
+        make_active({.around_operators = true}),
         R"(void f() {
 if (not x) g();
 bool c = compl y;

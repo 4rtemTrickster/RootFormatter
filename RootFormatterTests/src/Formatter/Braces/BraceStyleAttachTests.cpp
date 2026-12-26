@@ -4,6 +4,7 @@
 #include "TestSettings.h"
 
 using TestSettings::make;
+using TestSettings::make_active;
 
 namespace
 {
@@ -25,7 +26,7 @@ INSTANTIATE_TEST_SUITE_P(BraceStyleAttach, FormatterBraceStyleAttachTest, ::test
 (
     FormatSettingsCase{
         test_case_name("AttachFromAllman"),
-        make({.brace_style = BraceStyle::Attach}),
+        make_active({.brace_style = BraceStyle::Attach}),
         R"(int main()
 {
 return 0;
@@ -38,7 +39,7 @@ return 0;
     },
     FormatSettingsCase{
         test_case_name("AttachAcrossBlankLine"),
-        make({.brace_style = BraceStyle::Attach}),
+        make_active({.brace_style = BraceStyle::Attach}),
         R"(void f()
 
 {
@@ -52,7 +53,7 @@ int x;
     },
     FormatSettingsCase{
         test_case_name("AttachIfElse"),
-        make({.brace_style = BraceStyle::Attach}),
+        make_active({.brace_style = BraceStyle::Attach}),
         R"(void f()
 {
     if (a)
@@ -76,7 +77,7 @@ int x;
     },
     FormatSettingsCase{
         test_case_name("AttachDoWhile"),
-        make({.brace_style = BraceStyle::Attach}),
+        make_active({.brace_style = BraceStyle::Attach}),
         R"(do
 {
 x();
@@ -90,7 +91,7 @@ while (x);
     },
     FormatSettingsCase{
         test_case_name("AttachDoesNotJoinPlainWhileLoop"),
-        make({.brace_style = BraceStyle::Attach}),
+        make_active({.brace_style = BraceStyle::Attach}),
         R"(if (x)
 {
 }
@@ -106,7 +107,7 @@ while (y) {
     },
     FormatSettingsCase{
         test_case_name("AttachDoesNotJoinBraceIntoMacroContinuation"),
-        make({.brace_style = BraceStyle::Attach}),
+        make_active({.brace_style = BraceStyle::Attach}),
         R"(#define M(x) \
     foo(x)
 {
@@ -120,7 +121,7 @@ while (y) {
     },
     FormatSettingsCase{
         test_case_name("AttachDoesNotJoinAfterLineSplice"),
-        make({.brace_style = BraceStyle::Attach}),
+        make_active({.brace_style = BraceStyle::Attach}),
         R"(void f() \
 {
 }
@@ -133,7 +134,7 @@ while (y) {
     FormatSettingsCase{
         // The brace moves before the comment start, the comment stays.
         test_case_name("AttachJoinsBeforeMultilineBlockComment"),
-        make({.brace_style = BraceStyle::Attach}),
+        make_active({.brace_style = BraceStyle::Attach}),
         R"(void f() /* multi
    middle */
 {
@@ -148,7 +149,7 @@ while (y) {
     },
     FormatSettingsCase{
         test_case_name("AttachJoinsHeaderEndingWithStringContainingSlashes"),
-        make({.brace_style = BraceStyle::Attach}),
+        make_active({.brace_style = BraceStyle::Attach}),
         R"(void f(const char* s = "http://x")
 {
 }
@@ -159,7 +160,7 @@ while (y) {
     },
     FormatSettingsCase{
         test_case_name("AttachJoinsCatchKeyword"),
-        make({.brace_style = BraceStyle::Attach}),
+        make_active({.brace_style = BraceStyle::Attach}),
         R"(void f() {
 try {
 }
@@ -178,7 +179,7 @@ catch (...) {
         // The trailing line comment does not block the join: the brace moves
         // before the comment, the comment stays on the header line.
         test_case_name("AttachJoinsOpenBraceBeforeLineComment"),
-        make({.brace_style = BraceStyle::Attach}),
+        make_active({.brace_style = BraceStyle::Attach}),
         R"(void f() {
 if (x) // c
 {
@@ -196,7 +197,7 @@ if (x) // c
     FormatSettingsCase{
         // Code after the brace would move onto the comment line: no join.
         test_case_name("AttachDoesNotJoinWhenBraceLineHasCode"),
-        make({.brace_style = BraceStyle::Attach}),
+        make_active({.brace_style = BraceStyle::Attach}),
         R"(void f() {
 if (x) // c
 { y();
@@ -214,7 +215,7 @@ if (x) // c
         // A line comment spliced with '\' continues to the next line:
         // it is not a trailing comment of the line before the brace.
         test_case_name("AttachDoesNotJoinAfterSplicedLineComment"),
-        make({.brace_style = BraceStyle::Attach}),
+        make_active({.brace_style = BraceStyle::Attach}),
         R"(void f() // c \
 more
 {
@@ -229,7 +230,7 @@ more
     FormatSettingsCase{
         // A comment on its own line is not a trailing comment.
         test_case_name("AttachDoesNotJoinAfterCommentOnlyLine"),
-        make({.brace_style = BraceStyle::Attach}),
+        make_active({.brace_style = BraceStyle::Attach}),
         R"(void f() {
 if (x)
 // c
@@ -248,7 +249,7 @@ if (x)
     FormatSettingsCase{
         // The brace must not move inside the line comment preceding the block.
         test_case_name("AttachDoesNotJoinBlockCommentAfterLineComment"),
-        make({.brace_style = BraceStyle::Attach}),
+        make_active({.brace_style = BraceStyle::Attach}),
         R"(void f() // x
 /* c */
 {
@@ -263,7 +264,7 @@ if (x)
     FormatSettingsCase{
         // The brace must not move into the comment found by the walk back.
         test_case_name("AttachDoesNotJoinBlockCommentAfterCommentOnlyLine"),
-        make({.brace_style = BraceStyle::Attach}),
+        make_active({.brace_style = BraceStyle::Attach}),
         R"(void f()
 // note
 /* c */
@@ -281,7 +282,7 @@ if (x)
         // The last "code" character before the line comment is a block
         // comment tail: the brace must not move inside it.
         test_case_name("AttachDoesNotJoinAfterBlockCommentTail"),
-        make({.brace_style = BraceStyle::Attach}),
+        make_active({.brace_style = BraceStyle::Attach}),
         R"(int x = 0; /* start
 end */ // hmm
 {
@@ -295,7 +296,7 @@ end */ // hmm
     },
     FormatSettingsCase{
         test_case_name("AttachJoinsBeforeLineCommentCrlf"),
-        make({.brace_style = BraceStyle::Attach}),
+        make_active({.brace_style = BraceStyle::Attach}),
         "void f() {\r\nif (x) // c\r\n{\r\n}\r\n}\r\n",
         "void f() {\r\n    if (x) { // c\r\n    }\r\n}\r\n",
         // The brace and the comment swap places by design.
@@ -303,7 +304,7 @@ end */ // hmm
     },
     FormatSettingsCase{
         test_case_name("AttachDoesNotJoinBlockAfterSemicolon"),
-        make({.brace_style = BraceStyle::Attach}),
+        make_active({.brace_style = BraceStyle::Attach}),
         R"(void f() {
 int x;
 {

@@ -150,19 +150,18 @@ std::optional<bool> parse_optional_bool(const YAML::Node& node, const std::strin
     }
 }
 
-std::size_t parse_count
+std::optional<std::size_t> parse_count
 (
       const YAML::Node& node
     , const std::string_view section
     , const std::string_view key_name
-    , const std::size_t default_value
 )
 {
     const std::string full_key = std::string(section) + "." + std::string(key_name);
 
     if (!node || node.IsNull())
     {
-        return default_value;
+        return std::nullopt;
     }
 
     if (!node.IsScalar())
@@ -191,17 +190,16 @@ std::size_t parse_count
     return static_cast<std::size_t>(value);
 }
 
-bool parse_bool
+std::optional<bool> parse_bool
 (
       const YAML::Node& node
     , const std::string_view section
     , const std::string_view key_name
-    , const bool default_value
 )
 {
     if (!node || node.IsNull())
     {
-        return default_value;
+        return std::nullopt;
     }
 
     const std::string full_key = std::string(section) + "." + std::string(key_name);
@@ -231,38 +229,22 @@ ParsedBlankLines parse_blank_lines_section(const YAML::Node& node)
     ParsedBlankLines parsed;
     BlankLinesSettings& blank_lines = parsed.blank_lines;
 
-    const auto read_count = [&](const std::string_view key, const std::size_t current)
+    const auto read_count = [&](const std::string_view key)
     {
-        return parse_count(node[std::string(key)], BLANK_LINES_SECTION, key, current);
+        return parse_count(node[std::string(key)], BLANK_LINES_SECTION, key);
     };
 
-    const auto read_bool = [&](const std::string_view key, const bool current)
+    const auto read_bool = [&](const std::string_view key)
     {
-        return parse_bool(node[std::string(key)], BLANK_LINES_SECTION, key, current);
+        return parse_bool(node[std::string(key)], BLANK_LINES_SECTION, key);
     };
 
-    blank_lines.keep_max_in_declarations = read_count(KEEP_MAX_IN_DECLARATIONS_KEY, blank_lines.keep_max_in_declarations);
-    blank_lines.keep_max_in_code         = read_count(KEEP_MAX_IN_CODE_KEY, blank_lines.keep_max_in_code);
-    blank_lines.remove_after_open_brace_in_declarations = read_bool
-    (
-          REMOVE_AFTER_OPEN_BRACE_IN_DECLARATIONS_KEY
-        , blank_lines.remove_after_open_brace_in_declarations
-    );
-    blank_lines.remove_before_close_brace_in_declarations = read_bool
-    (
-          REMOVE_BEFORE_CLOSE_BRACE_IN_DECLARATIONS_KEY
-        , blank_lines.remove_before_close_brace_in_declarations
-    );
-    blank_lines.remove_after_open_brace_in_code = read_bool
-    (
-          REMOVE_AFTER_OPEN_BRACE_IN_CODE_KEY
-        , blank_lines.remove_after_open_brace_in_code
-    );
-    blank_lines.remove_before_close_brace_in_code = read_bool
-    (
-          REMOVE_BEFORE_CLOSE_BRACE_IN_CODE_KEY
-        , blank_lines.remove_before_close_brace_in_code
-    );
+    blank_lines.keep_max_in_declarations = read_count(KEEP_MAX_IN_DECLARATIONS_KEY);
+    blank_lines.keep_max_in_code         = read_count(KEEP_MAX_IN_CODE_KEY);
+    blank_lines.remove_after_open_brace_in_declarations = read_bool(REMOVE_AFTER_OPEN_BRACE_IN_DECLARATIONS_KEY);
+    blank_lines.remove_before_close_brace_in_declarations = read_bool(REMOVE_BEFORE_CLOSE_BRACE_IN_DECLARATIONS_KEY);
+    blank_lines.remove_after_open_brace_in_code = read_bool(REMOVE_AFTER_OPEN_BRACE_IN_CODE_KEY);
+    blank_lines.remove_before_close_brace_in_code = read_bool(REMOVE_BEFORE_CLOSE_BRACE_IN_CODE_KEY);
 
     if (const YAML::Node final_newline_node = node[std::string(FINAL_NEWLINE_KEY)])
     {
@@ -284,19 +266,19 @@ ParsedBlankLines parse_blank_lines_section(const YAML::Node& node)
         BlankLineCounts& values = blank_lines.count_of_blank_lines;
         const std::string section = std::string(BLANK_LINES_SECTION) + "." + std::string(COUNT_OF_BLANK_LINES_KEY);
 
-        const auto read_value = [&](const std::string_view key, const std::size_t current)
+        const auto read_value = [&](const std::string_view key)
         {
-            return parse_count(counts[std::string(key)], section, key, current);
+            return parse_count(counts[std::string(key)], section, key);
         };
 
-        values.around_class_struct_enum_definition       = read_value(AROUND_CLASS_STRUCT_ENUM_KEY, values.around_class_struct_enum_definition);
-        values.around_function_declarations              = read_value(AROUND_FUNCTION_DECLARATIONS_KEY, values.around_function_declarations);
-        values.around_function_definitions               = read_value(AROUND_FUNCTION_DEFINITIONS_KEY, values.around_function_definitions);
-        values.around_single_line_function_definition    = read_value(AROUND_SINGLE_LINE_FUNCTION_KEY, values.around_single_line_function_definition);
-        values.around_namespaces                         = read_value(AROUND_NAMESPACES_KEY, values.around_namespaces);
-        values.around_other_definitions_and_declarations = read_value(AROUND_OTHER_KEY, values.around_other_definitions_and_declarations);
-        values.before_access_specifier                   = read_value(BEFORE_ACCESS_SPECIFIER_KEY, values.before_access_specifier);
-        values.after_access_specifier                    = read_value(AFTER_ACCESS_SPECIFIER_KEY, values.after_access_specifier);
+        values.around_class_struct_enum_definition       = read_value(AROUND_CLASS_STRUCT_ENUM_KEY);
+        values.around_function_declarations              = read_value(AROUND_FUNCTION_DECLARATIONS_KEY);
+        values.around_function_definitions               = read_value(AROUND_FUNCTION_DEFINITIONS_KEY);
+        values.around_single_line_function_definition    = read_value(AROUND_SINGLE_LINE_FUNCTION_KEY);
+        values.around_namespaces                         = read_value(AROUND_NAMESPACES_KEY);
+        values.around_other_definitions_and_declarations = read_value(AROUND_OTHER_KEY);
+        values.before_access_specifier                   = read_value(BEFORE_ACCESS_SPECIFIER_KEY);
+        values.after_access_specifier                    = read_value(AFTER_ACCESS_SPECIFIER_KEY);
 
         warn_unknown_keys
         (

@@ -4,6 +4,7 @@
 #include "TestSettings.h"
 
 using TestSettings::make;
+using TestSettings::make_active;
 
 namespace
 {
@@ -25,7 +26,7 @@ INSTANTIATE_TEST_SUITE_P(BraceStyleAllman, FormatterBraceStyleAllmanTest, ::test
 (
     FormatSettingsCase{
         test_case_name("AllmanFunctionBody"),
-        make({.brace_style = BraceStyle::Allman}),
+        make_active({.brace_style = BraceStyle::Allman}),
         R"(int main() {
 return 0;
 }
@@ -38,7 +39,7 @@ return 0;
     },
     FormatSettingsCase{
         test_case_name("AllmanIfElse"),
-        make({.brace_style = BraceStyle::Allman}),
+        make_active({.brace_style = BraceStyle::Allman}),
         R"(void f() {
 if (a) {
 x();
@@ -62,7 +63,7 @@ y();
     },
     FormatSettingsCase{
         test_case_name("AllmanClassInNamespace"),
-        make({.brace_style = BraceStyle::Allman}),
+        make_active({.brace_style = BraceStyle::Allman}),
         R"(namespace ns {
 class Foo {
 public:
@@ -83,7 +84,7 @@ int x;
     },
     FormatSettingsCase{
         test_case_name("AllmanDoWhile"),
-        make({.brace_style = BraceStyle::Allman}),
+        make_active({.brace_style = BraceStyle::Allman}),
         R"(void f() {
 do {
 x();
@@ -102,7 +103,7 @@ x();
     },
     FormatSettingsCase{
         test_case_name("AllmanTryCatch"),
-        make({.brace_style = BraceStyle::Allman}),
+        make_active({.brace_style = BraceStyle::Allman}),
         R"(void f() {
 try {
 x();
@@ -126,7 +127,7 @@ y();
     },
     FormatSettingsCase{
         test_case_name("AllmanDoesNotTouchInitializerList"),
-        make({.brace_style = BraceStyle::Allman}),
+        make_active({.brace_style = BraceStyle::Allman}),
         R"(void f() {
 std::vector<int> v = {1, 2};
 }
@@ -139,7 +140,7 @@ std::vector<int> v = {1, 2};
     },
     FormatSettingsCase{
         test_case_name("AllmanDoesNotTouchStringAndCommentBraces"),
-        make({.brace_style = BraceStyle::Allman}),
+        make_active({.brace_style = BraceStyle::Allman}),
         R"(void f() {
 const char* s = "if (x) {";
 // if (x) {
@@ -154,7 +155,7 @@ const char* s = "if (x) {";
     },
     FormatSettingsCase{
         test_case_name("AllmanDoesNotTouchMacroBraces"),
-        make({.brace_style = BraceStyle::Allman}),
+        make_active({.brace_style = BraceStyle::Allman}),
         R"(#define MACRO(x) { x; }
 void f() {
 }
@@ -168,7 +169,7 @@ void f()
     },
     FormatSettingsCase{
         test_case_name("AllmanLambdaBody"),
-        make({.brace_style = BraceStyle::Allman}),
+        make_active({.brace_style = BraceStyle::Allman}),
         R"(auto f = []() {
 return 1;
 };
@@ -181,7 +182,7 @@ return 1;
     },
     FormatSettingsCase{
         test_case_name("AllmanExternCBlock"),
-        make({.brace_style = BraceStyle::Allman}),
+        make_active({.brace_style = BraceStyle::Allman}),
         R"(extern "C" {
 int f();
 }
@@ -194,7 +195,7 @@ int f();
     },
     FormatSettingsCase{
         test_case_name("AllmanKeepsBraceAlreadyAtLineStart"),
-        make({.brace_style = BraceStyle::Allman}),
+        make_active({.brace_style = BraceStyle::Allman}),
         R"(void f()
 {
 int x;
@@ -210,7 +211,7 @@ int x;
         // The reverse of the Attach join: the brace moves below the trailing
         // block comment, and the comment stays on the header line.
         test_case_name("AllmanMovesOpenBraceBelowBlockComment"),
-        make({.brace_style = BraceStyle::Allman}),
+        make_active({.brace_style = BraceStyle::Allman}),
         R"(void f() { /* c */
 }
 )",
@@ -224,7 +225,7 @@ int x;
     FormatSettingsCase{
         // Same for a block comment spanning several lines.
         test_case_name("AllmanMovesOpenBraceBelowMultilineBlockComment"),
-        make({.brace_style = BraceStyle::Allman}),
+        make_active({.brace_style = BraceStyle::Allman}),
         R"(void f() { /* c
    d */
 }
@@ -241,7 +242,7 @@ int x;
         // The reverse of the Attach join: the brace moves below the trailing
         // line comment, and the comment stays on the header line.
         test_case_name("AllmanMovesOpenBraceBelowLineComment"),
-        make({.brace_style = BraceStyle::Allman}),
+        make_active({.brace_style = BraceStyle::Allman}),
         R"(void f() {
 if (x) { // c
 }
@@ -259,7 +260,7 @@ if (x) { // c
     },
     FormatSettingsCase{
         test_case_name("AllmanDoesNotMoveBraceBeforeCodeAfterBlockComment"),
-        make({.brace_style = BraceStyle::Allman}),
+        make_active({.brace_style = BraceStyle::Allman}),
         R"(void f() { /* c */ x();
 y();
 }
