@@ -98,12 +98,12 @@ TypeModifierSpacing parse_type_modifier_spacing(const std::string& value, std::s
 // Spacing key value: absence or explicit null mean keep (nullopt).
 std::optional<bool> parse_optional_bool(const YAML::Node& node, std::string_view key_name);
 
-// Blank line count: absence or explicit null mean the default. Anything but
-// an integer in [0, Settings::MAX_BLANK_LINES] is rejected with the key name.
-std::size_t parse_count(const YAML::Node& node, std::string_view section, std::string_view key_name, std::size_t default_value);
+// Blank line count: absence or explicit null mean unset (nullopt). Anything
+// but an integer in [0, Settings::MAX_BLANK_LINES] is rejected with the key name.
+std::optional<std::size_t> parse_count(const YAML::Node& node, std::string_view section, std::string_view key_name);
 
-// Boolean key value: absence or explicit null mean the default.
-bool parse_bool(const YAML::Node& node, std::string_view section, std::string_view key_name, bool default_value);
+// Boolean key value: absence or explicit null mean unset (nullopt).
+std::optional<bool> parse_bool(const YAML::Node& node, std::string_view section, std::string_view key_name);
 
 /**
  * @brief The BlankLines section: blank line settings and the moved end-of-file style.

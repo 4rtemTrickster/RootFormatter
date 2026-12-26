@@ -9,6 +9,7 @@
 #include "Formatter/Formatter.h"
 #include "Settings/Settings.h"
 #include "TestPrint.h"
+#include "TestSettings.h"
 
 /// Removes all whitespace: the formatter must not change anything else.
 inline std::string strip_whitespace(const std::string& text)
@@ -43,7 +44,10 @@ class FormatterTestSupport : public Base
 protected:
     std::string format_source(const std::string& source)
     {
-        Formatter formatter;
+        // Active defaults: format_source keeps exercising active formatting
+        // (Spaces/4, active blank-line rules) now that the Settings defaults
+        // are a no-op.
+        Formatter formatter(TestSettings::make_active());
         return formatter.format(source);
     }
 

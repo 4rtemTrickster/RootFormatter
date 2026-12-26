@@ -10,6 +10,7 @@
 #include "TestSettings.h"
 
 using TestSettings::make;
+using TestSettings::make_active;
 
 class FormatterLargeInputTest : public FormatterTestBase {};
 
@@ -67,7 +68,7 @@ TEST_F(FormatterLargeInputTest, ManySingleLineBlocksAreExpandedCorrectly)
         input += "int f" + index + "() { return " + index + "; }\n";
     }
 
-    Formatter formatter(make({.brace_style = BraceStyle::Attach, .single_line_brace_style = BraceStyle::Attach}));
+    Formatter formatter(make_active({.brace_style = BraceStyle::Attach, .single_line_brace_style = BraceStyle::Attach}));
     const std::string output = formatter.format(input);
 
     // Every single-line block is expanded into exactly three lines and

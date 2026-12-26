@@ -46,9 +46,10 @@ TEST(SettingsExampleConfigTest, ShippedExampleConfigParses)
 
     TestSettings::expect_eq(settings, TestSettings::make
     ({
-          // The example config pins Size: 4 explicitly, so assert the literal
-          // instead of coupling to Settings::DEFAULT_INDENT_SIZE.
-          .indent_size = 4
+          // The example config pins Style: Spaces and Size: 4 explicitly, so
+          // assert the literals instead of coupling to Settings defaults.
+          .indent_style = IndentStyle::Spaces
+        , .indent_size = 4
         , .brace_style = BraceStyle::Attach
         , .around_operators = true
         , .after_comma = true
@@ -60,5 +61,7 @@ TEST(SettingsExampleConfigTest, ShippedExampleConfigParses)
         , .inside_angle_brackets = true
         , .inside_empty_angle_brackets = false
         , .before_angle_brackets = true
+        // The example config documents exactly the pre-no-op active blank rules.
+        , .blank_lines = TestSettings::active_blank_lines()
     }));
 }

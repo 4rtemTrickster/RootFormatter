@@ -1,5 +1,18 @@
 # Code Deletion Log
 
+## [2026-12-26] No-op defaults: the old Keep trim block
+
+### Removed
+- `RootFormatterLib/src/Formatter/Indent/LineIndent.cpp` - the old `IndentStyle::Keep` branch of `format_line` that trimmed trailing whitespace and rewrote whitespace-only lines to `"\n"`. Keep now means byte-preservation: the branch moved to the top of the function and reduces to `preserve_line(line)` (indent prefix, trailing whitespace and whitespace-only lines are kept; `LineEndings::Apply` restores each line's own terminator).
+
+### Impact
+- Files deleted: 0 (a code block removed, the mechanism itself stays).
+- Behavior: with default settings the output is now byte-identical to the input (the point of the change); `KeepTrimsTrailingWhitespace` became `KeepPreservesTrailingWhitespace`, `KeepBlankLinesStayEmpty` became `KeepBlankLinesKeepLineWhitespace` (expectations inverted), `DefaultAddsMissingNewline` became `DefaultPreservesMissingNewline`.
+- Tests: 778 unit / 20 integration at the end of the slice, all pass on a clean build.
+
+### Rollback
+- `git revert` of the commit that introduced the change (plan slice 3 of `docs/plans/unspecified-means-noop.plan.md`).
+
 ## [2026-12-23] Refine pass: settings copy, shared node types, linear lookups
 
 ### Moved / Restructured

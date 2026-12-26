@@ -4,6 +4,7 @@
 #include "TestSettings.h"
 
 using TestSettings::make;
+using TestSettings::make_active;
 
 class FormatterBraceStyleSingleLineTest : public FormatterParamTest<FormatSettingsCase> {};
 
@@ -16,7 +17,7 @@ INSTANTIATE_TEST_SUITE_P(BraceStyleSingleLine, FormatterBraceStyleSingleLineTest
 (
     FormatSettingsCase{
         test_case_name("SingleLineAttachFunction"),
-        make({.single_line_brace_style = BraceStyle::Attach}),
+        make_active({.single_line_brace_style = BraceStyle::Attach}),
         R"(int main() { return 0; }
 )",
         R"(int main() {
@@ -26,7 +27,7 @@ INSTANTIATE_TEST_SUITE_P(BraceStyleSingleLine, FormatterBraceStyleSingleLineTest
     },
     FormatSettingsCase{
         test_case_name("SingleLineAllmanFunction"),
-        make({.single_line_brace_style = BraceStyle::Allman}),
+        make_active({.single_line_brace_style = BraceStyle::Allman}),
         R"(int main() { return 0; }
 )",
         R"(int main()
@@ -37,7 +38,7 @@ INSTANTIATE_TEST_SUITE_P(BraceStyleSingleLine, FormatterBraceStyleSingleLineTest
     },
     FormatSettingsCase{
         test_case_name("SingleLineAttachIfElse"),
-        make({.single_line_brace_style = BraceStyle::Attach}),
+        make_active({.single_line_brace_style = BraceStyle::Attach}),
         R"(void f() { if (a) { x(); } else { y(); } }
 )",
         R"(void f() {
@@ -51,7 +52,7 @@ INSTANTIATE_TEST_SUITE_P(BraceStyleSingleLine, FormatterBraceStyleSingleLineTest
     },
     FormatSettingsCase{
         test_case_name("SingleLineAllmanIfElse"),
-        make({.single_line_brace_style = BraceStyle::Allman}),
+        make_active({.single_line_brace_style = BraceStyle::Allman}),
         R"(void f() { if (a) { x(); } else { y(); } }
 )",
         R"(void f()
@@ -69,7 +70,7 @@ INSTANTIATE_TEST_SUITE_P(BraceStyleSingleLine, FormatterBraceStyleSingleLineTest
     },
     FormatSettingsCase{
         test_case_name("SingleLineAttachJoinsElseFromNextLine"),
-        make({.single_line_brace_style = BraceStyle::Attach}),
+        make_active({.single_line_brace_style = BraceStyle::Attach}),
         R"(if (x) { y(); }
 else { z(); }
 )",
@@ -82,7 +83,7 @@ else { z(); }
     },
     FormatSettingsCase{
         test_case_name("SingleLineAttachDoesNotExpandEmptyBlock"),
-        make({.single_line_brace_style = BraceStyle::Attach}),
+        make_active({.single_line_brace_style = BraceStyle::Attach}),
         R"(void f() {}
 )",
         R"(void f() {}
@@ -90,7 +91,7 @@ else { z(); }
     },
     FormatSettingsCase{
         test_case_name("SingleLineAttachEnum"),
-        make({.single_line_brace_style = BraceStyle::Attach}),
+        make_active({.single_line_brace_style = BraceStyle::Attach}),
         R"(enum E { A, B };
 )",
         R"(enum E {
@@ -100,7 +101,7 @@ else { z(); }
     },
     FormatSettingsCase{
         test_case_name("SingleLineAttachStruct"),
-        make({.single_line_brace_style = BraceStyle::Attach}),
+        make_active({.single_line_brace_style = BraceStyle::Attach}),
         R"(struct S { int x; };
 )",
         R"(struct S {
@@ -110,7 +111,7 @@ else { z(); }
     },
     FormatSettingsCase{
         test_case_name("SingleLineAttachDoWhile"),
-        make({.single_line_brace_style = BraceStyle::Attach}),
+        make_active({.single_line_brace_style = BraceStyle::Attach}),
         R"(do { x(); } while (y);
 )",
         R"(do {
@@ -120,7 +121,7 @@ else { z(); }
     },
     FormatSettingsCase{
         test_case_name("SingleLineAllmanDoWhile"),
-        make({.single_line_brace_style = BraceStyle::Allman}),
+        make_active({.single_line_brace_style = BraceStyle::Allman}),
         R"(do { x(); } while (y);
 )",
         R"(do
@@ -132,7 +133,7 @@ while (y);
     },
     FormatSettingsCase{
         test_case_name("SingleLineAllmanDoesNotExpandEmptyBlock"),
-        make({.single_line_brace_style = BraceStyle::Allman}),
+        make_active({.single_line_brace_style = BraceStyle::Allman}),
         R"(void f() {}
 )",
         R"(void f() {}
@@ -140,7 +141,7 @@ while (y);
     },
     FormatSettingsCase{
         test_case_name("SingleLineAttachJoinsOpenBraceOnOwnLine"),
-        make({.single_line_brace_style = BraceStyle::Attach}),
+        make_active({.single_line_brace_style = BraceStyle::Attach}),
         R"(if (a)
 { x(); }
 )",

@@ -7,6 +7,7 @@
 #include "TestSettings.h"
 
 using TestSettings::make;
+using TestSettings::make_active;
 
 // The exact counts of BlankLines.CountOfBlankLines. The neighbours of a run
 // are chosen so that only the setting under test decides its length.
@@ -22,7 +23,7 @@ INSTANTIATE_TEST_SUITE_P(Counts, FormatterBlankLinesCountsTest, ::testing::Value
     // Function definitions.
     FormatSettingsCase{
           test_case_name("FunctionDefinitionsGetExactCount")
-        , make({.blank_lines = {.count_of_blank_lines = {.around_function_definitions = 2}}})
+        , make_active({.blank_lines = {.count_of_blank_lines = {.around_function_definitions = 2}}})
         , R"(void f()
 {
 }
@@ -43,7 +44,7 @@ void g()
     },
     FormatSettingsCase{
           test_case_name("FunctionDefinitionsDefaultAddsOneLine")
-        , Settings{}
+        , make_active()
         , R"(void f()
 {
 }
@@ -62,7 +63,7 @@ void g()
     },
     FormatSettingsCase{
           test_case_name("FunctionDefinitionsRemoveExtraLines")
-        , Settings{}
+        , make_active()
         , R"(void f()
 {
 }
@@ -84,7 +85,7 @@ void g()
     },
     FormatSettingsCase{
           test_case_name("FunctionDefinitionsZeroRemovesLines")
-        , make({.blank_lines = {.count_of_blank_lines = {.around_function_definitions = 0}}})
+        , make_active({.blank_lines = {.count_of_blank_lines = {.around_function_definitions = 0}}})
         , R"(void f()
 {
 }
@@ -103,13 +104,13 @@ void g()
     },
     FormatSettingsCase{
           test_case_name("FunctionDefinitionsInsertedLineUsesCrlf")
-        , Settings{}
+        , make_active()
         , "void f()\r\n{\r\n}\r\nvoid g()\r\n{\r\n}\r\n"
         , "void f()\r\n{\r\n}\r\n\r\nvoid g()\r\n{\r\n}\r\n"
     },
     FormatSettingsCase{
           test_case_name("KeepMaxCapsExactCount")
-        , make({.blank_lines = {.count_of_blank_lines = {.around_function_definitions = 3}}})
+        , make_active({.blank_lines = {.count_of_blank_lines = {.around_function_definitions = 3}}})
         , R"(void f()
 {
 }
@@ -129,7 +130,7 @@ void g()
     },
     FormatSettingsCase{
           test_case_name("TemplateFunctionDefinitionCountsAsFunction")
-        , Settings{}
+        , make_active()
         , R"(template <typename T>
 void f()
 {
@@ -152,7 +153,7 @@ void g()
     // Single-line function definitions.
     FormatSettingsCase{
           test_case_name("SingleLineFunctionDefinitionsStayTogether")
-        , Settings{}
+        , make_active()
         , R"(int a() { return 1; }
 int b() { return 2; }
 )"
@@ -162,7 +163,7 @@ int b() { return 2; }
     },
     FormatSettingsCase{
           test_case_name("SingleLineFunctionDefinitionTakesLargerNeighbourCount")
-        , Settings{}
+        , make_active()
         , R"(void f()
 {
 }
@@ -177,7 +178,7 @@ int g() { return 1; }
     },
     FormatSettingsCase{
           test_case_name("SingleLineFunctionDefinitionsGetExactCount")
-        , make({.blank_lines = {.count_of_blank_lines = {.around_single_line_function_definition = 2}}})
+        , make_active({.blank_lines = {.count_of_blank_lines = {.around_single_line_function_definition = 2}}})
         , R"(int a() { return 1; }
 int b() { return 2; }
 )"
@@ -189,7 +190,7 @@ int b() { return 2; }
     },
     FormatSettingsCase{
           test_case_name("DefaultedSpecialMemberIsSingleLineDefinition")
-        , make({.blank_lines = {.count_of_blank_lines = {.after_access_specifier = 0}}})
+        , make_active({.blank_lines = {.count_of_blank_lines = {.after_access_specifier = 0}}})
         , R"(class A
 {
 public:
@@ -210,7 +211,7 @@ public:
     // Function declarations.
     FormatSettingsCase{
           test_case_name("FunctionDeclarationsGetExactCount")
-        , make({.blank_lines = {.count_of_blank_lines = {.around_function_declarations = 2}}})
+        , make_active({.blank_lines = {.count_of_blank_lines = {.around_function_declarations = 2}}})
         , R"(void f();
 void g();
 )"
@@ -222,7 +223,7 @@ void g();
     },
     FormatSettingsCase{
           test_case_name("DefinitionNextToDeclarationUsesLargerCount")
-        , make({.blank_lines = {.count_of_blank_lines = {.around_function_declarations = 0}}})
+        , make_active({.blank_lines = {.count_of_blank_lines = {.around_function_declarations = 0}}})
         , R"(void f();
 
 void g()
@@ -249,7 +250,7 @@ void i()
     },
     FormatSettingsCase{
           test_case_name("PureVirtualMethodIsFunctionDeclaration")
-        , make({.blank_lines = {.count_of_blank_lines = {.after_access_specifier = 0}}})
+        , make_active({.blank_lines = {.count_of_blank_lines = {.after_access_specifier = 0}}})
         , R"(class A
 {
 public:
@@ -271,7 +272,7 @@ public:
     },
     FormatSettingsCase{
           test_case_name("PointerAndReferenceReturningDeclarationsAreFunctions")
-        , Settings{}
+        , make_active()
         , R"(int* f();
 int x;
 int& g();
@@ -291,7 +292,7 @@ A& operator=(const A&);
     },
     FormatSettingsCase{
           test_case_name("FunctionPointerVariableIsOther")
-        , Settings{}
+        , make_active()
         , R"(void (*f)();
 
 void (*g)();
@@ -302,7 +303,7 @@ void (*g)();
     },
     FormatSettingsCase{
           test_case_name("ConversionOperatorDeclarationsAreFunctions")
-        , Settings{}
+        , make_active()
         , R"(struct S
 {
     S();
@@ -332,7 +333,7 @@ void (*g)();
     // Classes, structs and enums.
     FormatSettingsCase{
           test_case_name("ClassDefinitionsGetExactCount")
-        , make({.blank_lines = {.count_of_blank_lines = {.around_class_struct_enum_definition = 2}}})
+        , make_active({.blank_lines = {.count_of_blank_lines = {.around_class_struct_enum_definition = 2}}})
         , R"(class A
 {
 };
@@ -352,7 +353,7 @@ class B
     },
     FormatSettingsCase{
           test_case_name("StructAndEnumDefinitionsUseClassCount")
-        , make({.blank_lines = {.keep_max_in_declarations = 3, .count_of_blank_lines = {.around_class_struct_enum_definition = 3}}})
+        , make_active({.blank_lines = {.keep_max_in_declarations = 3, .count_of_blank_lines = {.around_class_struct_enum_definition = 3}}})
         , R"(struct S
 {
     int x;
@@ -377,7 +378,7 @@ enum E
     },
     FormatSettingsCase{
           test_case_name("TemplateClassDefinitionCountsAsClass")
-        , Settings{}
+        , make_active()
         , R"(template <typename T>
 class A
 {
@@ -394,7 +395,7 @@ int x;
     },
     FormatSettingsCase{
           test_case_name("NestedClassStructEnumInClassAreTypeDefinitions")
-        , Settings{}
+        , make_active()
         , R"(class A
 {
     class B
@@ -431,7 +432,7 @@ int x;
     },
     FormatSettingsCase{
           test_case_name("ForwardDeclarationIsOther")
-        , Settings{}
+        , make_active()
         , R"(class A;
 
 class B;
@@ -442,7 +443,7 @@ class B;
     },
     FormatSettingsCase{
           test_case_name("TypedefIsOther")
-        , Settings{}
+        , make_active()
         , R"(typedef int A;
 
 typedef int B;
@@ -455,7 +456,7 @@ typedef int B;
     // Namespaces.
     FormatSettingsCase{
           test_case_name("NamespacesGetExactCount")
-        , make({.blank_lines = {.count_of_blank_lines = {.around_namespaces = 2}}})
+        , make_active({.blank_lines = {.count_of_blank_lines = {.around_namespaces = 2}}})
         , R"(namespace A
 {
 }
@@ -475,7 +476,7 @@ namespace B
     },
     FormatSettingsCase{
           test_case_name("NamespaceAliasIsOther")
-        , Settings{}
+        , make_active()
         , R"(namespace B = A;
 
 namespace C = A;
@@ -486,7 +487,7 @@ namespace C = A;
     },
     FormatSettingsCase{
           test_case_name("ItemsInsideNamespaceUseCounts")
-        , Settings{}
+        , make_active()
         , R"(namespace N
 {
 void f();
@@ -505,7 +506,7 @@ void g();
     // Access specifiers.
     FormatSettingsCase{
           test_case_name("AccessSpecifiersGetExactCounts")
-        , make({.blank_lines = {.count_of_blank_lines = {.before_access_specifier = 2, .after_access_specifier = 0}}})
+        , make_active({.blank_lines = {.count_of_blank_lines = {.before_access_specifier = 2, .after_access_specifier = 0}}})
         , R"(class A
 {
     int x;
@@ -531,7 +532,7 @@ private:
     },
     FormatSettingsCase{
           test_case_name("AccessSpecifiersDefaultAddLineBeforeAndAfter")
-        , Settings{}
+        , make_active()
         , R"(class A
 {
     int x;
@@ -551,7 +552,7 @@ public:
     },
     FormatSettingsCase{
           test_case_name("AccessSpecifierRemovesExtraLines")
-        , Settings{}
+        , make_active()
         , R"(class A
 {
 public:
@@ -571,7 +572,7 @@ public:
     },
     FormatSettingsCase{
           test_case_name("SpecifierOnSameLineAsMemberCountsBeforeIt")
-        , Settings{}
+        , make_active()
         , R"(class A
 {
     int x;
@@ -590,7 +591,7 @@ public: int y;
     // Other declarations and preprocessor lines.
     FormatSettingsCase{
           test_case_name("OtherDeclarationsDefaultHaveNoBlankLines")
-        , Settings{}
+        , make_active()
         , R"(int a;
 
 int b;
@@ -601,7 +602,7 @@ int b;
     },
     FormatSettingsCase{
           test_case_name("OtherDeclarationsGetExactCount")
-        , make({.blank_lines = {.count_of_blank_lines = {.around_other_definitions_and_declarations = 1}}})
+        , make_active({.blank_lines = {.count_of_blank_lines = {.around_other_definitions_and_declarations = 1}}})
         , R"(int a;
 int b;
 )"
@@ -612,7 +613,7 @@ int b;
     },
     FormatSettingsCase{
           test_case_name("PreprocessorLinesAreOther")
-        , Settings{}
+        , make_active()
         , R"(#include <a>
 
 #include <b>
@@ -626,7 +627,7 @@ int x;
     },
     FormatSettingsCase{
           test_case_name("PreprocessorLineNextToFunctionUsesLargerCount")
-        , Settings{}
+        , make_active()
         , R"(#include <a>
 void f()
 {
@@ -641,7 +642,7 @@ void f()
     },
     FormatSettingsCase{
           test_case_name("ItemsInsideIfdefBlockUseCounts")
-        , Settings{}
+        , make_active()
         , R"(#ifdef X
 void f();
 void g();
@@ -656,7 +657,7 @@ void g();
     },
     FormatSettingsCase{
           test_case_name("PreprocessorBlockCountsAsOtherItem")
-        , Settings{}
+        , make_active()
         , R"(int x;
 
 #ifdef X
@@ -674,7 +675,7 @@ int y;
     },
     FormatSettingsCase{
           test_case_name("PreprocessorBlockGetsBlankLinesWhenOtherCountIsOne")
-        , make({.blank_lines = {.count_of_blank_lines = {.around_other_definitions_and_declarations = 1}}})
+        , make_active({.blank_lines = {.count_of_blank_lines = {.around_other_definitions_and_declarations = 1}}})
         , R"(int x;
 #ifdef X
 void f();
@@ -692,7 +693,7 @@ int y;
     },
     FormatSettingsCase{
           test_case_name("ExternCBlockCountsAsOtherItem")
-        , Settings{}
+        , make_active()
         , R"(int x;
 
 extern "C"
@@ -712,7 +713,7 @@ int y;
     },
     FormatSettingsCase{
           test_case_name("ExternCBlockGetsBlankLinesWhenOtherCountIsOne")
-        , make({.blank_lines = {.count_of_blank_lines = {.around_other_definitions_and_declarations = 1}}})
+        , make_active({.blank_lines = {.count_of_blank_lines = {.around_other_definitions_and_declarations = 1}}})
         , R"(int x;
 extern "C"
 {
@@ -733,7 +734,7 @@ int y;
     FormatSettingsCase{
           // #if inside a function body is code: blank lines in it are preserved.
           test_case_name("PreprocessorInsideFunctionIsCode")
-        , Settings{}
+        , make_active()
         , R"(void f()
 {
     a();
@@ -757,7 +758,7 @@ int y;
     },
     FormatSettingsCase{
           test_case_name("PreprocessorInsideFunctionDoesNotInsertStatementBlanks")
-        , make({.blank_lines = {.count_of_blank_lines = {.around_other_definitions_and_declarations = 1}}})
+        , make_active({.blank_lines = {.count_of_blank_lines = {.around_other_definitions_and_declarations = 1}}})
         , R"(void f()
 {
     a();
@@ -779,7 +780,7 @@ int y;
     },
     FormatSettingsCase{
           test_case_name("PreprocessorInsideEnumKeepsEnumeratorBlanks")
-        , Settings{}
+        , make_active()
         , R"(enum E
 {
     a,
@@ -803,7 +804,7 @@ int y;
     },
     FormatSettingsCase{
           test_case_name("PreprocessorInsideInitializerListKeepsElementBlanks")
-        , Settings{}
+        , make_active()
         , R"(int a[] = {
     1,
 #if X
@@ -828,7 +829,7 @@ int y;
     // Comments keep the author's layout, but KeepMax still applies to their runs.
     FormatSettingsCase{
           test_case_name("CommentAdjacentRunIsClampedByKeepMax")
-        , make({.blank_lines = {.keep_max_in_declarations = 2}})
+        , make_active({.blank_lines = {.keep_max_in_declarations = 2}})
         , R"(void f()
 {
 }
@@ -858,7 +859,7 @@ void g()
     },
     FormatSettingsCase{
           test_case_name("CommentLineKeepsBlankLinesAroundIt")
-        , Settings{}
+        , make_active()
         , R"(void f()
 {
 }
@@ -886,7 +887,7 @@ void g()
     },
     FormatSettingsCase{
           test_case_name("CommentAttachedToFunctionStaysAttached")
-        , Settings{}
+        , make_active()
         , R"(void f()
 {
 }

@@ -55,7 +55,7 @@ struct PassData
     std::vector<TextEdits::Edit>& edits;
 };
 
-std::size_t count_for
+std::optional<std::size_t> count_for
 (
       const BlankLinesDetail::ItemKind kind
     , const bool is_next_item
@@ -318,15 +318,21 @@ std::size_t last_nonblank(const PassData& data, const std::size_t line_index)
     return offset == std::string_view::npos ? start : start + offset;
 }
 
-std::size_t wanted_between_items(const PassData& data, const std::size_t previous_item, const std::size_t next_item)
+std::optional<std::size_t> wanted_between_items(const PassData& data, const std::size_t previous_item, const std::size_t next_item)
 {
     const BlankLineCounts& counts = data.settings.blank_lines().count_of_blank_lines;
 
-    return std::max
-    (
-          count_for(data.items[previous_item].item.kind, false, counts)
-        , count_for(data.items[next_item].item.kind, true, counts)
-    );
+    const std::optional<std::size_t> previous = count_for(data.items[previous_item].item.kind, false, counts);
+    const std::optional<std::size_t> next = count_for(data.items[next_item].item.kind, true, counts);
+
+    if (!previous.has_value() && !next.has_value())
+    {
+        return std::nullopt;
+    }
+
+    // The larger of the two neighbours' counts wins; an unset neighbour
+    // cannot raise the result.
+    return std::max(previous.value_or(0), next.value_or(0));
 }
 
 void adjust_run
@@ -349,7 +355,7 @@ void adjust_run
     const std::size_t count = line_index - previous_line - 1;
     const BlankLinesSettings& blank_lines = data.settings.blank_lines();
     const bool in_code = is_inside_code(data.structure.blocks, next_block, open_blocks, data.line_starts[previous_line + 1]);
-    const std::size_t keep_max = in_code ? blank_lines.keep_max_in_code : blank_lines.keep_max_in_declarations;
+    const std::optional<std::size_t> keep_max = in_code ? blank_lines.keep_max_in_code : blank_lines.keep_max_in_declarations;
 
     const std::size_t previous_position = last_nonblank(data, previous_line);
     const std::size_t next_position = first_nonblank(data, line_index);
@@ -371,10 +377,10 @@ void adjust_run
 
         if (after_open_brace || before_close_brace)
         {
-            const bool remove_after = in_code ? blank_lines.remove_after_open_brace_in_code
-                                              : blank_lines.remove_after_open_brace_in_declarations;
-            const bool remove_before = in_code ? blank_lines.remove_before_close_brace_in_code
-                                               : blank_lines.remove_before_close_brace_in_declarations;
+            const bool remove_after = (in_code ? blank_lines.remove_after_open_brace_in_code
+                                               : blank_lines.remove_after_open_brace_in_declarations).value_or(false);
+            const bool remove_before = (in_code ? blank_lines.remove_before_close_brace_in_code
+                                                : blank_lines.remove_before_close_brace_in_declarations).value_or(false);
             // An empty block has one run next to both braces: either flag may remove it.
             const bool remove = (after_open_brace && remove_after)
                              || (before_close_brace && remove_before);
@@ -382,11 +388,19 @@ void adjust_run
         }
         else if (between_items)
         {
-            wanted = wanted_between_items(data, previous_item, next_item);
+            const std::optional<std::size_t> between = wanted_between_items(data, previous_item, next_item);
+
+            if (between.has_value())
+            {
+                wanted = *between;
+            }
         }
     }
 
-    wanted = std::min(wanted, keep_max);
+    if (keep_max.has_value())
+    {
+        wanted = std::min(wanted, *keep_max);
+    }
 
     // The tail of the run is removed, so the kept lines keep their own endings.
     if (wanted < count)
@@ -447,11 +461,19 @@ void collect_item_edits(const PassData& data)
             continue;
         }
 
-        const std::size_t wanted = std::min
-        (
-              wanted_between_items(data, index, item.next)
-            , data.settings.blank_lines().keep_max_in_declarations
-        );
+        const std::optional<std::size_t> wanted_between = wanted_between_items(data, index, item.next);
+
+        if (!wanted_between.has_value())
+        {
+            continue;
+        }
+
+        std::size_t wanted = *wanted_between;
+
+        if (const std::optional<std::size_t> keep_max = data.settings.blank_lines().keep_max_in_declarations)
+        {
+            wanted = std::min(wanted, *keep_max);
+        }
 
         if (wanted == 0)
         {

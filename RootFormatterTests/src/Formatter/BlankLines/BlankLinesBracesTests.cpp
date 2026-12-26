@@ -7,6 +7,7 @@
 #include "TestSettings.h"
 
 using TestSettings::make;
+using TestSettings::make_active;
 
 class FormatterBlankLinesBracesTest : public FormatterParamTest<FormatSettingsCase> {};
 
@@ -19,7 +20,7 @@ INSTANTIATE_TEST_SUITE_P(InsideBraces, FormatterBlankLinesBracesTest, ::testing:
 (
     FormatSettingsCase{
           test_case_name("CodeDefaultRemovesBlankLinesInsideBraces")
-        , Settings{}
+        , make_active()
         , R"(void f()
 {
 
@@ -39,7 +40,7 @@ INSTANTIATE_TEST_SUITE_P(InsideBraces, FormatterBlankLinesBracesTest, ::testing:
     },
     FormatSettingsCase{
           test_case_name("CodeFlagsOffKeepBlankLinesInsideBraces")
-        , make({.blank_lines = {.remove_after_open_brace_in_code = false, .remove_before_close_brace_in_code = false}})
+        , make_active({.blank_lines = {.remove_after_open_brace_in_code = false, .remove_before_close_brace_in_code = false}})
         , R"(void f()
 {
 
@@ -59,7 +60,7 @@ INSTANTIATE_TEST_SUITE_P(InsideBraces, FormatterBlankLinesBracesTest, ::testing:
     },
     FormatSettingsCase{
           test_case_name("CodeAfterOpenBraceOffKeepsOnlyBlankAfterOpenBrace")
-        , make({.blank_lines = {.remove_after_open_brace_in_code = false}})
+        , make_active({.blank_lines = {.remove_after_open_brace_in_code = false}})
         , R"(void f()
 {
 
@@ -76,7 +77,7 @@ INSTANTIATE_TEST_SUITE_P(InsideBraces, FormatterBlankLinesBracesTest, ::testing:
     },
     FormatSettingsCase{
           test_case_name("CodeBeforeCloseBraceOffKeepsOnlyBlankBeforeCloseBrace")
-        , make({.blank_lines = {.remove_before_close_brace_in_code = false}})
+        , make_active({.blank_lines = {.remove_before_close_brace_in_code = false}})
         , R"(void f()
 {
 
@@ -93,7 +94,7 @@ INSTANTIATE_TEST_SUITE_P(InsideBraces, FormatterBlankLinesBracesTest, ::testing:
     },
     FormatSettingsCase{
           test_case_name("CodeEmptyBlockRemovedWhenBeforeCloseBraceOn")
-        , make({.blank_lines = {.remove_after_open_brace_in_code = false}})
+        , make_active({.blank_lines = {.remove_after_open_brace_in_code = false}})
         , R"(void f()
 {
 
@@ -106,7 +107,7 @@ INSTANTIATE_TEST_SUITE_P(InsideBraces, FormatterBlankLinesBracesTest, ::testing:
     },
     FormatSettingsCase{
           test_case_name("CodeEmptyBlockRemovedWhenAfterOpenBraceOn")
-        , make({.blank_lines = {.remove_before_close_brace_in_code = false}})
+        , make_active({.blank_lines = {.remove_before_close_brace_in_code = false}})
         , R"(void f()
 {
 
@@ -119,7 +120,7 @@ INSTANTIATE_TEST_SUITE_P(InsideBraces, FormatterBlankLinesBracesTest, ::testing:
     },
     FormatSettingsCase{
           test_case_name("CodeEmptyBlockKeptWhenBothBraceFlagsOff")
-        , make({.blank_lines = {.remove_after_open_brace_in_code = false, .remove_before_close_brace_in_code = false}})
+        , make_active({.blank_lines = {.remove_after_open_brace_in_code = false, .remove_before_close_brace_in_code = false}})
         , R"(void f()
 {
 
@@ -133,7 +134,7 @@ INSTANTIATE_TEST_SUITE_P(InsideBraces, FormatterBlankLinesBracesTest, ::testing:
     },
     FormatSettingsCase{
           test_case_name("CodeRemovesBlankLinesInsideNestedBlocks")
-        , Settings{}
+        , make_active()
         , R"(void f()
 {
     if (x) {
@@ -153,7 +154,7 @@ INSTANTIATE_TEST_SUITE_P(InsideBraces, FormatterBlankLinesBracesTest, ::testing:
     },
     FormatSettingsCase{
           test_case_name("CodeRemovesBlankLinesAroundElseBlocks")
-        , Settings{}
+        , make_active()
         , R"(void f()
 {
     if (x)
@@ -185,7 +186,7 @@ INSTANTIATE_TEST_SUITE_P(InsideBraces, FormatterBlankLinesBracesTest, ::testing:
     },
     FormatSettingsCase{
           test_case_name("CodeRemovesBlankLinesInsideInitializerList")
-        , Settings{}
+        , make_active()
         , R"(void f()
 {
     int a[] = {
@@ -209,7 +210,7 @@ INSTANTIATE_TEST_SUITE_P(InsideBraces, FormatterBlankLinesBracesTest, ::testing:
     },
     FormatSettingsCase{
           test_case_name("CodeKeepsBlankLinesAwayFromBraces")
-        , Settings{}
+        , make_active()
         , R"(void f()
 {
     a();
@@ -229,7 +230,7 @@ INSTANTIATE_TEST_SUITE_P(InsideBraces, FormatterBlankLinesBracesTest, ::testing:
           // The example from the request; the count after an access
           // specifier is pinned to 0 so that only the removal is checked.
           test_case_name("DeclarationsDefaultRemovesBlankLinesInsideClassBraces")
-        , make({.blank_lines = {.count_of_blank_lines = {.after_access_specifier = 0}}})
+        , make_active({.blank_lines = {.count_of_blank_lines = {.after_access_specifier = 0}}})
         , R"(class A
 {
 
@@ -253,7 +254,7 @@ private:
     },
     FormatSettingsCase{
           test_case_name("DeclarationsFlagsOffKeepBlankLinesInsideBraces")
-        , make({.blank_lines = {.remove_after_open_brace_in_declarations = false, .remove_before_close_brace_in_declarations = false}})
+        , make_active({.blank_lines = {.remove_after_open_brace_in_declarations = false, .remove_before_close_brace_in_declarations = false}})
         , R"(class A
 {
 
@@ -271,7 +272,7 @@ private:
     },
     FormatSettingsCase{
           test_case_name("DeclarationsAfterOpenBraceOffKeepsOnlyBlankAfterOpenBrace")
-        , make({.blank_lines = {.remove_after_open_brace_in_declarations = false}})
+        , make_active({.blank_lines = {.remove_after_open_brace_in_declarations = false}})
         , R"(class A
 {
 
@@ -288,7 +289,7 @@ private:
     },
     FormatSettingsCase{
           test_case_name("DeclarationsBeforeCloseBraceOffKeepsOnlyBlankBeforeCloseBrace")
-        , make({.blank_lines = {.remove_before_close_brace_in_declarations = false}})
+        , make_active({.blank_lines = {.remove_before_close_brace_in_declarations = false}})
         , R"(class A
 {
 
@@ -305,7 +306,7 @@ private:
     },
     FormatSettingsCase{
           test_case_name("DeclarationsEmptyBlockRemovedWhenBeforeCloseBraceOn")
-        , make({.blank_lines = {.remove_after_open_brace_in_declarations = false}})
+        , make_active({.blank_lines = {.remove_after_open_brace_in_declarations = false}})
         , R"(class A
 {
 
@@ -318,7 +319,7 @@ private:
     },
     FormatSettingsCase{
           test_case_name("DeclarationsEmptyBlockRemovedWhenAfterOpenBraceOn")
-        , make({.blank_lines = {.remove_before_close_brace_in_declarations = false}})
+        , make_active({.blank_lines = {.remove_before_close_brace_in_declarations = false}})
         , R"(class A
 {
 
@@ -331,7 +332,7 @@ private:
     },
     FormatSettingsCase{
           test_case_name("DeclarationsEmptyBlockKeptWhenBothBraceFlagsOff")
-        , make({.blank_lines = {.remove_after_open_brace_in_declarations = false, .remove_before_close_brace_in_declarations = false}})
+        , make_active({.blank_lines = {.remove_after_open_brace_in_declarations = false, .remove_before_close_brace_in_declarations = false}})
         , R"(class A
 {
 
@@ -345,7 +346,7 @@ private:
     },
     FormatSettingsCase{
           test_case_name("DeclarationsRemovesBlankLinesInsideNamespaceBraces")
-        , Settings{}
+        , make_active()
         , R"(namespace N
 {
 
@@ -361,7 +362,7 @@ private:
     },
     FormatSettingsCase{
           test_case_name("DeclarationsRemovesBlankLinesInsideEnumBraces")
-        , Settings{}
+        , make_active()
         , R"(enum E
 {
 
@@ -383,7 +384,7 @@ private:
           // The innermost block decides: the struct body is a declaration
           // region even inside a function.
           test_case_name("StructBodyInsideFunctionUsesDeclarationFlag")
-        , make({.blank_lines = {.remove_after_open_brace_in_code = false, .remove_before_close_brace_in_code = false}})
+        , make_active({.blank_lines = {.remove_after_open_brace_in_code = false, .remove_before_close_brace_in_code = false}})
         , R"(void f()
 {
 
@@ -409,7 +410,7 @@ private:
     },
     FormatSettingsCase{
           test_case_name("InitializerBracesAtFileScopeUseDeclarationFlag")
-        , Settings{}
+        , make_active()
         , R"(int a[] = {
 
     1,
@@ -427,7 +428,7 @@ private:
     },
     FormatSettingsCase{
           test_case_name("BlankLineAfterBraceWithTrailingCommentIsKept")
-        , Settings{}
+        , make_active()
         , R"(void f()
 { // start
 
@@ -443,7 +444,7 @@ private:
     },
     FormatSettingsCase{
           test_case_name("BlankLineAfterTrailingCommentIsKept")
-        , Settings{}
+        , make_active()
         , R"(void f()
 {
     a(); // end
@@ -459,7 +460,7 @@ private:
     },
     FormatSettingsCase{
           test_case_name("BlankLineBeforeCommentLineIsKept")
-        , Settings{}
+        , make_active()
         , R"(void f()
 {
 

@@ -4,6 +4,7 @@
 #include "TestSettings.h"
 
 using TestSettings::make;
+using TestSettings::make_active;
 
 class FormatterBraceSpacingTest : public FormatterParamTest<FormatSettingsCase> {};
 
@@ -107,7 +108,7 @@ INSTANTIATE_TEST_SUITE_P(BraceSpacing, FormatterBraceSpacingTest, ::testing::Val
     },
     FormatSettingsCase{
         test_case_name("BracesInsideDoesNotTouchMultiLine"),
-        make({.inside_braces = true}),
+        make_active({.inside_braces = true}),
         R"(void f() {
 g();
 }
@@ -193,7 +194,7 @@ g();
     },
     FormatSettingsCase{
         test_case_name("BracesInsideCompactedDoesNotTouchMultiLine"),
-        make({.inside_braces = false}),
+        make_active({.inside_braces = false}),
         R"(void f() {
 g();
 }

@@ -4,6 +4,7 @@
 #include "TestSettings.h"
 
 using TestSettings::make;
+using TestSettings::make_active;
 
 class FormatterParenthesesSpacingTest : public FormatterParamTest<FormatSettingsCase> {};
 
@@ -19,7 +20,7 @@ INSTANTIATE_TEST_SUITE_P(ParenthesesSpacing, FormatterParenthesesSpacingTest, ::
     //////////////////////////////////////////////////////////////////////////
     FormatSettingsCase{
         test_case_name("ParensInsidePadded"),
-        make({.inside_parentheses = true}),
+        make_active({.inside_parentheses = true}),
         R"(void f() {
 g(a, b);
 }
@@ -31,7 +32,7 @@ g(a, b);
     },
     FormatSettingsCase{
         test_case_name("ParensInsideNested"),
-        make({.inside_parentheses = true}),
+        make_active({.inside_parentheses = true}),
         R"(void f() {
 g(g(a));
 }
@@ -51,7 +52,7 @@ g(g(a));
     },
     FormatSettingsCase{
         test_case_name("ParensInsideIfHeader"),
-        make({.inside_parentheses = true}),
+        make_active({.inside_parentheses = true}),
         R"(void f() {
 if(x) g();
 }
@@ -63,7 +64,7 @@ if(x) g();
     },
     FormatSettingsCase{
         test_case_name("ParensInsideWithKeywordParens"),
-        make({.before_keyword_parens = true, .inside_parentheses = true}),
+        make_active({.before_keyword_parens = true, .inside_parentheses = true}),
         R"(void f() {
 if(x) g();
 }
@@ -107,7 +108,7 @@ if(x) g();
     },
     FormatSettingsCase{
         test_case_name("ParensInsideDoesNotPadForSemicolons"),
-        make({.after_comma = true, .inside_parentheses = true}),
+        make_active({.after_comma = true, .inside_parentheses = true}),
         R"(void f() {
 for(;;) g();
 }
@@ -129,7 +130,7 @@ h();
     },
     FormatSettingsCase{
         test_case_name("ParensInsideDoesNotTouchMultiLine"),
-        make({.inside_parentheses = true}),
+        make_active({.inside_parentheses = true}),
         R"(g(
 a
 );
@@ -161,7 +162,7 @@ a
     //////////////////////////////////////////////////////////////////////////
     FormatSettingsCase{
         test_case_name("ParensInsideCompacted"),
-        make({.inside_parentheses = false}),
+        make_active({.inside_parentheses = false}),
         R"(void f() {
 g( a, b );
 }

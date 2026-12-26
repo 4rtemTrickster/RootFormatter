@@ -41,7 +41,7 @@ void validate_blank_lines(const BlankLinesSettings& blank_lines)
         , blank_lines.count_of_blank_lines.after_access_specifier
     };
 
-    if (boost::algorithm::any_of(counts, [](const std::size_t count) { return count > Settings::MAX_BLANK_LINES; }))
+    if (boost::algorithm::any_of(counts, [](const std::optional<std::size_t>& count) { return count.has_value() && *count > Settings::MAX_BLANK_LINES; }))
     {
         throw std::invalid_argument("Blank line count is too large (max " + std::to_string(Settings::MAX_BLANK_LINES) + ")");
     }
