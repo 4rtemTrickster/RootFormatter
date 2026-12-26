@@ -166,19 +166,22 @@ INSTANTIATE_TEST_SUITE_P(Formats, CliIntegrationFormatTest, ::testing::Values
         test_case_name("CrlfLineEndings"),
         R"(LineEndings: Crlf
 )",
-        "int main() {\r\n    return 0;\r\n}\r\n"
+        // Indent is unset, so only the line endings change.
+        "int main() {\r\nreturn 0;\r\n}\r\n"
     },
     FormatFileCase{
         test_case_name("KeepLineEndings"),
         R"(LineEndings: Keep
 )",
-        "int main() {\r\n    return 0;\r\n}\r\n",
+        "int main() {\r\nreturn 0;\r\n}\r\n",
         "int main() {\r\nreturn 0;\r\n}\r\n"
     },
     FormatFileCase{
         test_case_name("BlankLinesCountsAndRemoval"),
         R"(BlankLines:
   KeepMaxBlankLinesInDeclarations: 2
+  RemoveBlankLinesAfterOpenBraceInCode: true
+  RemoveBlankLinesBeforeCloseBraceInCode: true
   CountOfBlankLines:
     AroundFunctionDefinitions: 2
 )",
@@ -280,10 +283,50 @@ return 0;
     std::filesystem::remove(output, error);
 
     EXPECT_EQ(0, run_root_formatter(quote(input.path()) + " > " + quote(output)));
+    // No --settings: nothing is formatted, the source comes back unchanged.
     EXPECT_EQ(R"(int main() {
-    return 0;
+return 0;
 }
 )", read_all(output));
+
+    std::filesystem::remove(output, error);
+}
+
+namespace
+{
+
+/// Messy source: odd indentation, trailing whitespace, blank runs, a blank
+/// next to a brace and no final newline. With no settings given, none of it
+/// may change.
+const char* const MESSY_SOURCE = "int main() {\n\t return 0;   \n}\n\n\n\nvoid g()\n{\n\n}\nint x = 1;";
+
+}  // namespace
+
+TEST_F(CliIntegrationEdgeTest, NoSettingsLeaveMessyFileUnchanged)
+{
+    const TestUtils::TempFile input(MESSY_SOURCE, ".cpp");
+
+    const std::filesystem::path output = input.path().string() + ".formatted.cpp";
+    std::error_code error;
+    std::filesystem::remove(output, error);
+
+    EXPECT_EQ(0, run_root_formatter("-o " + quote(output) + " " + quote(input.path())));
+    EXPECT_EQ(MESSY_SOURCE, read_all(output));
+
+    std::filesystem::remove(output, error);
+}
+
+TEST_F(CliIntegrationEdgeTest, EmptySettingsFileLeavesMessyFileUnchanged)
+{
+    const TestUtils::TempFile input(MESSY_SOURCE, ".cpp");
+    const TestUtils::TempFile settings("", ".yaml");
+
+    const std::filesystem::path output = input.path().string() + ".formatted.cpp";
+    std::error_code error;
+    std::filesystem::remove(output, error);
+
+    EXPECT_EQ(0, run_root_formatter("-s " + quote(settings.path()) + " -o " + quote(output) + " " + quote(input.path())));
+    EXPECT_EQ(MESSY_SOURCE, read_all(output));
 
     std::filesystem::remove(output, error);
 }

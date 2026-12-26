@@ -7,6 +7,7 @@
 #include "TestSettings.h"
 
 using TestSettings::make;
+using TestSettings::make_active;
 
 struct IdempotencyCase
 {
@@ -35,14 +36,14 @@ INSTANTIATE_TEST_SUITE_P(Inputs, FormatterIdempotencyTest, ::testing::Values
 return 1;
 }
 }
-)"}
+)", make_active()}
     , IdempotencyCase{test_case_name("SwitchCase"), R"(void f() {
 switch (x) {
 case 1:
 foo();
 }
 }
-)"}
+)", make_active()}
     , IdempotencyCase{test_case_name("BraceStyleAllman"), R"(int main() {
 if (x) {
 y();

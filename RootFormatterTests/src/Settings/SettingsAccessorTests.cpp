@@ -18,6 +18,15 @@ TEST(TestSettingsFactoryTest, DefaultsMatchSettingsDefaults)
     TestSettings::expect_eq(TestSettings::make(), Settings{});
 }
 
+TEST(SettingsIndentTest, DefaultIsKeep)
+{
+    EXPECT_EQ(Settings{}.indent_style(), IndentStyle::Keep);
+    EXPECT_EQ(Settings::FromString("").indent_style(), IndentStyle::Keep);
+    // No Indent section at all must also mean Keep, not a parser-local default.
+    EXPECT_EQ(Settings::FromString(R"(Other: Value
+)").indent_style(), IndentStyle::Keep);
+}
+
 TEST(SettingsWithIndentTest, ReplacesOnlyTheIndentFields)
 {
     const Settings original = TestSettings::make
@@ -136,28 +145,47 @@ TEST(SettingsSpacingTest, UnknownKeyIsIgnored)
 )"));
 }
 
-TEST(SettingsBlankLinesTest, DefaultsMatchSpec)
+TEST(SettingsBlankLinesTest, DefaultsAreNoop)
 {
     const BlankLinesSettings defaults;
 
-    EXPECT_EQ(2u, defaults.keep_max_in_declarations);
-    EXPECT_EQ(2u, defaults.keep_max_in_code);
-    EXPECT_TRUE(defaults.remove_after_open_brace_in_declarations);
-    EXPECT_TRUE(defaults.remove_before_close_brace_in_declarations);
-    EXPECT_TRUE(defaults.remove_after_open_brace_in_code);
-    EXPECT_TRUE(defaults.remove_before_close_brace_in_code);
-    EXPECT_EQ(1u, defaults.count_of_blank_lines.around_class_struct_enum_definition);
-    EXPECT_EQ(1u, defaults.count_of_blank_lines.around_function_declarations);
-    EXPECT_EQ(1u, defaults.count_of_blank_lines.around_function_definitions);
-    EXPECT_EQ(0u, defaults.count_of_blank_lines.around_single_line_function_definition);
-    EXPECT_EQ(1u, defaults.count_of_blank_lines.around_namespaces);
-    EXPECT_EQ(0u, defaults.count_of_blank_lines.around_other_definitions_and_declarations);
-    EXPECT_EQ(1u, defaults.count_of_blank_lines.before_access_specifier);
-    EXPECT_EQ(1u, defaults.count_of_blank_lines.after_access_specifier);
+    EXPECT_EQ(defaults.keep_max_in_declarations, std::nullopt);
+    EXPECT_EQ(defaults.keep_max_in_code, std::nullopt);
+    EXPECT_EQ(defaults.remove_after_open_brace_in_declarations, std::nullopt);
+    EXPECT_EQ(defaults.remove_before_close_brace_in_declarations, std::nullopt);
+    EXPECT_EQ(defaults.remove_after_open_brace_in_code, std::nullopt);
+    EXPECT_EQ(defaults.remove_before_close_brace_in_code, std::nullopt);
+    EXPECT_EQ(defaults.count_of_blank_lines.around_class_struct_enum_definition, std::nullopt);
+    EXPECT_EQ(defaults.count_of_blank_lines.around_function_declarations, std::nullopt);
+    EXPECT_EQ(defaults.count_of_blank_lines.around_function_definitions, std::nullopt);
+    EXPECT_EQ(defaults.count_of_blank_lines.around_single_line_function_definition, std::nullopt);
+    EXPECT_EQ(defaults.count_of_blank_lines.around_namespaces, std::nullopt);
+    EXPECT_EQ(defaults.count_of_blank_lines.around_other_definitions_and_declarations, std::nullopt);
+    EXPECT_EQ(defaults.count_of_blank_lines.before_access_specifier, std::nullopt);
+    EXPECT_EQ(defaults.count_of_blank_lines.after_access_specifier, std::nullopt);
+
+    EXPECT_FALSE(defaults.count_of_blank_lines.has_value());
+    EXPECT_FALSE(defaults.has_value());
 
     EXPECT_EQ(defaults, Settings{}.blank_lines());
     EXPECT_EQ(defaults, TestSettings::make().blank_lines());
     EXPECT_EQ(defaults, Settings::FromString("").blank_lines());
+    EXPECT_EQ(defaults, Settings::FromString(R"(BlankLines:
+  Banana: 1
+)").blank_lines());
+}
+
+TEST(SettingsBlankLinesTest, HasValueIsTrueWhenAnyFieldSet)
+{
+    EXPECT_TRUE(TestSettings::make({.blank_lines = {.keep_max_in_code = 1}}).blank_lines().has_value());
+    EXPECT_TRUE(TestSettings::make({.blank_lines = {.remove_after_open_brace_in_code = true}}).blank_lines().has_value());
+    EXPECT_TRUE(TestSettings::make({.blank_lines = {.count_of_blank_lines = {.around_namespaces = 1}}}).blank_lines().has_value());
+
+    // FinalNewline lives in the BlankLines section but owns only the end of
+    // the file: it must not wake the blank line pass.
+    EXPECT_FALSE(Settings::FromString(R"(BlankLines:
+  FinalNewline: Add
+)").blank_lines().has_value());
 }
 
 TEST(SettingsBlankLinesTest, RejectsCountsOutOfRange)

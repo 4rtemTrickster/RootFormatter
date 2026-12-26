@@ -40,7 +40,7 @@ inline std::vector<ValidSettingsCase> valid_settings_cases()
   Style: Spaces
   Size: 2
 )"
-            , make({.indent_size = 2})
+            , make({.indent_style = IndentStyle::Spaces, .indent_size = 2})
         },
         ValidSettingsCase{
               "TabsStyle"
@@ -415,12 +415,20 @@ Spacing:
             , make({.blank_lines = {.keep_max_in_code = Settings::MAX_BLANK_LINES}})
         },
         ValidSettingsCase{
-              "BlankLinesExplicitNullKeepsDefault"
+              "BlankLinesExplicitNullIsUnset"
             , R"(BlankLines:
   RemoveBlankLinesAfterOpenBraceInCode:
   RemoveBlankLinesBeforeCloseBraceInCode:
 )"
             , make()
+        },
+        ValidSettingsCase{
+              "BlankLinesPartialSection"
+            , R"(BlankLines:
+  CountOfBlankLines:
+    AroundNamespaces: 2
+)"
+            , make({.blank_lines = {.count_of_blank_lines = {.around_namespaces = 2}}})
         },
         ValidSettingsCase{
               "BlankLinesUnknownKeyIgnored"

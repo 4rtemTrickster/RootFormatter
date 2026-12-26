@@ -1,8 +1,10 @@
 # RootFormatter formatting configuration example.
 # Usage: RootFormatter --settings config/format.example.yaml input.cpp
+# Every key below is an explicit opt-in: removing a key leaves that part of
+# the text untouched, and an empty (or absent) settings file changes nothing.
 Indent:
   Style: Spaces        # Spaces | Tabs | Keep | Normalize
-  Size: 4
+  Size: 4              # indent width for Spaces/Tabs; no effect under Keep
   NamespaceIndent: Keep    # Keep | Indent | NoIndent - indentation inside namespace blocks
 Braces:
   Style: Attach        # Keep | Attach | Allman

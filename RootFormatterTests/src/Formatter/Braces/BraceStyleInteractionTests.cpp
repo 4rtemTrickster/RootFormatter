@@ -4,6 +4,7 @@
 #include "TestSettings.h"
 
 using TestSettings::make;
+using TestSettings::make_active;
 
 class FormatterBraceStyleInteractionTest : public FormatterParamTest<FormatSettingsCase> {};
 
@@ -30,7 +31,7 @@ INSTANTIATE_TEST_SUITE_P(BraceStyleInteraction, FormatterBraceStyleInteractionTe
     },
     FormatSettingsCase{
         test_case_name("BothBraceParametersConvergeToAllman"),
-        make({.brace_style = BraceStyle::Allman, .single_line_brace_style = BraceStyle::Attach}),
+        make_active({.brace_style = BraceStyle::Allman, .single_line_brace_style = BraceStyle::Attach}),
         R"(if (a) { x(); } else { y(); }
 )",
         R"(if (a)
@@ -45,7 +46,7 @@ else
     },
     FormatSettingsCase{
         test_case_name("BothBraceParametersConvergeToAttach"),
-        make({.brace_style = BraceStyle::Attach, .single_line_brace_style = BraceStyle::Allman}),
+        make_active({.brace_style = BraceStyle::Attach, .single_line_brace_style = BraceStyle::Allman}),
         R"(if (a) { x(); } else { y(); }
 )",
         R"(if (a) {

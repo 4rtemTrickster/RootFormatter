@@ -4,6 +4,7 @@
 #include "TestSettings.h"
 
 using TestSettings::make;
+using TestSettings::make_active;
 
 class FormatterCommaSpacingTest : public FormatterParamTest<FormatSettingsCase> {};
 
@@ -19,7 +20,7 @@ INSTANTIATE_TEST_SUITE_P(CommaSpacing, FormatterCommaSpacingTest, ::testing::Val
     //////////////////////////////////////////////////////////////////////////
     FormatSettingsCase{
         test_case_name("CommaAfterArguments"),
-        make({.after_comma = true}),
+        make_active({.after_comma = true}),
         R"(void f() {
 g(a,b);
 h(a , b);
@@ -77,7 +78,7 @@ h(a , b);
     //////////////////////////////////////////////////////////////////////////
     FormatSettingsCase{
         test_case_name("CommaRemovedWhenFalse"),
-        make({.after_comma = false}),
+        make_active({.after_comma = false}),
         R"(void f() {
 g(a, b);
 }
@@ -93,7 +94,7 @@ g(a, b);
     //////////////////////////////////////////////////////////////////////////
     FormatSettingsCase{
         test_case_name("ForSemicolonsSpaced"),
-        make({.after_comma = true}),
+        make_active({.after_comma = true}),
         R"(void f() {
 for(int i=0;i<n;++i) g(i);
 }
@@ -105,7 +106,7 @@ for(int i=0;i<n;++i) g(i);
     },
     FormatSettingsCase{
         test_case_name("ForSemicolonsCompact"),
-        make({.after_comma = false}),
+        make_active({.after_comma = false}),
         R"(void f() {
 for(int i = 0; i < n; ++i) g(i);
 }
@@ -117,7 +118,7 @@ for(int i = 0; i < n; ++i) g(i);
     },
     FormatSettingsCase{
         test_case_name("ForEmptyHeaderKeepsCompact"),
-        make({.after_comma = true}),
+        make_active({.after_comma = true}),
         R"(void f() {
 for(;;) g();
 }
@@ -129,7 +130,7 @@ for(;;) g();
     },
     FormatSettingsCase{
         test_case_name("ForHeaderLambdaBodyIsNotTouched"),
-        make({.after_comma = true}),
+        make_active({.after_comma = true}),
         R"(void f() {
 for (auto g = []{ int a; return a; }(); g(); ) {}
 }

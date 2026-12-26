@@ -26,7 +26,7 @@ try
         throw std::runtime_error("Settings root must be a YAML mapping");
     }
 
-    IndentStyle style                  = IndentStyle::Spaces;
+    IndentStyle style                  = IndentStyle::Keep;
     std::size_t size                   = Settings::DEFAULT_INDENT_SIZE;
     BraceStyle brace_style             = BraceStyle::Keep;
     BraceStyle single_line_brace_style = BraceStyle::Keep;

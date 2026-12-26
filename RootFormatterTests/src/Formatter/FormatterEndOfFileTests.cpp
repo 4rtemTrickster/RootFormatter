@@ -67,12 +67,21 @@ TEST_P(FormatterEndOfFileTest, FormatsWithSettings)
 
 INSTANTIATE_TEST_SUITE_P(FinalNewline, FormatterEndOfFileTest, ::testing::Values
 (
-    // Default Keep documents the existing behavior: the line pass always
-    // terminates the last line, so a missing final newline is added anyway.
+    // Default Keep is a no-op: the source's last line has no terminator and
+    // nothing active may add one, so the file end is preserved as is.
     FormatSettingsCase
     {
-          test_case_name("DefaultAddsMissingNewline")
+          test_case_name("DefaultPreservesMissingNewline")
         , Settings{}
+        , "int x = 1;"
+        , "int x = 1;"
+    },
+    // An explicitly active style still terminates the last line: only the
+    // no-op default changed, not the active formatting behaviour.
+    FormatSettingsCase
+    {
+          test_case_name("SpacesStillTerminatesLastLine")
+        , make({.indent_style = IndentStyle::Spaces})
         , "int x = 1;"
         , "int x = 1;\n"
     },

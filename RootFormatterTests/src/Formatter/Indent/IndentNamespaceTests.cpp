@@ -6,6 +6,7 @@
 #include "TestSettings.h"
 
 using TestSettings::make;
+using TestSettings::make_active;
 
 class FormatterIndentNamespaceTest : public FormatterParamTest<FormatSettingsCase> {};
 
@@ -18,7 +19,7 @@ INSTANTIATE_TEST_SUITE_P(IndentNamespace, FormatterIndentNamespaceTest, ::testin
 (
     FormatSettingsCase{
         test_case_name("NamespaceKeepPreservesOriginal"),
-        make({.namespace_style = NamespaceStyle::Keep}),
+        make_active({.namespace_style = NamespaceStyle::Keep}),
         R"(namespace ns {
 int x;
 }
@@ -30,7 +31,7 @@ int x;
     },
     FormatSettingsCase{
         test_case_name("NamespaceKeepPreservesExistingIndent"),
-        make({.namespace_style = NamespaceStyle::Keep}),
+        make_active({.namespace_style = NamespaceStyle::Keep}),
         R"(namespace ns {
     int x;
 }
@@ -42,7 +43,7 @@ int x;
     },
     FormatSettingsCase{
         test_case_name("NamespaceIndentForcesContent"),
-        make({.namespace_style = NamespaceStyle::Indent}),
+        make_active({.namespace_style = NamespaceStyle::Indent}),
         R"(namespace ns {
 int x;
 }
@@ -54,7 +55,7 @@ int x;
     },
     FormatSettingsCase{
         test_case_name("NamespaceNoIndentDoesNotIndentContent"),
-        make({.namespace_style = NamespaceStyle::NoIndent}),
+        make_active({.namespace_style = NamespaceStyle::NoIndent}),
         R"(namespace ns {
 int x;
 }
@@ -66,7 +67,7 @@ int x;
     },
     FormatSettingsCase{
         test_case_name("NamespaceNoIndentNestedNamespaces"),
-        make({.namespace_style = NamespaceStyle::NoIndent}),
+        make_active({.namespace_style = NamespaceStyle::NoIndent}),
         R"(namespace a {
 namespace b {
 int x;
@@ -82,7 +83,7 @@ int x;
     },
     FormatSettingsCase{
         test_case_name("NamespaceNoIndentWithFunctionBodyStillIndented"),
-        make({.namespace_style = NamespaceStyle::NoIndent}),
+        make_active({.namespace_style = NamespaceStyle::NoIndent}),
         R"(namespace ns {
 void f() {
 int x;
@@ -98,7 +99,7 @@ void f() {
     },
     FormatSettingsCase{
         test_case_name("NamespaceNoIndentWithAllman"),
-        make({.brace_style = BraceStyle::Allman, .namespace_style = NamespaceStyle::NoIndent}),
+        make_active({.brace_style = BraceStyle::Allman, .namespace_style = NamespaceStyle::NoIndent}),
         R"(namespace ns
 {
 int x;
@@ -124,7 +125,7 @@ int x;
     },
     FormatSettingsCase{
         test_case_name("NamespaceKeepIndentsInsertedLines"),
-        make({.brace_style = BraceStyle::Allman, .namespace_style = NamespaceStyle::Keep}),
+        make_active({.brace_style = BraceStyle::Allman, .namespace_style = NamespaceStyle::Keep}),
         R"(namespace ns {
     void f() {
         int x;

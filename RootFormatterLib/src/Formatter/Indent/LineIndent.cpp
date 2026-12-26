@@ -152,6 +152,15 @@ std::string format_line
         return preserve_line(line);
     }
 
+    // Keep: the line is preserved byte-for-byte - indent prefix, trailing
+    // whitespace and whitespace-only lines alike. LineEndings::Apply restores
+    // the line's own terminator. Inserted lines never reach this branch: with
+    // insertions the effective style is the detected one, not Keep.
+    if (settings.indent_style() == IndentStyle::Keep)
+    {
+        return preserve_line(line);
+    }
+
     if (std::string_view::npos == first)
     {
         return std::string(TS::NEW_LINE);
@@ -195,24 +204,6 @@ std::string format_line
     }
 
     const bool inside_preproc_arg = preproc_arg_spans.count_covering(position) > 0;
-
-    // Keep: indents are not recomputed, the original leading whitespace is kept.
-    // Macro continuations are still preserved entirely, trailing spaces of
-    // ordinary lines are removed.
-    if (settings.indent_style() == IndentStyle::Keep)
-    {
-        if (inside_preproc_arg)
-        {
-            return preserve_line(line);
-        }
-
-        std::string result;
-        result.reserve(line.size());
-        result.append(line.data(), first);
-        result.append(content);
-        result.push_back('\n');
-        return result;
-    }
 
     // The line was created by the brace pass: it has no original indent, so
     // Keep cannot "preserve" it and such a line is formatted normally.

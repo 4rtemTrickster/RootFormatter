@@ -4,6 +4,7 @@
 #include "TestSettings.h"
 
 using TestSettings::make;
+using TestSettings::make_active;
 
 class FormatterTypeModifierSpacingTest : public FormatterParamTest<FormatSettingsCase> {};
 
@@ -67,7 +68,7 @@ int   *   c = z;
     },
     FormatSettingsCase{
         test_case_name("FieldsAndRangeForLeft"),
-        make({.type_modifiers = {.variables = TypeModifierSpacing::Left}}),
+        make_active({.type_modifiers = {.variables = TypeModifierSpacing::Left}}),
         R"(struct S {
     int & r;
     int * p;
@@ -276,7 +277,7 @@ void f();
     //////////////////////////////////////////////////////////////////////////
     FormatSettingsCase{
         test_case_name("ReturnTypeLeft"),
-        make({.type_modifiers = {.return_type = TypeModifierSpacing::Left}}),
+        make_active({.type_modifiers = {.return_type = TypeModifierSpacing::Left}}),
         R"(int & f();
 int * g();
 )",
@@ -351,7 +352,7 @@ int* g();
     //////////////////////////////////////////////////////////////////////////
     FormatSettingsCase{
         test_case_name("KeepByDefault"),
-        make(),
+        make_active(),
         R"(int & a = x;
 void f(int& b);
 int *& c = y;
@@ -365,7 +366,7 @@ int *& c = y;
     },
     FormatSettingsCase{
         test_case_name("OnlyVariablesConfigured"),
-        make({.type_modifiers = {.variables = TypeModifierSpacing::Left}}),
+        make_active({.type_modifiers = {.variables = TypeModifierSpacing::Left}}),
         R"(int & a = x;
 void f(int & b);
 int & g();

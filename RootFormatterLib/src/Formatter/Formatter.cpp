@@ -121,6 +121,26 @@ std::string format_cpp
 
         const std::string_view line(source_code.data() + line_start, line_end - line_start);
 
+        // No-op default: the source's last line has no terminator and no
+        // active pass may add one - the original bytes are emitted as is.
+        // This also covers a tail inside an atomic token: raw bytes are the
+        // only representation that does not change the token content.
+        // The raw tail bypasses line-ending conversion by design: the tail
+        // has no line break to convert, and a lone trailing CR is trailing
+        // whitespace, which belongs to Keep.
+        const bool keep_byte_tail = line_end == source_code.size()
+                                  && !source_code.empty()
+                                  && source_code.back() != '\n'
+                                  && settings.final_newline() == FinalNewlineStyle::Keep
+                                  && settings.indent_style() == IndentStyle::Keep;
+
+        if (keep_byte_tail)
+        {
+            result.append(line.data(), line.size());
+            unterminated_token_tail = true;
+            break;
+        }
+
         std::string_view terminator = LineEndings::Terminator(line, detected_endings, settings.line_ending());
 
         // A newline inside an atomic token (raw string, multiline
@@ -333,14 +353,19 @@ try
 
     // Blank lines are formatted after the passes that change the line structure.
     // The pass removes or inserts only empty lines, so the tree is rebuilt
-    // only when it edits something.
+    // only when it edits something. With no blank line rule set, the pass is
+    // skipped entirely: the layout is the author's.
     TS::TreePtr tree = parse_source(m_parser.get(), formatted);
-    std::string with_blank_lines = BlankLines::Apply(formatted, ts_tree_root_node(tree.get()), m_settings);
 
-    if (with_blank_lines != formatted)
+    if (m_settings.blank_lines().has_value())
     {
-        formatted = std::move(with_blank_lines);
-        tree = parse_source(m_parser.get(), formatted);
+        std::string with_blank_lines = BlankLines::Apply(formatted, ts_tree_root_node(tree.get()), m_settings);
+
+        if (with_blank_lines != formatted)
+        {
+            formatted = std::move(with_blank_lines);
+            tree = parse_source(m_parser.get(), formatted);
+        }
     }
 
     // Line starts are taken after the blank line pass: it shifts the lines below it.

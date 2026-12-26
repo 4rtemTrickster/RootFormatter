@@ -6,6 +6,7 @@
 #include "TestSettings.h"
 
 using TestSettings::make;
+using TestSettings::make_active;
 
 class FormatterIndentStyleTest : public FormatterParamTest<FormatSettingsCase> {};
 
@@ -18,7 +19,7 @@ INSTANTIATE_TEST_SUITE_P(IndentStyle, FormatterIndentStyleTest, ::testing::Value
 (
     FormatSettingsCase{
         test_case_name("SpacesSizeTwo"),
-        make({.indent_size = 2}),
+        make_active({.indent_size = 2}),
         R"(int main() {
 if (x) {
 return 0;
@@ -34,7 +35,7 @@ return 0;
     },
     FormatSettingsCase{
         test_case_name("SpacesSizeThree"),
-        make({.indent_size = 3}),
+        make_active({.indent_size = 3}),
         R"(int main() {
 if (x) {
 return 0;
@@ -83,7 +84,7 @@ return 0;
     },
     FormatSettingsCase{
         test_case_name("MixedLeadingWhitespaceIsNormalizedToSpaces"),
-        make({.indent_size = 2}),
+        make_active({.indent_size = 2}),
         "int main() {\n \t return 0;\n}\n",
         R"(int main() {
   return 0;

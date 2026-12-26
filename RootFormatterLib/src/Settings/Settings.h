@@ -86,33 +86,62 @@ struct TypeModifierSpacingSettings
 /**
  * @brief Exact number of blank lines around declarations and definitions.
  * The larger of the two neighbours' counts is applied between two items.
+ * Unset (nullopt) means no opinion: a boundary between two items is
+ * governed when either side is set, and an unset side counts as 0.
  */
 struct BlankLineCounts
 {
-    std::size_t around_class_struct_enum_definition       = 1; // class, struct, union or enum with a body
-    std::size_t around_function_declarations              = 1;
-    std::size_t around_function_definitions               = 1;
-    std::size_t around_single_line_function_definition    = 0; // body on one line, or "= default" / "= delete"
-    std::size_t around_namespaces                         = 1;
-    std::size_t around_other_definitions_and_declarations = 0; // variables, typedefs, preprocessor, ...
-    std::size_t before_access_specifier                   = 1;
-    std::size_t after_access_specifier                    = 1;
+    std::optional<std::size_t> around_class_struct_enum_definition; // class, struct, union or enum with a body
+    std::optional<std::size_t> around_function_declarations;
+    std::optional<std::size_t> around_function_definitions;
+    std::optional<std::size_t> around_single_line_function_definition; // body on one line, or "= default" / "= delete"
+    std::optional<std::size_t> around_namespaces;
+    std::optional<std::size_t> around_other_definitions_and_declarations; // variables, typedefs, preprocessor, ...
+    std::optional<std::size_t> before_access_specifier;
+    std::optional<std::size_t> after_access_specifier;
+
+    /// True when any count is set: the blank line pass has work to do.
+    [[nodiscard]] bool has_value() const noexcept
+    {
+        return around_class_struct_enum_definition.has_value()
+            || around_function_declarations.has_value()
+            || around_function_definitions.has_value()
+            || around_single_line_function_definition.has_value()
+            || around_namespaces.has_value()
+            || around_other_definitions_and_declarations.has_value()
+            || before_access_specifier.has_value()
+            || after_access_specifier.has_value();
+    }
 
     bool operator == (const BlankLineCounts&) const = default;
 };
 
 /**
  * @brief Blank lines between declarations and inside function bodies.
+ * Unset (nullopt) fields leave their rules off; with no field set the
+ * whole blank line pass is skipped.
  */
 struct BlankLinesSettings
 {
-    std::size_t keep_max_in_declarations      = 2; // upper limit of blank lines at file, namespace and class scope
-    std::size_t keep_max_in_code              = 2; // upper limit of blank lines inside function bodies
-    bool remove_after_open_brace_in_declarations   = true; // blank line right after '{' of declarations
-    bool remove_before_close_brace_in_declarations = true; // blank line right before '}' of declarations
-    bool remove_after_open_brace_in_code           = true; // blank line right after '{' of code blocks
-    bool remove_before_close_brace_in_code         = true; // blank line right before '}' of code blocks
+    std::optional<std::size_t> keep_max_in_declarations; // upper limit of blank lines at file, namespace and class scope
+    std::optional<std::size_t> keep_max_in_code; // upper limit of blank lines inside function bodies
+    std::optional<bool> remove_after_open_brace_in_declarations; // blank line right after '{' of declarations
+    std::optional<bool> remove_before_close_brace_in_declarations; // blank line right before '}' of declarations
+    std::optional<bool> remove_after_open_brace_in_code; // blank line right after '{' of code blocks
+    std::optional<bool> remove_before_close_brace_in_code; // blank line right before '}' of code blocks
     BlankLineCounts count_of_blank_lines;
+
+    /// True when any blank line rule is set: the blank line pass has work to do.
+    [[nodiscard]] bool has_value() const noexcept
+    {
+        return keep_max_in_declarations.has_value()
+            || keep_max_in_code.has_value()
+            || remove_after_open_brace_in_declarations.has_value()
+            || remove_before_close_brace_in_declarations.has_value()
+            || remove_after_open_brace_in_code.has_value()
+            || remove_before_close_brace_in_code.has_value()
+            || count_of_blank_lines.has_value();
+    }
 
     bool operator == (const BlankLinesSettings&) const = default;
 };
@@ -283,7 +312,7 @@ public:
 
 private:
 
-    IndentStyle m_indent_style = IndentStyle::Spaces;
+    IndentStyle m_indent_style = IndentStyle::Keep;
     std::size_t m_indent_size = DEFAULT_INDENT_SIZE;
     BraceStyle m_brace_style = BraceStyle::Keep;
     BraceStyle m_single_line_brace_style = BraceStyle::Keep;

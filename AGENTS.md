@@ -104,7 +104,7 @@ Full option and settings reference: `README.md` (Usage, Settings) and `config/fo
 
 - Options: `-h/--help`, `-v/--version`, `-s/--settings <file>`, `-o/--output <file>`, `<input>` (required).
 - Return codes: `0` - success, `1` - error (missing input file, invalid arguments, parsing/formatting error, failed output write).
-- Defaults without `--settings`: 4-space indentation, brace placement unchanged (`keep`), line endings preserved from the source (`keep`), token spacing unchanged (keep), blank-line layout from `BlankLines` (max 2, blank lines inside braces removed, one blank line around function/class/namespace definitions and access specifiers).
+- Defaults without `--settings`: no formatting changes - the output is byte-identical to the input. Any key absent from the settings file leaves its mechanism a no-op ("unspecified = don't touch"). `Indent.Size` takes effect only with `Style: Spaces`/`Tabs` (with `Style: Spaces` and no `Size` the width is 4).
 
 ## 4. Code Standards (CRITICAL)
 

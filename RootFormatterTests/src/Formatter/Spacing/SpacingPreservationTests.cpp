@@ -4,6 +4,7 @@
 #include "TestSettings.h"
 
 using TestSettings::make;
+using TestSettings::make_active;
 
 class FormatterSpacingPreservationTest : public FormatterParamTest<FormatSettingsCase> {};
 
@@ -68,7 +69,7 @@ std::vector< int > v;
     },
     FormatSettingsCase{
         test_case_name("SpacingAllFlagsCanonicalInput"),
-        make({.around_operators = true, .after_comma = true, .before_keyword_parens = true}),
+        make_active({.around_operators = true, .after_comma = true, .before_keyword_parens = true}),
         R"(void f() {
 if (x) g(a, b + c);
 }

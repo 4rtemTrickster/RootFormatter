@@ -7,6 +7,7 @@
 #include "TestSettings.h"
 
 using TestSettings::make;
+using TestSettings::make_active;
 
 class FormatterWhitespaceAndLineEndingTest : public FormatterParamTest<FormatSettingsCase> {};
 
@@ -20,7 +21,7 @@ INSTANTIATE_TEST_SUITE_P(WhitespaceAndLineEnding, FormatterWhitespaceAndLineEndi
 (
     FormatSettingsCase{
         test_case_name("TabIndentationIsNormalizedToSpaces"),
-        make(),
+        make_active(),
         "int main() {\n\treturn 0;\n}\n",
         R"(int main() {
     return 0;
@@ -29,7 +30,7 @@ INSTANTIATE_TEST_SUITE_P(WhitespaceAndLineEnding, FormatterWhitespaceAndLineEndi
     },
     FormatSettingsCase{
         test_case_name("TrailingWhitespaceIsRemoved"),
-        make(),
+        make_active(),
         "int main() {   \n    return 0;   \n}   \n",
         R"(int main() {
     return 0;
@@ -38,7 +39,7 @@ INSTANTIATE_TEST_SUITE_P(WhitespaceAndLineEnding, FormatterWhitespaceAndLineEndi
     FormatSettingsCase{
         // Blank lines inside braces stay empty (not indented) when they are kept.
         test_case_name("BlankLinesStayEmpty"),
-        make({.blank_lines = {.remove_after_open_brace_in_code = false, .remove_before_close_brace_in_code = false}}),
+        make_active({.blank_lines = {.remove_after_open_brace_in_code = false, .remove_before_close_brace_in_code = false}}),
         R"(int main() {
 
 return 0;
@@ -56,7 +57,7 @@ return 0;
           // The count is pinned so that the blank line stays and only its
           // CRLF line ending is normalized.
           test_case_name("CrlfBlankLineBecomesEmpty")
-        , make({.blank_lines = {.count_of_blank_lines = {.around_other_definitions_and_declarations = 1}}})
+        , make_active({.blank_lines = {.count_of_blank_lines = {.around_other_definitions_and_declarations = 1}}})
         , "int a;\r\n\r\nint b;\r\n"
         , "int a;\r\n\r\nint b;\r\n"
     }
